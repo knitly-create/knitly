@@ -1,0 +1,7 @@
+*.blend1
+render/output/*_brut.png
+render/output/*.log
+render/output/*.done
+render/output/_*
+render/output/flat.png
+render/output/close.png
