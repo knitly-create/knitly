@@ -304,7 +304,7 @@ def render_scene():
     # cadrage : la pochette en diagonale
     root = bpy.data.objects.new('groupe', None); sc.collection.objects.link(root)
     for o in (pouch, phone): o.parent = root
-    root.rotation_euler = (0, 0, math.radians(-56))
+    root.rotation_euler = (0, 0, math.radians(-36 if SHOT == 'flat' else -56))
     a = math.radians(-56); cxy = Vector((0, -L / 2, 0)); cxy.rotate(root.rotation_euler)
     root.location = -cxy
     bpy.context.view_layer.update()
@@ -314,7 +314,7 @@ def render_scene():
         cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         camd.dof.focus_distance = (Vector(tgt) - Vector(loc)).length
     if SHOT == 'flat':
-        camd.lens = 60; look(Vector((4, -43, 48)), Vector((0, 0, 0))); camd.dof.aperture_fstop = 8
+        camd.lens = 60; look(Vector((6, -50, 54)), Vector((0, 1, 0))); camd.dof.aperture_fstop = 8
     else:
         tgt = root.matrix_world @ Vector((0.0, PT - 1.2, 0.8))
         camd.lens = 105; look(tgt + Vector((9, -26, 15)), tgt); camd.dof.aperture_fstop = 3.2
