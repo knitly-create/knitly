@@ -16,3 +16,5 @@ render/textures/.knit_v2_*
 render/output/_test_*
 render/output/sim_v2.log
 render/output/pochette_v2_*.png
+render/references/
+render/output/iphone18pro_*.png
