@@ -17,11 +17,25 @@ from mathutils import Vector
 W, H, T = 7.19, 15.00, 0.875
 R_CORNER = 1.38                       # rayon du coin (silhouette mesurée)
 BACK_EDGE, FRONT_EDGE = 0.24, 0.07    # arrondis du profil unibody (dos / face écran)
-PLAT_H = 0.15                         # hauteur du plateau au-dessus du dos
-RING_H = 0.172                        # saillie des bagues au-dessus du plateau
 def top(mm): return H / 2 - mm / 10   # distance depuis le haut (mm) -> y
-LX, RX, MX = -2.13, 2.25, -0.32       # colonnes : objectifs gauche, flash/LiDAR, objectif du milieu
-ROW1, ROW2, ROW3 = top(13.55), top(23.4), top(33.2)
+# GEOM 1 : modèle des rendus validés (pochette V2 / V3d, simulation de tissu calculée pour lui).
+# GEOM 2 : mesures sur les vues orthographiques Apple détaillées (references/iphone18pro_v2 : dos + profil 57.webp
+#   à 4,17 px/mm, dessous 52/46, côtés 40/51, face 56) : plateau 2,85 mm avec congé en S, bagues 2,1 mm au-dessus,
+#   Camera Control, dessous (USB-C, vis, grilles), tiroir SIM, Dynamic Island, boutons recalés sur les bandes d'antenne.
+GEOM = int(os.environ.get('IPHONE_GEOM', '2'))
+if GEOM >= 2:
+    PLAT_H = 0.285                    # hauteur du plateau au-dessus du dos (profil Apple : 2,85 mm)
+    RING_H = 0.21                     # sommet des bagues au-dessus du plateau (profil Apple : ~2,1 mm)
+    LX, RX, MX = -2.15, 2.20, -0.34
+    ROW1, ROW2, ROW3 = top(14.2), top(23.9), top(33.6)
+    BANDES = (16.1, 132.5)            # bandes d'antenne (mm du haut), mesurées sur les deux profils
+else:
+    PLAT_H = 0.15                     # hauteur du plateau au-dessus du dos
+    RING_H = 0.172                    # saillie des bagues au-dessus du plateau
+    LX, RX, MX = -2.13, 2.25, -0.32   # colonnes : objectifs gauche, flash/LiDAR, objectif du milieu
+    ROW1, ROW2, ROW3 = top(13.55), top(23.4), top(33.2)
+    BANDES = (16.0, 134.0)
+LENS_KZ = RING_H / 0.172              # les profils d'objectif ont été dessinés pour des bagues de 1,72 mm
 PLAT_R = 0.98
 LENSES = ((LX, ROW1, 0.26), (LX, ROW3, 0.22), (MX, ROW2, 0.30))   # (x, y, rayon de la lentille intérieure traitée)
 FLASH, MIC, LIDAR = (RX, ROW1), (RX, ROW2), (RX, ROW3)
@@ -81,10 +95,12 @@ def prism(name, outline, z0, z1, mat, parts, bev_top=0.0, bev_bot=0.0, segs=8, s
     me.materials.append(mat)
     return ob
 
+LENS_PARTS = ('bague', 'puits', 'lunette', 'saphir', 'retenue', 'frontale', 'fut', 'lentille', 'anneau_gris', 'lentille_profonde')
 def lathe(name, prof, cx, cy, z0, mat, parts, segs=160, smooth_angle=40, seg_mat=None):
     """surface de révolution : prof = [(r, z), ...] (z relatif à z0) ; r = 0 -> pôle.
     mat : un matériau ou une liste ; seg_mat : indice de matériau de chaque segment du profil"""
     bm = bmesh.new(); rings = []
+    if LENS_KZ != 1.0 and name.rstrip('0123456789') in LENS_PARTS: prof = [(r, z * LENS_KZ) for r, z in prof]
     for r, z in prof:
         if r < 1e-6: rings.append([bm.verts.new((0, 0, z0 + z))])
         else: rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), z0 + z)) for k in range(segs)])
@@ -185,6 +201,78 @@ def circular_brush(m, aniso=0.8):
     b.inputs['Anisotropic'].default_value = aniso; Lk(tg.outputs['Tangent'], b.inputs['Tangent'])
     return m
 
+def transparent_ombres(m):
+    """verres plats minces : transparents pour les rayons d'ombre (la lumière directe atteint les lentilles du fond
+    sans passer par des chemins de caustiques : beaucoup moins de bruit coloré, réfraction conservée à la vue)"""
+    nt, N, Lk = _nodes(m); out = N['Material Output']; b = N['Principled BSDF']
+    lp = N.new('ShaderNodeLightPath'); tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader')
+    Lk(lp.outputs['Is Shadow Ray'], mx.inputs['Fac']); Lk(b.outputs[0], mx.inputs[1]); Lk(tr.outputs[0], mx.inputs[2])
+    Lk(mx.outputs[0], out.inputs['Surface'])
+
+def texture_ecran(px_mm=10):
+    """dalle vue à travers le verre (photo Apple 56) : bord noir 1,4 mm, coins de dalle r 11,9 mm, Dynamic Island
+    15,2 x 5,5 mm centrée à 8,0 mm du haut. Fond d'écran ORIGINAL Knitly (pas celui d'Apple) : dégradé prune ->
+    rose du tricot -> blush, halo doux et côtes verticales très discrètes qui rappellent la maille."""
+    import numpy as np
+    Wd, Hd = (W - 0.10) * 10, (H - 0.10) * 10                       # dimensions de la pièce « ecran » en mm
+    nx, ny = round(Wd * px_mm), round(Hd * px_mm)
+    X, Y = np.meshgrid((np.arange(nx) + 0.5) / px_mm - Wd / 2, (np.arange(ny) + 0.5) / px_mm - Hd / 2)   # ligne 0 = bas
+    def sdf(cx, cy, w, h, r):
+        qx = np.abs(X - cx) - (w / 2 - r); qy = np.abs(Y - cy) - (h / 2 - r)
+        return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+    aa = lambda d: np.clip(0.5 - d * px_mm, 0, 1)                    # anticrénelage sur 1 px
+    bord = 1.4; dalle = aa(sdf(0, 0, Wd - 2 * bord, Hd - 2 * bord, (R_CORNER - 0.05) * 10 - bord))
+    ilot = aa(sdf(0, H * 5 - 8.0, 15.2, 5.5, 2.75))
+    lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    t = (Y + Hd / 2) / Hd
+    stops = [(0.0, (46, 12, 34)), (0.45, (190, 40, 96)), (0.75, (237, 53, 116)), (1.0, (250, 196, 212))]
+    col = np.zeros((ny, nx, 3))
+    for (t0, c0), (t1, c1) in zip(stops[:-1], stops[1:]):
+        k = np.clip((t - t0) / (t1 - t0), 0, 1)[..., None]; m = ((t >= t0) & (t <= t1))[..., None]
+        col = np.where(m, np.array(c0) * (1 - k) + np.array(c1) * k, col)
+    col = col / 255
+    halo = np.exp(-(((X + 12) / 38) ** 2 + ((Y - 25) / 46) ** 2))[..., None]
+    col = col + (1 - col) * 0.35 * halo
+    col = col * (1 + 0.012 * np.sin(2 * np.pi * X / 3.0))[..., None]   # côtes verticales à peine visibles (pas de 3 mm)
+    rgb = lin(np.clip(col, 0, 1)) * (dalle * (1 - ilot))[..., None]
+    im = bpy.data.images.get('ecran_knitly') or bpy.data.images.new('ecran_knitly', nx, ny, float_buffer=True)
+    px = np.ones((ny, nx, 4), np.float32); px[..., :3] = rgb
+    im.pixels.foreach_set(px.ravel()); im.pack()
+    return im
+
+def ecran_geom2(m):
+    """verre de face noir brillant sur une dalle : éteinte par défaut (noir, île invisible comme un vrai écran
+    éteint) ; ECRAN=allume affiche la dalle (luminosité ECRAN_LUM)"""
+    nt, N, Lk = _nodes(m); b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (1 / (W - 0.10), 1 / (H - 0.10), 1); mp.inputs['Location'].default_value = (0.5, 0.5, 0)
+    tx = N.new('ShaderNodeTexImage'); tx.image = texture_ecran(); tx.extension = 'CLIP'
+    Lk(tc.outputs['Object'], mp.inputs['Vector']); Lk(mp.outputs['Vector'], tx.inputs['Vector'])
+    Lk(tx.outputs['Color'], b.inputs['Emission Color'])
+    b.inputs['Emission Strength'].default_value = float(os.environ.get('ECRAN_LUM', '1.6')) if os.environ.get('ECRAN') == 'allume' else 0.0
+
+def materiaux_geom2(M, C):
+    """GEOM 2 : matières recalées sur les photos Apple (vue 3/4 58, profils 57).
+    - optiques : traitements antireflet réels (~1 % de réflexion) -> objectifs noirs avec petits reflets colorés,
+      au lieu de lentilles très réfléchissantes ; verres plats transparents aux ombres
+    - aluminium microbillé et verre dépoli : grain fin visible de près (scintillement doux des photos)"""
+    for k, sp in (('traitee', 0.10), ('traitee2', 0.08)):
+        M[k].node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = sp
+    # verres plats et lentille frontale : le niveau spéculaire n'agit pas sur un verre transmissif ; un traitement
+    # antireflet multicouche (~0,1 %, mesuré : intérieur noir comme la photo 58) se reproduit par un indice apparent bas (sans dispersion = sans bruit coloré)
+    for k, ior in (('saphir', float(os.environ.get('IOR_SAPHIR', '1.05'))), ('frontale', float(os.environ.get('IOR_FRONTALE', '1.07')))):
+        b = M[k].node_tree.nodes['Principled BSDF']; b.inputs['IOR'].default_value = ior
+        if 'Thin Film Thickness' in b.inputs: b.inputs['Thin Film Thickness'].default_value = 0.0
+        if 'Transmission Dispersion Scale' in b.inputs: b.inputs['Transmission Dispersion Scale'].default_value = 0.0
+        if os.environ.get('VERRE_OMBRES', '0') == '1': transparent_ombres(M[k])
+    # intérieur d'objectif : fût et lunette noirs mats (flocage), LiDAR noir profond (seuls de petits reflets)
+    for k, sp, ro in (('fut', 0.06, 0.7), ('lunette', 0.12, 0.5), ('lidar', 0.25, 0.03)):
+        b = M[k].node_tree.nodes['Principled BSDF']; b.inputs['Specular IOR Level'].default_value = sp; b.inputs['Roughness'].default_value = ro
+    ecran_geom2(M['ecran'])
+    grain(M['alu'], 420, 0.06, dist=0.0004, rough_lo=0.34, rough_hi=0.44)
+    grain(M['bague_satin'], 420, 0.05, dist=0.0004)
+    grain(M['verre'], 900, 0.10, dist=0.0003, rough_lo=0.30, rough_hi=0.38)
+
 def materials(coloris='bordeaux'):
     C = COLORIS[coloris]; M = {}
     # aluminium anodisé microbillé (corps unibody, plateau, boutons) : satiné, sans brillance excessive
@@ -200,7 +288,7 @@ def materials(coloris='bordeaux'):
         a = N.new('ShaderNodeMath'); a.operation = 'ABSOLUTE'; Lk(d.outputs[0], a.inputs[0])
         lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 0.045; Lk(a.outputs[0], lt.inputs[0])
         return lt
-    b1, b2 = band(top(16.0)), band(top(134.0))
+    b1, b2 = band(top(BANDES[0])), band(top(BANDES[1]))
     mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; Lk(b1.outputs[0], mx.inputs[0]); Lk(b2.outputs[0], mx.inputs[1])
     an = N.new('ShaderNodeMath'); an.operation = 'ABSOLUTE'; Lk(sn.outputs['Z'], an.inputs[0])
     side = N.new('ShaderNodeMath'); side.operation = 'LESS_THAN'; side.inputs[1].default_value = 0.75; Lk(an.outputs[0], side.inputs[0])
@@ -242,7 +330,76 @@ def materials(coloris='bordeaux'):
     M['lidar'] = principled('lidar', (0.002, 0.002, 0.003), 0.03, ior=1.6, coat=1.0, spec=0.5, spec_tint=(0.7, 0.55, 1.0))
     M['trou'] = principled('trou', (0.0, 0.0, 0.0), 0.9, spec=0.0)
     M['ecran'] = principled('ecran', (0.003, 0.003, 0.004), 0.02, ior=1.52, coat=1.0)
+    M['ilot'] = principled('ilot', (0.0, 0.0, 0.0), 0.3, spec=0.1)
+    M['cristal'] = principled('cristal_camera_control', tuple(v * 0.55 for v in C['alu']), 0.05, ior=1.77, coat=1.0, spec=0.6)
+    if GEOM >= 2: materiaux_geom2(M, C)
     return M
+
+# ---------------------------------------------------------------- GEOM 2 : pièces mesurées sur les vues Apple détaillées
+def plateau_s(name, mat, parts, zb, seg=32, rf=0.22, rc=0.055, n=7):
+    """plateau à flanc en S (profil Apple) : congé concave rf au pied, arrondi convexe rc en tête ;
+    chaque niveau est un contour concentrique aux objectifs (même nombre de sommets => quadrilatères propres)"""
+    zt = zb + PLAT_H; lv = [(rf + 0.03, zb - 0.06)]
+    for k in range(n + 1):                                   # congé concave (centre : rf à l'extérieur, rf au-dessus du dos)
+        b = math.pi / 2 * (1 - k / n); lv.append((rf - rf * math.cos(b), zb + rf - rf * math.sin(b)))
+    for k in range(n + 1):                                   # arrondi convexe de tête
+        a = math.pi / 2 * k / n; lv.append((-rc + rc * math.cos(a), zt - rc + rc * math.sin(a)))
+    bm = bmesh.new(); rings = []
+    for off, z in lv:
+        rings.append([bm.verts.new((x, y, z)) for x, y in rr_centers(LX, RX, ROW3, ROW1, PLAT_R + off, seg)])
+    m = len(rings[0])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(m): bm.faces.new((a[k], a[(k + 1) % m], b[(k + 1) % m], b[k]))
+    bm.faces.new(rings[-1]); bm.faces.new(list(reversed(rings[0])))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); smooth_by_angle(me, 50); me.materials.append(mat)
+    return link(bpy.data.objects.new(name, me), parts)
+
+def prisme_y(bm, contour_xz, y0, y1):
+    """prisme le long de y (pour les découpes du dessous) : contour (x, z) fermé, de y0 à y1"""
+    a = [bm.verts.new((x, y0, z)) for x, z in contour_xz]; b = [bm.verts.new((x, y1, z)) for x, z in contour_xz]
+    m = len(a)
+    for k in range(m): bm.faces.new((a[k], a[(k + 1) % m], b[(k + 1) % m], b[k]))
+    bm.faces.new(a); bm.faces.new(list(reversed(b)))
+
+def stade(L, h, cx=0.0, cz=0.0, seg=16):
+    """contour en stade (oblong) de longueur L et hauteur h, dans le plan (x, z)"""
+    r = h / 2; pts = []
+    for c, a0 in ((cx + L / 2 - r, -90), (cx - L / 2 + r, 90)):
+        for k in range(seg + 1):
+            a = math.radians(a0 + 180 * k / seg); pts.append((c + r * math.cos(a), cz + r * math.sin(a)))
+    return pts
+
+def details_geom2(M, parts, corps):
+    """dessous (USB-C, vis, 2 x 5 trous), tiroir SIM, Dynamic Island et bord noir de l'écran"""
+    from mathutils import Matrix
+    yb = -H / 2; zc = T / 2
+    bm = bmesh.new()
+    prisme_y(bm, stade(0.90, 0.30, 0, zc), yb - 0.1, yb + 0.55)                   # port USB-C 9,0 x 3,0 mm
+    for x in (12.04, 14.43, 16.77, 19.11, 21.48):                                  # grilles : 2 x 5 trous de 1,3 mm
+        for sg in (-1, 1):
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=24, radius1=0.065, radius2=0.065, depth=0.36,
+                                  matrix=Matrix.Translation((sg * x / 10, yb + 0.08, zc)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+    me = bpy.data.meshes.new('decoupe_dessous'); bm.to_mesh(me); bm.free(); me.materials.append(M['trou'])
+    cut = link(bpy.data.objects.new('decoupe_dessous', me), parts); cut.hide_render = True; cut.display_type = 'WIRE'
+    bo = corps.modifiers.new('dessous', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'; bo.object = cut
+    if hasattr(bo, 'material_mode'): bo.material_mode = 'TRANSFER'          # parois des trous : noir mat
+    # languette du port USB-C (fond du port) et vis pentalobes affleurantes
+    bm = bmesh.new(); prisme_y(bm, stade(0.66, 0.07, 0, zc), yb + 0.12, yb + 0.55)
+    me = bpy.data.meshes.new('usbc_languette'); bm.to_mesh(me); bm.free(); me.materials.append(M['retenue'])
+    link(bpy.data.objects.new('usbc_languette', me), parts)
+    for sg in (-1, 1):
+        ob = lathe(f'vis{(sg + 1) // 2}', [(0.0, 0.0006), (0.035, 0.0006), (0.05, 0.0), (0.05, -0.02)], 0, 0, 0, M['inox'], parts, segs=32)
+        ob.rotation_euler = (math.pi / 2, 0, 0); ob.location = (sg * 0.727, yb, zc)
+    # tiroir SIM (côté gauche vu de face = x > 0) : fente fine + trou d'éjection
+    a, b = 104.0, 120.6; L = top(a) - top(b); rot = Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0))).to_euler()
+    for nm, l, h, mat, ep in (('tiroir_sim_joint', L, 0.26, M['joint'], 0.0025), ('tiroir_sim', L - 0.024, 0.236, M['alu'], 0.004)):
+        ob = prism(nm, rr(l, h, 0.04, seg=6), 0.0, ep, mat, parts)
+        ob.rotation_euler = rot; ob.location = (W / 2 - 0.002, (top(a) + top(b)) / 2, zc)
+    ej = lathe('sim_ejection', [(0.0, 0.0006), (0.022, 0.0006), (0.024, -0.01)], 0, 0, 0, M['trou'], parts, segs=24)
+    ej.rotation_euler = (0, math.pi / 2, 0); ej.location = (W / 2 + 0.001, top(a + 1.3), zc)
+    # face : bord noir, Dynamic Island et dalle sont dessinés dans la texture de l'écran (texture_ecran)
+    return cut
 
 # ---------------------------------------------------------------- assemblage
 def build_iphone(sc=None, coloris='bordeaux', name='iphone18pro'):
@@ -251,7 +408,8 @@ def build_iphone(sc=None, coloris='bordeaux', name='iphone18pro'):
     corps = prism('corps', rr(W, H, R_CORNER, seg=40), 0.0, T, M['alu'], parts, bev_top=BACK_EDGE, bev_bot=FRONT_EDGE, segs=12)
     prism('ecran', rr(W - 0.10, H - 0.10, R_CORNER - 0.05, seg=40), -0.012, 0.004, M['ecran'], parts, bev_bot=0.02, segs=4)
     # plateau photo : coins concentriques aux objectifs / flash / LiDAR
-    plateau = prism('plateau', rr_centers(LX, RX, ROW3, ROW1, PLAT_R, seg=32), zb - 0.03, zb + PLAT_H, M['alu'], parts, bev_top=0.07, segs=10)
+    if GEOM >= 2: plateau = plateau_s('plateau', M['alu'], parts, zb)
+    else: plateau = prism('plateau', rr_centers(LX, RX, ROW3, ROW1, PLAT_R, seg=32), zb - 0.03, zb + PLAT_H, M['alu'], parts, bev_top=0.07, segs=10)
     zp = zb + PLAT_H
     # verre dépoli + logo poli
     gy = (top(47.5) + top(146.9)) / 2
@@ -262,8 +420,8 @@ def build_iphone(sc=None, coloris='bordeaux', name='iphone18pro'):
     from mathutils import Matrix
     bm = bmesh.new()
     for x, y, _ in LENSES:
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=160, radius1=0.715, radius2=0.715, depth=0.46,
-                              matrix=Matrix.Translation((x, y, zp - 0.17)))
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=160, radius1=0.715, radius2=0.715, depth=0.46 * LENS_KZ,
+                              matrix=Matrix.Translation((x, y, zp - 0.17 * LENS_KZ)))
     bmesh.ops.create_cone(bm, cap_ends=True, segments=128, radius1=0.336, radius2=0.336, depth=0.2,
                           matrix=Matrix.Translation((FLASH[0], FLASH[1], zp - 0.05)))
     me = bpy.data.meshes.new('decoupe_bloc'); bm.to_mesh(me); bm.free()
@@ -309,13 +467,38 @@ def build_iphone(sc=None, coloris='bordeaux', name='iphone18pro'):
     x, y = LIDAR
     lathe('lidar', [(0.0, 0.004), (0.330, 0.004), (0.343, 0.0), (0.345, -0.01)], x, y, zp, M['lidar'], parts)
     # boutons (vue de dos : côté x > 0 = côté gauche de l'iPhone vu de face)
-    for nm, sgn, a, b in (('action', 1, 30.8, 37.4), ('volume_haut', 1, 42.8, 52.0), ('volume_bas', 1, 56.9, 66.7),
-                          ('bouton_lateral', -1, 46.6, 62.6)):
-        ln, hz = (b - a) / 10, 0.21
+    if GEOM >= 2:   # profils Apple, calés sur les bandes d'antenne (16,1 / 132,5 mm)
+        BOUTONS = (('action', 1, 31.35, 38.8), ('volume_haut', 1, 43.75, 55.45), ('volume_bas', 1, 58.3, 69.7),
+                   ('bouton_lateral', -1, 46.6, 64.1), ('camera_control', -1, 89.1, 107.3)); HZ, ZB = 0.34, T * 0.5
+    else:
+        BOUTONS = (('action', 1, 30.8, 37.4), ('volume_haut', 1, 42.8, 52.0), ('volume_bas', 1, 56.9, 66.7),
+                   ('bouton_lateral', -1, 46.6, 62.6)); HZ, ZB = 0.21, T * 0.46
+    from mathutils import Matrix
+    for nm, sgn, a, b in BOUTONS:
+        ln, hz = (b - a) / 10, HZ
+        rot = Matrix(((0, 0, sgn), (1, 0, 0), (0, sgn, 0))).to_euler()                  # x -> y, y -> ±z, z -> ±x
+        if GEOM >= 2:   # photos Apple (côtés 51/54/40) : jour sombre autour, chanfrein poli brillant, dessus anodisé
+            pl = lambda n, l, h, d, mat, **kw: prism(n, rr(l, h, h / 2 - 0.001, seg=16), 0.0, d, mat, parts, **kw)
+            jour = pl(nm + '_jour', ln + 0.035, hz + 0.035, 0.031, M['joint'])
+            if nm == 'camera_control':
+                rim = pl(nm, ln, hz, 0.052, M['inox'], bev_top=0.014, segs=4)
+                dessus = pl(nm + '_cristal', ln - 0.05, hz - 0.05, 0.055, M['cristal'], bev_top=0.005, segs=3)
+            else:
+                rim = pl(nm + '_chanfrein', ln, hz, 0.060, M['bague_polie'], bev_top=0.018, segs=4)
+                dessus = pl(nm, ln - 0.03, hz - 0.03, 0.062, M['alu'], bev_top=0.008, segs=3)
+            for o, x0 in ((jour, W / 2 - 0.030), (rim, W / 2 - 0.020), (dessus, W / 2 - 0.020)):
+                o.rotation_euler = rot; o.location = (sgn * x0, (top(a) + top(b)) / 2, ZB)
+            continue
+        if nm == 'camera_control':   # Camera Control : cristal de saphir affleurant dans un cadre poli
+            ob = prism(nm, rr(ln, hz, hz / 2 - 0.001, seg=12), 0.0, 0.012, M['inox'], parts, bev_top=0.006, segs=3)
+            cr = prism(nm + '_cristal', rr(ln - 0.05, hz - 0.05, (hz - 0.05) / 2 - 0.001, seg=12), 0.0, 0.016, M['cristal'], parts,
+                       bev_top=0.005, segs=3)
+            for o in (ob, cr): o.rotation_euler = rot; o.location = (sgn * (W / 2 - 0.006), (top(a) + top(b)) / 2, ZB)
+            continue
         ob = prism(nm, rr(ln, hz, hz / 2 - 0.001, seg=12), 0.0, 0.05, M['alu'], parts, bev_top=0.02, segs=4)
-        from mathutils import Matrix
-        ob.rotation_euler = Matrix(((0, 0, sgn), (1, 0, 0), (0, sgn, 0))).to_euler()   # x -> y, y -> ±z, z -> ±x
-        ob.location = (sgn * (W / 2 - 0.022), (top(a) + top(b)) / 2, T * 0.46)
+        ob.rotation_euler = rot
+        ob.location = (sgn * (W / 2 - 0.022), (top(a) + top(b)) / 2, ZB)
+    if GEOM >= 2: details_geom2(M, parts, corps)
     root = bpy.data.objects.new(name, None); (sc or bpy.context.scene).collection.objects.link(root)
     for o in parts: o.parent = root
     return root

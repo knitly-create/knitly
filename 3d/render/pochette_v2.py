@@ -9,6 +9,8 @@ import bpy, bmesh, math, os, sys, json
 from mathutils import Vector, Matrix, noise
 
 D = os.path.dirname(os.path.abspath(__file__))
+# la simulation de tissu validée a été calculée autour du modèle GEOM 1 : on le garde par défaut ici
+os.environ.setdefault('IPHONE_GEOM', '1')
 sys.path.insert(0, D); import iphone18pro as IP
 OUT = os.path.join(D, 'output'); TX = os.path.join(D, 'textures')
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

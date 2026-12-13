@@ -12,6 +12,7 @@ Les rendus photo restent faits par iphone18pro.py : ce fichier ne sert qu'au mod
 """
 import bpy, sys, os, json
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+os.environ.setdefault('IPHONE_GEOM', '1')   # modèle de la scène web validée
 import iphone18pro as IP
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
