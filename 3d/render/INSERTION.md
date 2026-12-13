@@ -37,6 +37,18 @@ Script : `render/insertion.py`. Les sorties vont dans `render/output/insertion/`
 - après correction, aucun sommet n'est dans le téléphone ;
 - l'état final s'écarte de la simulation validée de 0,4 mm en moyenne et de 3,8 mm au plus.
 
+## Images clés (étape 1, à valider)
+
+Vue d'ensemble `heros` (1600 × 1200) et gros plan `fente` (1200 × 900), 128 échantillons, 800 000 fibres. Une planche par phase dans `renders/` (`planches_insertion.py`) :
+
+| | Image | Phase |
+| --- | --- | --- |
+| 1 | 96 | Ouverture : les bords s'écartent, le téléphone se présente |
+| 2 | 122 | Entrée : le bas du téléphone passe la bouche |
+| 3 | 165 | Glissement entre les deux épaisseurs |
+| 4 | 228 | En place, les doigts relâchent |
+| 5 | 292 | Repos : forme validée, appareil photo dans le V |
+
 ## Rendu (ajouts propres à l'insertion)
 
 Matière V3d et couleur recalée inchangées. Trois ajouts, utiles seulement quand la fente est ouverte :
