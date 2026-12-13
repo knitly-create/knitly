@@ -41,18 +41,55 @@ for ob in [o for o in sc.objects if o.type == 'MESH' and o is not cut]:
         ob.modifiers.clear(); old = ob.data; ob.data = me; bpy.data.meshes.remove(old)
 if cut: bpy.data.objects.remove(cut)
 
+import bmesh, math
+# 1) bandes d'antenne : vraie géométrie (le masque du rendu photo ne passe pas en glTF)
+corps = bpy.data.objects['corps']; alu = corps.data.materials[0]
+nt = alu.node_tree; nt.links.new(nt.nodes['Principled BSDF'].outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+ant = IP.principled('antenne_' + COL, IP.COLORIS[COL]['antenne'], 0.45, spec=0.4)
+corps.data.materials.append(ant); I_ANT = len(corps.data.materials) - 1   # (le booléen a ajouté un emplacement vide)
+bm = bmesh.new(); bm.from_mesh(corps.data)
+BANDE = 0.045
+for y0 in (IP.top(16.0), IP.top(134.0)):
+    for yc in (y0 - BANDE, y0 + BANDE):
+        g = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        bmesh.ops.bisect_plane(bm, geom=g, plane_co=(0, yc, 0), plane_no=(0, 1, 0))
+bm.normal_update()
+for f in bm.faces:
+    c = f.calc_center_median()
+    if abs(f.normal.z) < 0.75 and any(abs(c.y - y0) < BANDE for y0 in (IP.top(16.0), IP.top(134.0))):
+        f.material_index = I_ANT
+bm.to_mesh(corps.data); bm.free()
+# 2) UV cylindriques sur les pièces tournées : la tangente suit le cercle -> brossage circulaire (anisotropie) exact
+for ob in [o for o in sc.objects if o.type == 'MESH']:
+    me = ob.data
+    if me.uv_layers or ob.name.startswith(('corps', 'ecran', 'plateau', 'verre', 'joint', 'logo')): continue
+    uvl = me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        us = []
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            us.append((math.atan2(co.y, co.x) / (2 * math.pi)) % 1.0)
+        if max(us) - min(us) > 0.5: us = [u + 1.0 if u < 0.5 else u for u in us]
+        for li, u in zip(p.loop_indices, us):
+            co = me.vertices[me.loops[li].vertex_index].co
+            uvl.data[li].uv = (u, math.hypot(co.x, co.y))
+# 3) faces arrière masquées sur les volumes fermés (moins de calcul, pas d'artefacts)
+for m in {s.material for o in sc.objects if o.type == 'MESH' and o.name.startswith(('corps', 'plateau', 'verre', 'joint', 'logo', 'ecran', 'action', 'volume', 'bouton')) for s in o.material_slots if s.material}:
+    m.use_backface_culling = True
+
 tri_total = 0
 for ob in [o for o in sc.objects if o.type == 'MESH']:
     me = ob.data; me.calc_loop_triangles(); n = len(me.loop_triangles); tri_total += n
     rapport['pieces'][ob.name] = n
-    for s in me.materials:
-        if s: rapport['materiaux'][s.name] = rapport['materiaux'].get(s.name, 0) + n
+    for t in me.loop_triangles:
+        s = me.materials[t.material_index] if t.material_index < len(me.materials) else None
+        if s: rapport['materiaux'][s.name] = rapport['materiaux'].get(s.name, 0) + 1
 rapport['triangles'] = tri_total
 
 root.scale = (0.01, 0.01, 0.01)        # cm -> m
 path = os.path.join(OUT, f'iphone18pro_{COL}.glb')
 kw = dict(filepath=path, export_format='GLB', export_apply=True, export_yup=True,
-          export_cameras=False, export_lights=False, export_extras=True)
+          export_cameras=False, export_lights=False, export_extras=True, export_tangents=True)
 bpy.ops.export_scene.gltf(**kw)
 rapport['octets'] = os.path.getsize(path)
 json.dump(rapport, open(os.path.join(OUT, f'iphone18pro_{COL}.json'), 'w'), indent=1, ensure_ascii=False)

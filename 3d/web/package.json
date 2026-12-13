@@ -1,0 +1,15 @@
+{
+  "name": "knitly-3d-web",
+  "private": true,
+  "description": "Outils du modèle web (hors site) : finition et compression des GLB exportés par Blender",
+  "type": "module",
+  "scripts": {
+    "finir": "node finir_glb.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "meshoptimizer": "1.3.0"
+  }
+}

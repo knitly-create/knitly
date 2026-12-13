@@ -215,14 +215,16 @@ def materials(coloris='bordeaux'):
     M['verre'] = principled('verre_depoli_' + coloris, C['verre'], 0.30, ior=1.52, spec=0.5)
     M['joint'] = principled('joint', tuple(v * 0.35 for v in C['alu']), 0.5)
     M['logo'] = principled('logo_poli_' + coloris, C['logo'], 0.16, metal=0.8, ior=1.52, spec=0.7)
+    # épaisseurs de couche mince calculées (MgF2 n=1,38, incidence normale) : 100 nm sur saphir = reflet violet très faible,
+    # 120 nm = bleu, 300 nm sur verre n=1,9 = violet pourpre, 375 nm = vert (comme les reflets des photos Apple)
     # optique (plusieurs couches de verre) : lunette noire, saphir traité antireflet, lentille frontale claire,
     # fût noir mat, lentilles intérieures à traitements colorés (violet / vert ambré), diaphragme
     M['lunette'] = principled('lunette_noire', (0.008, 0.008, 0.009), 0.42, spec=0.35)
     M['puits'] = principled('puits_noir', (0.002, 0.002, 0.002), 0.8, spec=0.2)
-    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.18, spec_tint=(0.85, 0.8, 1.0), film=(120, 1.38))
-    M['frontale'] = principled('lentille_frontale', (1, 1, 1), 0.0, ior=1.7, trans=1.0, spec=0.3, spec_tint=(0.8, 1.0, 0.85), film=(160, 1.38))
-    M['traitee'] = principled('lentille_traitee', (0.003, 0.003, 0.006), 0.02, ior=1.9, spec=0.75, spec_tint=(0.42, 0.38, 1.0), film=(280, 1.38))
-    M['traitee2'] = principled('lentille_traitee2', (0.003, 0.004, 0.003), 0.02, ior=1.8, spec=0.9, spec_tint=(0.55, 1.0, 0.55), film=(420, 1.45))
+    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.18, spec_tint=(0.85, 0.8, 1.0), film=(100, 1.38))
+    M['frontale'] = principled('lentille_frontale', (1, 1, 1), 0.0, ior=1.7, trans=1.0, spec=0.3, spec_tint=(0.8, 1.0, 0.85), film=(120, 1.38))
+    M['traitee'] = principled('lentille_traitee', (0.003, 0.003, 0.006), 0.02, ior=1.9, spec=0.75, spec_tint=(0.42, 0.38, 1.0), film=(300, 1.38))
+    M['traitee2'] = principled('lentille_traitee2', (0.003, 0.004, 0.003), 0.02, ior=1.8, spec=0.9, spec_tint=(0.55, 1.0, 0.55), film=(375, 1.38))
     for k in ('frontale', 'saphir'):     # dispersion du verre (Blender 4.2+) : liserés colorés sur les arêtes
         b = M[k].node_tree.nodes['Principled BSDF']
         if 'Transmission Dispersion Scale' in b.inputs: b.inputs['Transmission Dispersion Scale'].default_value = 1.0

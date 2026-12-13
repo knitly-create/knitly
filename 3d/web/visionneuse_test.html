@@ -1,11 +1,12 @@
 <!doctype html><html><body style="margin:0;background:#000">
-<!-- Visionneuse de test (hors site) : téléphone glTF + studio cuit depuis Blender + manifeste matériaux. ?vue=bloc|dos &raw=1 &col=bleu|blanc -->
+<!-- Visionneuse de test (hors site) : téléphone glTF (iphone18pro_{col}.web.glb, compressé meshopt) + studio cuit depuis Blender. ?vue=bloc|dos &col=bleu|blanc &fichier=.glb (non compressé) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const q = new URLSearchParams(location.search);
-const VUE = q.get('vue') || 'bloc', RAW = q.get('raw') === '1', COL = q.get('col') || 'bleu';
+const VUE = q.get('vue') || 'bloc', RAW = q.get('manif') !== '1', COL = q.get('col') || 'bleu';
 const W = +(q.get('w') || 1122), H = VUE === 'bloc' ? Math.round(W * 494 / 748) : Math.round(W * 539 / 302);
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
 r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = +(q.get('expo') || 1);
@@ -49,7 +50,7 @@ function manifeste(m) {
   m.needsUpdate = true;
 }
 const t0 = performance.now();
-new GLTFLoader().load('iphone18pro_' + COL + '.glb', g => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('iphone18pro_' + COL + (q.get('fichier') || '.web.glb'), g => {
   const tLoad = performance.now() - t0; let tris = 0;
   g.scene.traverse(o => { if (o.isMesh) { tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; if (!RAW) manifeste(o.material); } });
   sc.add(g.scene);

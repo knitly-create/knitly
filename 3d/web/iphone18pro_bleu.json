@@ -2,7 +2,7 @@
  "coloris": "bleu",
  "segments": 96,
  "pieces": {
-  "corps": 10724,
+  "corps": 11172,
   "ecran": 1964,
   "plateau": 5622,
   "joint_verre": 332,
@@ -50,13 +50,14 @@
   "bouton_lateral": 620
  },
  "materiaux": {
-  "alu_anodise_bleu": 18826,
+  "alu_anodise_bleu": 19126,
+  "antenne_bleu": 148,
   "ecran": 1964,
   "joint": 332,
   "verre_depoli_bleu": 836,
   "logo_poli_bleu": 1024,
-  "bague_satin_bleu": 5760,
-  "bague_polie_bleu": 5760,
+  "bague_satin_bleu": 1728,
+  "bague_polie_bleu": 4032,
   "puits_noir": 864,
   "lunette_noire": 1728,
   "saphir": 1728,
@@ -72,6 +73,6 @@
   "trou": 96,
   "lidar": 480
  },
- "triangles": 66950,
- "octets": 1407444
+ "triangles": 67398,
+ "octets": 2160668
 }

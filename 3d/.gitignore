@@ -18,3 +18,4 @@ render/output/sim_v2.log
 render/output/pochette_v2_*.png
 render/references/
 render/output/iphone18pro_*.png
+web/node_modules/

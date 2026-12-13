@@ -252,6 +252,8 @@ def knit_material():
     b.inputs['Subsurface Weight'].default_value = 0.35
     b.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.4); b.inputs['Subsurface Scale'].default_value = 0.012
     b.inputs['Specular IOR Level'].default_value = 0.25
+    if os.environ.get('DIFFROUGH') and 'Diffuse Roughness' in b.inputs:     # Blender 4.3+ : diffusion mate des fibres
+        b.inputs['Diffuse Roughness'].default_value = float(os.environ['DIFFROUGH'])
     # relief réel des fils : déplacement vers l'extérieur (la surface simulée = face intérieure du tricot)
     sh = N.new('ShaderNodeSeparateColor'); Lk(hgt.outputs['Color'], sh.inputs['Color'])
     ra = N.new('ShaderNodeAttribute'); ra.attribute_name = 'relief'
@@ -494,6 +496,10 @@ def render_scene():
         camd.dof.focus_distance = (Vector(tgt) - Vector(loc)).length
     if SHOT == 'hero':
         camd.lens = 85; look(Vector((8, -70, 76)), Vector((0, 0.5, 0))); camd.dof.aperture_fstop = 11
+    elif SHOT == 'macro':   # échelle de la maille (~5 cm de champ), comme la photo du produit tenu en main
+        yc = PT - PH_H / 2 + CAM_CY + float(os.environ.get('MACRO_DY', '-3.0'))
+        tgt = root.matrix_world @ Vector((bow(yc) + float(os.environ.get('MACRO_DX', '1.6')), yc, 0.9))
+        camd.lens = 100; look(tgt + Vector((3.5, -7, 9.5)), tgt); camd.dof.aperture_fstop = 8
     else:
         yc = PT - PH_H / 2 + CAM_CY
         tgt = root.matrix_world @ Vector((bow(yc) - 0.3, yc + 0.3, 0.8))   # bloc photo dans le V
@@ -506,6 +512,17 @@ def render_scene():
     sc.cycles.use_denoising = False; sc.cycles.max_bounces = 10; sc.cycles.sample_clamp_indirect = 6
     sc.cycles.transmission_bounces = 12; sc.cycles.glossy_bounces = 6
     sc.render.hair_type = 'STRIP'
+    # réglages à l'essai (comparaison 4.0 / 5.3), sans effet s'ils ne sont pas demandés
+    if os.environ.get('GUIDING') == '1' and 'use_guiding' in sc.cycles.bl_rna.properties:
+        sc.cycles.use_guiding = True; sc.cycles.use_surface_guiding = True
+    if os.environ.get('HUANG') == '1':
+        for m in bpy.data.materials:
+            if m.use_nodes:
+                for n in m.node_tree.nodes:
+                    if n.bl_idname == 'ShaderNodeBsdfHairPrincipled': n.model = 'HUANG'
+    if os.environ.get('PIXSIZE'):
+        for md in pouch.modifiers:
+            if md.type == 'SUBSURF': adaptive(pouch, md, float(os.environ['PIXSIZE']))
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'
     sc.view_settings.exposure = float(os.environ.get('EXPO', '0.0'))
     sys.path.insert(0, D); import oidn_util as O
