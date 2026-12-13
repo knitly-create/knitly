@@ -34,8 +34,9 @@ def flou(a, r):
         n = a.shape[ax]; a = (np.take(c, range(2 * r, 2 * r + n), ax) - np.take(c, range(0, n), ax)) / (2 * r)
     return a
 
-J = json.load(open(os.path.join(TX, 'knit_v2.json')))
-alb = charger('knit_v2_albedo.png'); hgt = charger('knit_v2_height.exr'); nrm = charger('knit_v2_normal.png'); msk = charger('knit_v2_mask.png')
+MAT = os.environ.get('MATIERE', 'knit_v2')     # V3d : MATIERE=knit_v3d
+J = json.load(open(os.path.join(TX, MAT + '.json')))
+alb = charger(MAT + '_albedo.png'); hgt = charger(MAT + '_height.exr'); nrm = charger(MAT + '_normal.png'); msk = charger(MAT + '_mask.png')
 H0, W0 = alb.shape[:2]; LH = int(round(LW * H0 / W0 / 4)) * 4
 alb = reduire(alb[..., 0], LW, LH) * J['albedo_scale']
 hg = reduire(hgt[..., 0], LW, LH); hg = (hg - hg.min()) / (hg.max() - hg.min())

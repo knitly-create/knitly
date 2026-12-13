@@ -53,6 +53,23 @@ Cet audit s'appuie sur des tests réels (rendus Blender 4.0 et 5.3, export glTF,
   - Le site rejouera ensuite cette déformation (cibles de forme ou texture d'animation), synchronisée au défilement.
   - Une simulation de tissu en temps réel dans le navigateur serait instable et trop lourde sur mobile.
 
+### Tricot comparé à tes photos (mesures)
+Mesuré sur tes photos (analyse de fréquences des côtes et des mailles) :
+
+| | Photos réelles | V2 | V3d (proposée) |
+| --- | --- | --- | --- |
+| Largeur d'une côte | 6,3–7,3 mm | 6,8 mm | 6,8 mm |
+| Mailles par côte | ~5 | 6 | 5 |
+| Taille d'une maille | ~1,36 mm | 0,97 × 0,82 mm | 1,36 × 1,36 mm |
+| Sillon entre côtes | ligne fine et sombre | vallée large et profonde | ligne fine |
+| Petits trous dans le sillon | toutes les ~5 rangées | toutes les 6 | toutes les 5 |
+| Fil | satiné, fibreux, reflets fins | lisse (« cordon ») | fibres torsadées, satiné |
+| Couleur (teinte / saturation / clarté) | 347° / 0,55 / 0,47 | 351° / 0,65 / 0,37 | recalée (voir ci-dessous) |
+
+- Blender 5.3 seul ne change presque rien au tricot. Les écarts venaient de la **géométrie du fil** et de la **couleur**.
+- Un premier essai V3 (fil épais et aplati) formait des « galets » : il est écarté.
+- La V3d garde ce qui marchait dans la V2 (fil maille par maille, relief réel, duvet). Elle corrige l'échelle, le sillon, le fil et la couleur.
+
 ## 4. Architecture recommandée : hybride
 
 | | Tout temps réel (Three.js) | Séquence précalculée (Cycles) | **Hybride (recommandé)** |
@@ -69,7 +86,7 @@ Cet audit s'appuie sur des tests réels (rendus Blender 4.0 et 5.3, export glTF,
 
 ## 5. Plan (dans l'ordre)
 
-1. **Tricot sous 5.3 calibré sur les vraies photos** : macro et gros plan, comparés en 4.0, en 5.3 et sur les photos réelles. Je garde le meilleur. (en cours)
+1. **Tricot sous 5.3 calibré sur les vraies photos** : macro et gros plan, comparés en 4.0, en 5.3 et sur les photos réelles. → V3d proposée (section 3), à valider.
 2. **Téléphone** :
    - bandes d'antenne en géométrie ;
    - traitements des objectifs calibrés et plus de profondeur ;
