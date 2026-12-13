@@ -1,0 +1,289 @@
+# -*- coding: utf-8 -*-
+"""Insertion du téléphone (GEOM 2, bleu clair) dans la pochette par la fente en V : simulation de tissu Blender
+et rendus des images clés. Les fichiers validés (pochette_v2.py, pochette_sim.py, output/pochette_v2.blend) ne sont
+pas modifiés : ce script les importe et écrit tout dans output/insertion/.
+
+Le geste (repère de la pochette : x en travers, y le long de la bande, 0 en haut, z vers le haut) :
+  1. la pochette repose à plat ; deux « doigts invisibles » pincent les bords de la fente (épaisseur du dessus)
+     et les écartent en les soulevant : le V s'ouvre ;
+  2. le téléphone arrive au-dessus, incliné, et se présente devant l'ouverture, le bas en premier ;
+  3. il plonge dans l'ouverture et glisse entre les deux épaisseurs vers le fond, comme dans une chaussette ;
+     il se met à plat en glissant ; le tricot se tend et se déforme à son passage ;
+  4. les doigts relâchent : les bords retombent sur le dos du téléphone, le tricot reprend sa forme,
+     l'appareil photo reste visible dans le V (pose finale = celle des rendus validés).
+
+Usage (Blender 5.3 en module Python, 4 cœurs) :
+  /opt/bpy53/bin/python insertion.py -- sim                      # simulation complète (~5 min)
+  /opt/bpy53/bin/python insertion.py -- controle                 # pénétrations tissu / téléphone, image par image
+  /opt/bpy53/bin/python insertion.py -- apercu 60,90,120 640 16  # aperçus rapides (relief en bosselage, sans duvet)
+  /opt/bpy53/bin/python insertion.py -- cle 120 1200 160 800000  # image clé, rendu complet V3d (comme les rendus validés)
+"""
+import os, sys, math, time, json
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+MODE = ARGS[0] if ARGS else 'sim'
+# la simulation se construit comme la simulation validée (UV en tuiles V2) ; le rendu applique la référence V3d + ed3574
+if MODE == 'sim': os.environ.setdefault('MATIERE', 'knit_v2')
+else: os.environ.setdefault('PRESET', 'v3d')
+os.environ.setdefault('IPHONE_GEOM', '2')              # téléphone validé (GEOM 2)
+sys.argv = ['insertion', '--', 'sim']                  # pochette_v2 lit ses propres arguments à l'import
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+import bpy, numpy as np
+from mathutils import Vector, Matrix, Euler
+import pochette_v2 as PV, iphone18pro as IP
+
+OUTI = os.path.join(PV.OUT, 'insertion'); os.makedirs(OUTI, exist_ok=True)
+BLEND = os.path.join(OUTI, 'insertion.blend'); POS = os.path.join(OUTI, 'positions.npy'); POSE = os.path.join(OUTI, 'tel.npy')
+
+# ---------------------------------------------------------------- calendrier (images, 24 i/s)
+F = 270
+T_DOIGTS = (44, 96)        # les doigts pincent et écartent
+T_LACHE = (186, 232)       # les doigts relâchent
+# poses clés du téléphone : (image, point bas de l'écran (x relatif à l'axe de la bande, y, z), inclinaison, lacet, roulis)
+#   inclinaison > 0 : le bas du téléphone plus bas que le haut ; x relatif : décalage par rapport à bow(y_centre)
+ZP = PV.PHONE_Z
+POSES = [
+    (40,  (0.8, -10.5, 10.0), 34.0, 7.0, -5.0),     # hors champ, au-dessus
+    (84,  (0.1, -15.6, 2.4), 22.0, 2.5, -1.5),      # se présente devant l'ouverture, le bas en premier
+    (104, (0.0, -16.9, 0.5), 19.0, 1.0, -0.4),      # le bas plonge dans l'ouverture
+    (118, (0.0, -17.7, ZP + 0.03), 16.5, 0.6, 0.0),     # contact avec l'épaisseur du dessous : début du glissement
+    (150, (0.1, -23.4, ZP + 0.02), 8.0, 0.2, 0.0),      # glisse dans le fond (la chaussette)
+    (182, (0.35, -28.6, ZP + 0.01), 1.6, 0.0, 0.0),
+    (204, (PV.PHONE_X, PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),   # pose finale validée (rendus de référence)
+]
+# doigts : pincement d'un coussinet de tricot de chaque côté de la fente (épaisseur du dessus), au plus large du V
+Y_DOIGT, DY_DOIGT, LARGEUR_PINCE = float(os.environ.get('Y_DOIGT', '-19.0')), 1.15, 0.62   # près du bas du V : bouche du fourreau
+ANGLE_OUVERTURE = float(os.environ.get('ANGLE', '95'))      # rotation de chaque moitié autour de son pli extérieur (degrés)
+LEVE_DOIGT = 0.35           # léger soulèvement en plus (cm)
+
+def pchip(t, xs, ys):
+    """interpolation cubique monotone (Fritsch-Carlson) : mouvement continu, sans dépassement ni arrêt mécanique"""
+    xs = np.asarray(xs, float); ys = np.asarray(ys, float); h = np.diff(xs); dl = np.diff(ys) / h
+    m = np.zeros_like(ys)
+    for k in range(1, len(xs) - 1):
+        if dl[k - 1] * dl[k] > 0:
+            w1, w2 = 2 * h[k] + h[k - 1], h[k] + 2 * h[k - 1]
+            m[k] = (w1 + w2) / (w1 / dl[k - 1] + w2 / dl[k])
+    t = np.clip(t, xs[0], xs[-1]); k = np.clip(np.searchsorted(xs, t) - 1, 0, len(xs) - 2)
+    s = (t - xs[k]) / h[k]; h00, h10, h01, h11 = 2*s**3 - 3*s**2 + 1, s**3 - 2*s**2 + s, -2*s**3 + 3*s**2, s**3 - s**2
+    return h00 * ys[k] + h10 * h[k] * m[k] + h01 * ys[k + 1] + h11 * h[k] * m[k + 1]
+
+def smoother(e0, e1, v):
+    t = min(1.0, max(0.0, (v - e0) / (e1 - e0))); return t * t * t * (t * (6 * t - 15) + 10)
+
+def phone_matrix(f):
+    """matrice monde du téléphone (origine = centre de l'écran, dos vers +z) à l'image f (réelle)"""
+    ts = [p[0] for p in POSES]
+    bx = pchip(f, ts, [p[1][0] for p in POSES]); by = pchip(f, ts, [p[1][1] for p in POSES])
+    bz = pchip(f, ts, [p[1][2] for p in POSES])
+    th, yw, rl = (math.radians(pchip(f, ts, [p[i] for p in POSES])) for i in (2, 3, 4))
+    R = (Euler((0, 0, yw)).to_matrix() @ Euler((th, rl, 0), 'XYZ').to_matrix()).to_4x4()
+    # point bas de l'écran = (0, -H/2, 0) en repère téléphone ; centre = bas - R (0, -H/2, 0)
+    off = R.to_3x3() @ Vector((0, -PV.PH_H / 2, 0))
+    cy = by - off.y
+    c = Vector((PV.bow(cy) + bx, by, bz)) - off
+    return Matrix.Translation(c) @ R
+
+# ---------------------------------------------------------------- simulation
+def grip_patches(tube):
+    """coussinets pincés : sommets de l'épaisseur du dessus près du bord de la fente, autour de Y_DOIGT.
+    Retourne {indice: (poids, côté)}"""
+    me = tube.data; kb = me.shape_keys.key_blocks; rp = kb['repos'].data; bs = kb['Basis'].data
+    out = {}
+    for v in me.vertices:
+        if bs[v.index].co.z <= 0: continue                     # épaisseur du dessus seulement
+        x, y = rp[v.index].co.x, rp[v.index].co.y
+        h = PV.slit_open(y)
+        if h <= 0: continue
+        dx = x - PV.bow(y); d_edge = abs(abs(dx) - h)           # distance au bord libre (au repos)
+        if abs(dx) < h - 0.05: continue
+        wy = 1 - PV.smooth(DY_DOIGT * 0.55, DY_DOIGT, abs(y - Y_DOIGT))
+        wx = 1 - PV.smooth(LARGEUR_PINCE * 0.5, LARGEUR_PINCE, d_edge)
+        w = wx * wy
+        if w > 0.01: out[v.index] = (w, math.copysign(1, dx))
+    return out
+
+def build_colliders(sc):
+    """collisionneurs du téléphone GEOM 2 en repère téléphone, enfants d'un vide animé"""
+    root = bpy.data.objects.new('tel_collision', None); sc.collection.objects.link(root)
+    # corps avec les arrondis réels du profil (dos 2,4 mm, face 0,7 mm) : le bord d'attaque glisse sous le tricot
+    col = IP.prism('collision_tel', IP.rr(PV.PH_W, PV.PH_H, PV.PH_R, seg=12), 0.0, PV.PH_T, None, [], bev_top=IP.BACK_EDGE, bev_bot=IP.FRONT_EDGE, segs=4)
+    pl = IP.COLLIDE['plateau']
+    bump = PV.prism('collision_plateau', IP.rr_centers(pl[0], pl[1], pl[2], pl[3], pl[4], seg=8), PV.PH_T - 0.05, PV.PH_T + pl[5])
+    obs = [col, bump]
+    for k, (x, y) in enumerate(IP.COLLIDE['lenses']):
+        bpy.ops.mesh.primitive_cylinder_add(radius=IP.COLLIDE['ring_r'], vertices=32, depth=IP.COLLIDE['ring_h'] + 0.05,
+                                            location=(x, y, PV.PH_T + pl[5] + (IP.COLLIDE['ring_h'] - 0.05) / 2))
+        r = bpy.context.object; r.name = f'collision_bague{k}'
+        for v in r.data.vertices: v.co += r.location
+        r.location = (0, 0, 0); obs.append(r)
+    for o in obs:
+        o.parent = root; o.hide_render = True
+        o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03
+        o.collision.cloth_friction = float(os.environ.get('FROTTEMENT', '2.5'))
+    for f in range(1, F + 1):
+        root.matrix_world = phone_matrix(f); root.keyframe_insert('location', frame=f); root.keyframe_insert('rotation_euler', frame=f)
+    for fc in root.animation_data.action.fcurves if hasattr(root.animation_data.action, 'fcurves') else []:
+        for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+    return root
+
+def simulate():
+    sc = PV.reset()
+    tube = PV.build_tube(sc)
+    me = tube.data; kb = me.shape_keys.key_blocks
+    # doigts : cible des coussinets (rotation de chaque moitié autour de son pli extérieur) + poids de pincement
+    grip = grip_patches(tube)
+    dk = tube.shape_key_add(name='doigts', from_mix=False)
+    g = tube.vertex_groups.new(name='doigts')
+    a = math.radians(ANGLE_OUVERTURE)
+    zf = PV.REST_Z + PV.GAP_REST * 0.5
+    for i, (w, s) in grip.items():
+        p = kb['repos'].data[i].co
+        xf = PV.bow(p.y) + s * (PV.W_SIM / 2 + 0.1 * PV.slit_open(p.y))   # pli extérieur de cette moitié
+        r = abs(xf - p.x); dzr = p.z - zf
+        nx = xf - s * (r * math.cos(a) - dzr * math.sin(a)); nz = zf + r * math.sin(a) + dzr * math.cos(a) + LEVE_DOIGT
+        b = kb['Basis'].data[i].co
+        dk.data[i].co = (b.x + (nx - p.x), b.y, b.z + (nz - p.z))   # clé relative : basis + écart voulu
+        g.add([i], w, 'REPLACE')
+    dk.value = 0.0; dk.keyframe_insert('value', frame=T_DOIGTS[0])
+    for f in range(T_DOIGTS[0] + 1, T_LACHE[1] + 1):
+        if f <= T_DOIGTS[1]: v = smoother(*T_DOIGTS, f)
+        else: v = 1.0 - 0.55 * smoother(*T_LACHE, f)               # en lâchant, les doigts reviennent un peu
+        dk.value = v; dk.keyframe_insert('value', frame=f)
+    # poids d'épinglage = max(fente épinglée validée, doigts x influence animée)
+    mx = tube.modifiers.new('pince', 'VERTEX_WEIGHT_MIX')
+    mx.vertex_group_a = 'pin_fente'; mx.vertex_group_b = 'doigts'; mx.mix_mode = 'MAX'; mx.mix_set = 'OR'
+    mx.mask_constant = 0.0; mx.keyframe_insert('mask_constant', frame=T_DOIGTS[0] - 6)
+    for f in range(T_DOIGTS[0] - 5, T_LACHE[1] + 1):
+        v = smoother(T_DOIGTS[0] - 6, T_DOIGTS[0] + 6, f) * (1 - smoother(*T_LACHE, f))
+        mx.mask_constant = v; mx.keyframe_insert('mask_constant', frame=f)
+    tel = build_colliders(sc)
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, PV.TABLE_Z)); table = bpy.context.object; table.name = 'table_col'
+    table.modifiers.new('col', 'COLLISION'); table.collision.thickness_outer = 0.02; table.collision.cloth_friction = 12
+    cl = tube.modifiers.new('tissu', 'CLOTH'); s = cl.settings          # mêmes réglages que la simulation validée
+    s.quality = int(os.environ.get('QUALITE', '14')); s.mass = 0.05; s.air_damping = 1.5
+    s.tension_stiffness = 6; s.compression_stiffness = 4; s.shear_stiffness = 3; s.bending_stiffness = 0.09
+    s.tension_damping = 8; s.compression_damping = 8; s.bending_damping = 0.5
+    s.vertex_group_mass = 'pin_fente'; s.pin_stiffness = 0.6
+    s.rest_shape_key = kb['repos']
+    cc = cl.collision_settings; cc.collision_quality = 5; cc.distance_min = 0.03
+    cc.use_self_collision = True; cc.self_distance_min = 0.022; cc.self_friction = 8
+    cl.point_cache.frame_start = 1; cl.point_cache.frame_end = F
+    sc.frame_start, sc.frame_end = 1, F
+    N = len(me.vertices); P = np.zeros((F, N, 3), np.float32); M = np.zeros((F, 4, 4), np.float32)
+    co = np.zeros(N * 3, np.float32); t0 = time.time()
+    for f in range(1, F + 1):
+        sc.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get(); ev = tube.evaluated_get(dg)
+        ev.data.vertices.foreach_get('co', co); P[f - 1] = co.reshape(-1, 3)
+        M[f - 1] = np.array(tel.matrix_world)
+        if f % 10 == 0: print('sim image', f, round(time.time() - t0), 's', flush=True)
+    np.save(POS, P); np.save(POSE, M)
+    dg = bpy.context.evaluated_depsgraph_get()
+    sim = bpy.data.objects.new('pochette_sim', bpy.data.meshes.new_from_object(tube.evaluated_get(dg))); sc.collection.objects.link(sim)
+    for p in sim.data.polygons: p.use_smooth = True
+    for o in list(sc.objects):
+        if o.name != 'pochette_sim': bpy.data.objects.remove(o, do_unlink=True)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+    json.dump(dict(images=F, sommets=N, secondes=round(time.time() - t0, 1), doigts=len(grip)), open(os.path.join(OUTI, 'sim.json'), 'w'))
+    print('SIM_OK', F, 'images', round(time.time() - t0, 1), 's', flush=True)
+
+# ---------------------------------------------------------------- contrôle : le tissu ne traverse pas le téléphone
+def sd_rrect(px, py, hx, hy, r):
+    qx, qy = np.abs(px) - (hx - r), np.abs(py) - (hy - r)
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+def sd_prism(dxy, z, z0, z1):
+    dz = np.maximum(z0 - z, z - z1)
+    return np.hypot(np.maximum(dxy, 0), np.maximum(dz, 0)) + np.minimum(np.maximum(dxy, dz), 0)
+
+def distances(Pf, Mf):
+    """distance signée (cm) de chaque sommet du tissu au téléphone (corps + plateau + bagues) ; < 0 = dedans"""
+    Mi = np.linalg.inv(Mf.astype(np.float64)); q = Pf.astype(np.float64) @ Mi[:3, :3].T + Mi[:3, 3]
+    x, y, z = q[:, 0], q[:, 1], q[:, 2]
+    rb = np.where(z > PV.PH_T / 2, IP.BACK_EDGE, IP.FRONT_EDGE)          # arrondis du profil
+    d = sd_prism(sd_rrect(x, y, PV.PH_W / 2, PV.PH_H / 2, PV.PH_R) + rb, z, rb, PV.PH_T - rb) - rb
+    xl, xr, yb, yt, r, h = IP.COLLIDE['plateau']
+    d = np.minimum(d, sd_prism(sd_rrect(x - (xl + xr) / 2, y - (yb + yt) / 2, (xr - xl) / 2 + r, (yt - yb) / 2 + r, r), z, PV.PH_T, PV.PH_T + h))
+    for (lx, ly) in IP.COLLIDE['lenses']:
+        d = np.minimum(d, sd_prism(np.hypot(x - lx, y - ly) - IP.COLLIDE['ring_r'], z, PV.PH_T + h, PV.PH_T + h + IP.COLLIDE['ring_h']))
+    return d
+
+def controle():
+    P = np.load(POS); M = np.load(POSE); rows = []
+    for f in range(len(P)):
+        d = distances(P[f], M[f]); rows.append((f + 1, float(d.min()), int((d < 0).sum()), int((d < 0.02).sum())))
+    worst = min(rows, key=lambda r: r[1])
+    bad = [r for r in rows if r[2] > 0]
+    print('pire image', worst[0], 'distance min %.3f cm' % worst[1], '; images avec sommets dans le téléphone :', len(bad))
+    for r in bad[:40]: print('  image %d : min %.3f cm, %d sommets dedans' % r[:3])
+    json.dump(dict(pire=worst, images_en_defaut=len(bad), detail=rows), open(os.path.join(OUTI, 'controle.json'), 'w'))
+
+# ---------------------------------------------------------------- rendus
+def load_frame(f):
+    """ouvre la topologie et pose le tissu de l'image f (1..F) ; renvoie (pochette, matrice téléphone)"""
+    bpy.ops.wm.open_mainfile(filepath=BLEND)
+    P = np.load(POS, mmap_mode='r'); M = np.load(POSE)
+    pouch = bpy.data.objects['pochette_sim']; pouch.data.vertices.foreach_set('co', np.ascontiguousarray(P[f - 1]).ravel())
+    pouch.data.update()
+    return pouch, Matrix(M[f - 1].tolist())
+
+VUES = {   # caméra (position, cible) en repère pochette ; objectif ; f/
+    'tq':    ((15.5, -44.0, 25.0), (-0.4, -19.5, 1.0), 70, 8.0),     # 3/4 depuis le bas de la bande : on voit le geste en entier
+    'cote':  ((-24.0, -12.0, 14.0), (-0.2, -19.0, 0.8), 70, 8.0),    # côté gauche, rasant : épaisseurs, tension, contact
+    'fente': ((7.0, -31.0, 14.5), (-0.4, -17.0, 0.9), 85, 6.3),      # gros plan sur l'ouverture
+}
+
+def scene_rendu(f, vue, res, spp, fib, apercu):
+    pouch, Mt = load_frame(f); sc = bpy.context.scene
+    if PV.MATIERE != 'knit_v2':      # UV en tuiles V2 -> tuiles de la matière de référence (comme render_scene)
+        for uvl in pouch.data.uv_layers:
+            for l in uvl.data: l.uv = (l.uv[0] * PV.KJ2['tile_w_cm'] / PV.TW, l.uv[1] * PV.KJ2['tile_h_cm'] / PV.TH)
+    m = PV.knit_material(); pouch.data.materials.clear(); pouch.data.materials.append(m)
+    if apercu:
+        if hasattr(m, 'displacement_method'): m.displacement_method = 'BUMP'
+        else: m.cycles.displacement_method = 'BUMP'
+    else:
+        sub = pouch.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; PV.adaptive(pouch, sub)
+    phone = IP.build_iphone(sc, coloris=os.environ.get('IPHONE', 'bleu')); phone.matrix_world = Mt
+    cords = PV.slit_cords(sc, pouch, m)
+    if apercu:
+        for c in cords:
+            for md in list(c.modifiers): c.modifiers.remove(md)
+    PV.studio(sc)
+    if fib:
+        PV.add_fuzz(sc, pouch, fib); a0 = sum(p.area for p in pouch.data.polygons)
+        for c in cords: PV.add_fuzz(sc, c, int(fib * sum(p.area for p in c.data.polygons) / a0))
+    loc, tgt, lens, fst = VUES[vue]
+    camd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', camd); sc.collection.objects.link(cam); sc.camera = cam
+    cam.location = loc; cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
+    camd.lens = lens; camd.sensor_width = 36; camd.dof.use_dof = not apercu
+    camd.dof.focus_distance = (Vector(tgt) - Vector(loc)).length; camd.dof.aperture_fstop = fst
+    sc.render.resolution_x = res; sc.render.resolution_y = int(res * 0.75)
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = spp
+    if 'feature_set' in sc.cycles.bl_rna.properties: sc.cycles.feature_set = 'EXPERIMENTAL'
+    sc.cycles.dicing_rate = 1.0; sc.cycles.max_subdivisions = 12; sc.cycles.offscreen_dicing_scale = 8
+    sc.cycles.use_denoising = False; sc.cycles.max_bounces = 10; sc.cycles.sample_clamp_indirect = 6
+    sc.cycles.transmission_bounces = 12; sc.cycles.glossy_bounces = 6; sc.render.hair_type = 'STRIP'
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'
+    sc.view_settings.exposure = float(os.environ.get('EXPO', '0.0'))
+    return sc
+
+def rendre(f, vue, res, spp, fib, apercu, nom):
+    sc = scene_rendu(f, vue, res, spp, fib, apercu)
+    import oidn_util as O
+    tag = 'ins_' + nom; paths = O.setup_passes(sc, OUTI, tag)
+    sc.render.filepath = os.path.join(OUTI, f'_{tag}_brut.png'); t0 = time.time()
+    bpy.ops.render.render(write_still=True)
+    print('RENDER_SECONDS', nom, round(time.time() - t0, 1), flush=True)
+    O.denoise(sc, paths, os.path.join(OUTI, nom + '.png'), tag)
+
+if __name__ == '__main__':
+    if MODE == 'sim': simulate(); controle()
+    elif MODE == 'controle': controle()
+    elif MODE == 'apercu':
+        fs = [int(x) for x in ARGS[1].split(',')]; res = int(ARGS[2]) if len(ARGS) > 2 else 640
+        spp = int(ARGS[3]) if len(ARGS) > 3 else 16; vue = ARGS[4] if len(ARGS) > 4 else 'tq'
+        for f in fs: rendre(f, vue, res, spp, 0, True, f'apercu_{vue}_{f:03d}')
+    elif MODE == 'cle':
+        f = int(ARGS[1]); res = int(ARGS[2]); spp = int(ARGS[3]); fib = int(ARGS[4]); vue = ARGS[5] if len(ARGS) > 5 else 'tq'
+        rendre(f, vue, res, spp, fib, False, os.environ.get('NOM', f'cle_{vue}_{f:03d}'))

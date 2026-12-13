@@ -27,3 +27,5 @@ web/tricot/*.png
 # vues de contrôle du téléphone (régénérables : iphone_vues.py) — les comparaisons avec les photos Apple restent hors dépôt
 render/output/vue_*.png
 render/output/iphone_geom2_*.png
+# simulation d insertion : positions par image, aperçus et rendus intermédiaires (régénérables : render/insertion.py)
+render/output/insertion/
