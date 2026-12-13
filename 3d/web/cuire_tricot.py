@@ -10,7 +10,7 @@ Puis compression GPU KTX2 (UASTC + zstd) avec toktx (KTX-Software, gratuit).
 """
 import bpy, numpy as np, os, sys, json, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); TX = os.path.join(os.path.dirname(D), 'render', 'textures')
-OUT = os.path.join(D, 'tricot'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(D, os.environ.get('SORTIE', 'tricot')); os.makedirs(OUT, exist_ok=True)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 LW = int(argv[0]) if argv else 2048
 
@@ -38,7 +38,7 @@ MAT = os.environ.get('MATIERE', 'knit_v2')     # V3d : MATIERE=knit_v3d
 J = json.load(open(os.path.join(TX, MAT + '.json')))
 alb = charger(MAT + '_albedo.png'); hgt = charger(MAT + '_height.exr'); nrm = charger(MAT + '_normal.png'); msk = charger(MAT + '_mask.png')
 H0, W0 = alb.shape[:2]; LH = int(round(LW * H0 / W0 / 4)) * 4
-alb = reduire(alb[..., 0], LW, LH) * J['albedo_scale']
+alb = reduire(alb[..., 0], LW, LH) * (1.0 if os.environ.get('ALB_BRUT') else J['albedo_scale'])   # ALB_BRUT : facteur appliqué dans le shader (pas d'écrêtage)
 hg = reduire(hgt[..., 0], LW, LH); hg = (hg - hg.min()) / (hg.max() - hg.min())
 ms = reduire(msk[..., 0], LW, LH)
 nm = reduire(nrm[..., :3] * 2 - 1, LW, LH); nm /= np.linalg.norm(nm, axis=2, keepdims=True); nm = nm * 0.5 + 0.5
@@ -53,7 +53,7 @@ def png(nom, a):
     return os.path.join(OUT, nom)
 p_n = png('tricot_normale.png', nm)
 p_d = png('tricot_donnees.png', np.dstack([np.clip(alb, 0, 1), ao, hg, ms]))
-info = dict(J, largeur=LW, hauteur=LH, albedo_moyen=float(alb.mean()), ao_moyen=float(ao.mean()))
+info = dict(J, largeur=LW, hauteur=LH, albedo_brut=bool(os.environ.get('ALB_BRUT')), albedo_moyen=float(alb.mean()), ao_moyen=float(ao.mean()))
 json.dump(info, open(os.path.join(OUT, 'tricot.json'), 'w'), indent=1, ensure_ascii=False)
 for p in (p_n, p_d):
     k = p[:-4] + '.ktx2'

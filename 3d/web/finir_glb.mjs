@@ -3,7 +3,8 @@
 //   npm install && node finir_glb.mjs bleu blanc
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRMaterialsIridescence, EXTMeshoptCompression } from '@gltf-transform/extensions';
-import { meshopt, dedup, prune } from '@gltf-transform/functions';
+import { meshopt, dedup, prune, textureCompress } from '@gltf-transform/functions';
+import sharp from 'sharp';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 
 // mêmes épaisseurs que iphone18pro.py (MgF2 n = 1,38, calcul d'interférence) : [nm, indice]
@@ -30,6 +31,8 @@ for (const col of process.argv.slice(2).length ? process.argv.slice(2) : ['bleu'
   }
   await doc.transform(dedup(), prune());
   await io.write(`iphone18pro_${col}.glb`, doc);
+  // image de l'écran (GEOM 2) : 1024 px en WebP pour le web (l'écran est tourné vers le bas, dans la pochette)
+  await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88 }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true);
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   await io.write(`iphone18pro_${col}.web.glb`, doc);

@@ -50,14 +50,15 @@ ant = IP.principled('antenne_' + COL, IP.COLORIS[COL]['antenne'], 0.45, spec=0.4
 corps.data.materials.append(ant); I_ANT = len(corps.data.materials) - 1   # (le booléen a ajouté un emplacement vide)
 bm = bmesh.new(); bm.from_mesh(corps.data)
 BANDE = 0.045
-for y0 in (IP.top(16.0), IP.top(134.0)):
+BANDES = getattr(IP, 'BANDES', (16.0, 134.0)) if IP.GEOM >= 2 else (16.0, 134.0)
+for y0 in (IP.top(BANDES[0]), IP.top(BANDES[1])):
     for yc in (y0 - BANDE, y0 + BANDE):
         g = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=g, plane_co=(0, yc, 0), plane_no=(0, 1, 0))
 bm.normal_update()
 for f in bm.faces:
     c = f.calc_center_median()
-    if abs(f.normal.z) < 0.75 and any(abs(c.y - y0) < BANDE for y0 in (IP.top(16.0), IP.top(134.0))):
+    if abs(f.normal.z) < 0.75 and any(abs(c.y - y0) < BANDE for y0 in (IP.top(BANDES[0]), IP.top(BANDES[1]))):
         f.material_index = I_ANT
 bm.to_mesh(corps.data); bm.free()
 # 2) UV cylindriques sur les pièces tournées : la tangente suit le cercle -> brossage circulaire (anisotropie) exact
@@ -88,10 +89,11 @@ for ob in [o for o in sc.objects if o.type == 'MESH']:
 rapport['triangles'] = tri_total
 
 root.scale = (0.01, 0.01, 0.01)        # cm -> m
-path = os.path.join(OUT, f'iphone18pro_{COL}.glb')
+SUF = '_geom2' if IP.GEOM >= 2 else ''              # GEOM 2 : fichiers à part, l'export GEOM 1 reste tel quel
+path = os.path.join(OUT, f'iphone18pro{SUF}_{COL}.glb')
 kw = dict(filepath=path, export_format='GLB', export_apply=True, export_yup=True,
           export_cameras=False, export_lights=False, export_extras=True, export_tangents=True)
 bpy.ops.export_scene.gltf(**kw)
 rapport['octets'] = os.path.getsize(path)
-json.dump(rapport, open(os.path.join(OUT, f'iphone18pro_{COL}.json'), 'w'), indent=1, ensure_ascii=False)
+json.dump(rapport, open(os.path.join(OUT, f'iphone18pro{SUF}_{COL}.json'), 'w'), indent=1, ensure_ascii=False)
 print('EXPORT', path, rapport['octets'], 'octets,', tri_total, 'triangles')

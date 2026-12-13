@@ -1,0 +1,108 @@
+<title>Insertion 3D Knitly</title>
+<meta name="claude:search" content="Prototype privé interactif en 3D : une pochette tricotée rose dans laquelle un téléphone bleu clair glisse par une fente en V. On fait tourner le produit à 360°, on zoome sur les mailles et les objectifs, et le défilement fait avancer ou reculer l'insertion. Visionneuse produit en temps réel, type configurateur 3D.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday : un essai de produit, sobre, pour juger le rendu et le mouvement
+   IDEA un studio photo où l'on manipule le vrai produit ; l'interface reste au bord, comme des notes de plateau
+   PICTURE la scène 3D plein écran (pochette, téléphone, sol papier crème), rien ne la recouvre au centre
+   COLOUR sol crème du studio, encre presque noire, rose du tricot ed3574 pour la progression
+   TYPE système sans empattement, chiffres tabulaires pour le compteur
+   LAYOUT ordinateur : barre en haut, outils en colonne à droite, chronologie en bas ; téléphone : barre, outils en ligne, chronologie en bas */
+:root{color-scheme:light;--fond:#f3f0e9;--encre:#16140f;--doux:#5d574d;--rose:#d42e63;--carte:rgba(243,240,233,.9);--trait:rgba(22,20,15,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#b9b3ab;color:var(--encre);margin:0}
+html.fige{overflow:hidden}
+[hidden]{display:none!important}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:pan-y;outline:none}
+body[data-mode=libre] #scene{touch-action:none;cursor:grab}
+#piste{height:900vh;pointer-events:none}
+.barre{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.barre>*{pointer-events:auto}
+.marque{font-weight:700;letter-spacing:-.01em;font-size:17px}
+.marque span{font-weight:400;color:var(--doux)}
+.outils{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 56px);display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+button{font:inherit;color:var(--encre);background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+button:hover{background:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+#infos{margin-left:auto;width:44px;padding:0;font-weight:600}
+#stats{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 52px);font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--carte);padding:6px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.chrono{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.chrono>*{pointer-events:auto}
+.legende{background:var(--carte);border-radius:14px;padding:10px 14px;max-width:560px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#phase-nom{font-weight:700;font-size:17px;margin-right:8px}
+#phase-txt{color:var(--encre)}
+.piste-temps{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--carte);border-radius:999px;padding:6px 14px;max-width:760px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.reglette{position:relative;flex:1;height:44px;display:flex;align-items:center}
+#chrono{width:100%;margin:0;accent-color:var(--rose);height:44px;background:transparent}
+.reperes{position:absolute;left:8px;right:8px;top:0;height:0}
+.reperes button{position:absolute;top:-2px;transform:translateX(-50%);min-height:22px;height:22px;width:22px;padding:0;font-size:11px;font-weight:700;line-height:20px;border-radius:50%;background:var(--fond)}
+#img{font-variant-numeric:tabular-nums;color:var(--doux);font-size:13px;white-space:nowrap}
+#aide{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(22,20,15,.78);color:#f3f0e9;border-radius:14px;padding:12px 16px;max-width:min(88vw,420px);text-align:center;pointer-events:none}
+#charge{position:fixed;inset:0;display:grid;place-items:center;background:#b9b3ab;padding:0 max(5vw,16px)}
+#charge .boite{width:min(420px,100%)}
+#charge h1{font-size:24px;line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+#charge p{margin:0 0 14px;color:var(--encre)}
+.jauge{height:6px;background:rgba(22,20,15,.15);border-radius:3px;overflow:hidden}
+#charge-barre{height:100%;width:0;background:var(--rose);transition:width .2s}
+#charge-txt{font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+#charge-fin{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 14px);font-size:12px;background:var(--carte);padding:4px 10px;border-radius:999px;display:none}
+body.pret #charge-fin{display:block}
+@media (max-width:700px){
+  .outils{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));flex-direction:row;overflow-x:auto;justify-content:flex-start;top:calc(env(safe-area-inset-top,0px) + 54px);scrollbar-width:none}
+  .outils button{flex:none;padding:0 14px}
+  #phase-txt{display:block;font-size:14px}
+  #stats{top:calc(env(safe-area-inset-top,0px) + 108px)}
+  #charge-fin{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+}
+@media (prefers-reduced-motion:reduce){#charge-barre{transition:none}}
+</style>
+
+<canvas id="scene" tabindex="0" aria-label="Pochette Knitly et téléphone en 3D : faites glisser pour tourner, pincez ou utilisez Ctrl + molette pour zoomer"></canvas>
+
+<header class="barre">
+  <div class="marque">Knitly <span>· prototype 3D</span></div>
+  <button id="infos" type="button" aria-label="Afficher la fluidité (images par seconde)">i</button>
+</header>
+<div id="stats" hidden>mesure en cours…</div>
+
+<nav class="outils" aria-label="Vues">
+  <button id="mode" type="button" aria-pressed="false">Explorer librement</button>
+  <button id="v-ensemble" type="button">Vue d'ensemble</button>
+  <button id="v-mailles" type="button">Mailles</button>
+  <button id="v-objectifs" type="button">Objectifs</button>
+</nav>
+
+<div id="aide">Faites glisser pour tourner · pincez pour zoomer<br>Faites défiler pour insérer le téléphone</div>
+<div id="charge-fin">Chargement de la fin de l'animation…</div>
+
+<footer class="chrono">
+  <div class="legende" aria-live="polite"><span id="phase-nom">La pochette</span><span id="phase-txt">Le téléphone arrive au-dessus de la pochette.</span></div>
+  <div class="piste-temps">
+    <div class="reglette">
+      <input id="chrono" type="range" min="0" max="1000" value="0" aria-label="Avancement de l'insertion">
+      <div class="reperes">
+        <button type="button" data-img="96" style="left:32.6%" aria-label="Phase 1, ouverture">1</button>
+        <button type="button" data-img="122" style="left:41.6%" aria-label="Phase 2, entrée">2</button>
+        <button type="button" data-img="165" style="left:56.4%" aria-label="Phase 3, glissement">3</button>
+        <button type="button" data-img="228" style="left:78.0%" aria-label="Phase 4, en place">4</button>
+        <button type="button" data-img="292" style="left:100%" aria-label="Phase 5, repos">5</button>
+      </div>
+    </div>
+    <span id="img">image 1 / 292</span>
+  </div>
+</footer>
+
+<main id="piste" aria-hidden="true"></main>
+
+<div id="charge">
+  <div class="boite">
+    <h1>Pochette Knitly en 3D</h1>
+    <p>Chargement de la simulation validée et des matières.</p>
+    <div class="jauge"><div id="charge-barre"></div></div>
+    <div id="charge-txt">0 Mo</div>
+  </div>
+</div>
+
+<script src="app.js"></script>

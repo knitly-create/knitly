@@ -29,3 +29,7 @@ render/output/vue_*.png
 render/output/iphone_geom2_*.png
 # simulation d insertion : positions par image, aperçus et rendus intermédiaires (régénérables : render/insertion.py)
 render/output/insertion/
+# cartes tricot V3d : PNG sans perte régénérables (cuire_tricot.py) ; on garde webp + ktx2
+web/tricot_v3d/*.png
+# prototype Three.js : sortie de construction (proto/construire.sh)
+web/proto/dist/
