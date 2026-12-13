@@ -67,7 +67,7 @@ def fibre_material():
     hb = N.new('ShaderNodeBsdfHairPrincipled'); hb.parametrization = 'COLOR'
     info = N.new('ShaderNodeHairInfo')
     mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.inputs['A'].default_value = TINT + (1,)
-    mix.inputs['B'].default_value = tuple(min(1, x * 1.3 + 0.02) for x in TINT) + (1,)
+    mix.inputs['B'].default_value = tuple(min(1, x * 1.15) for x in TINT) + (1,)
     Lk(info.outputs['Random'], mix.inputs['Factor']); Lk(mix.outputs['Result'], hb.inputs['Color'])
     hb.inputs['Roughness'].default_value = 0.5; hb.inputs['Radial Roughness'].default_value = 0.9; hb.inputs['Coat'].default_value = 0.0
     Lk(hb.outputs[0], N['Material Output'].inputs['Surface'])
@@ -87,7 +87,7 @@ def add_fibres(ob, count):
         p.root_radius = 1.0; p.tip_radius = 0.25; p.radius_scale = 0.0007; p.use_close_tip = True
         p.material = 2; p.render_step = 4; p.display_step = 2
     system('duvet', count, 0.008, 0.013, 3, 3)
-    system('fibres_folles', max(1, count // 15), 0.02, 0.035, 0, 11)
+    system('fibres_folles', max(1, count // 45), 0.014, 0.025, 0, 11)
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
@@ -128,7 +128,7 @@ def main():
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
     sc.cycles.use_denoising = False; sc.render.hair_type = 'STRIP'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'
-    sc.view_settings.exposure = float(os.environ.get('EXPO', '0.3'))
+    sc.view_settings.exposure = float(os.environ.get('EXPO', '0.45'))
     sys.path.insert(0, R); import oidn_util as O
     paths = O.setup_passes(sc, os.path.join(R, 'output'), 'ys')
     sc.render.filepath = os.path.join(R, 'output', '_ys_brut.png')

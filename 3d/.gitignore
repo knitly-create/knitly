@@ -10,3 +10,4 @@ render/output/photo_*.png
 render/yarn/tile.bin
 render/yarn/tile.json
 render/output/matiere_*.log
+render/output/matiere_*.png
