@@ -1,0 +1,60 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<!-- Visionneuse de test (hors site) : téléphone glTF + studio cuit depuis Blender + manifeste matériaux. ?vue=bloc|dos &raw=1 &col=bleu|blanc -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const VUE = q.get('vue') || 'bloc', RAW = q.get('raw') === '1', COL = q.get('col') || 'bleu';
+const W = +(q.get('w') || 1122), H = VUE === 'bloc' ? Math.round(W * 494 / 748) : Math.round(W * 539 / 302);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = +(q.get('expo') || 1);
+// Blender (x,y,z) cm -> three (x, z, -y) m
+const B = (x, y, z) => new THREE.Vector3(x * 0.01, z * 0.01, -y * 0.01);
+const Hc = 15.0, T = 0.875, PLAT_H = 0.15, top = mm => Hc / 2 - mm / 10;
+// studio : mêmes boîtes à lumière que le rendu de contrôle Cycles, cuites en carte d'environnement
+const env = new THREE.Scene(); env.background = new THREE.Color(0x000000);
+function panneau(loc, tgt, sx, sy, P, ellipse) {
+  const A = ellipse ? Math.PI / 4 * sx * sy : sx * sy, L = P / (Math.PI * A);
+  const g = ellipse ? new THREE.CircleGeometry(0.5, 48) : new THREE.PlaneGeometry(1, 1);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(L, L, L), side: THREE.DoubleSide }));
+  m.scale.set(sx * 0.01, sy * 0.01, 1); m.position.copy(B(...loc)); m.lookAt(B(...tgt)); env.add(m);
+}
+let c, cam;
+if (VUE === 'bloc') {
+  c = [0.06, top(23.4), T + PLAT_H]; const a = (d) => c.map((v, i) => v + d[i]);
+  panneau(a([0, -7, 26]), c, 16, 10, 4500, true); panneau(a([0, 6, 30]), c, 30, 2, 1800);
+  panneau(a([-24, 2, 8]), c, 3, 20, 900); panneau(a([24, 2, 8]), c, 3, 20, 700); panneau(a([0, 22, -14]), a([0, 6, 0]), 30, 4, 1500);
+  const tgt = [0.06, top(21.5), T + PLAT_H], e = 46 * Math.PI / 180, d = 17;
+  const fovH = 2 * Math.atan(18 / 80); cam = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(fovH / 2) / (W / H)) * 180 / Math.PI, W / H, 0.01, 10);
+  cam.position.copy(B(tgt[0], tgt[1] + d * Math.cos(e), tgt[2] + d * Math.sin(e))); cam.up.set(0, 0, -1); cam.lookAt(B(...tgt));
+} else {
+  panneau([0, 22, 30], [0, 2, 0], 26, 10, 9000); panneau([-25, 6, 8], [0, 3, 0.5], 4, 30, 1600);
+  panneau([25, 6, 8], [0, 3, 0.5], 4, 30, 1200); panneau([0, -30, 10], [0, -2, 0], 20, 20, 500);
+  const lens = 120 * 36 / (Hc * 1.13); cam = new THREE.PerspectiveCamera(2 * Math.atan(18 / lens) * 180 / Math.PI, W / H, 0.01, 10);
+  cam.position.copy(B(0, 0, 120)); cam.up.set(0, 0, -1); cam.lookAt(B(0, 0, 0));
+}
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x000000);
+const pm = new THREE.PMREMGenerator(r); sc.environment = pm.fromScene(env, 0).texture;
+// manifeste matériaux (ce que l'export glTF ne transporte pas : couches minces, alu métallique, brossage radial)
+const srgb = (r_, g, b) => new THREE.Color().setRGB(r_ / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+const ALU = { bleu: srgb(160, 180, 208), blanc: srgb(222, 222, 220) }[COL];
+function manifeste(m) {
+  const n = m.name;
+  if (n.startsWith('alu_anodise')) { m.color.copy(ALU); m.metalness = 1; m.roughness = 0.40; m.specularIntensity = 1; }
+  if (n === 'lentille_traitee') { m.iridescence = 1; m.iridescenceIOR = 1.38; m.iridescenceThicknessMinimum = 280; m.iridescenceThicknessMaximum = 280; }
+  if (n === 'lentille_traitee2') { m.iridescence = 1; m.iridescenceIOR = 1.45; m.iridescenceThicknessMinimum = 420; m.iridescenceThicknessMaximum = 420; }
+  if (n === 'saphir') { m.iridescence = 0.6; m.iridescenceIOR = 1.38; m.iridescenceThicknessMinimum = 120; m.iridescenceThicknessMaximum = 120; m.thickness = 0.00015; }
+  if (n === 'lentille_frontale') { m.iridescence = 0.6; m.iridescenceIOR = 1.38; m.iridescenceThicknessMinimum = 160; m.iridescenceThicknessMaximum = 160; m.thickness = 0.0006; }
+  m.needsUpdate = true;
+}
+const t0 = performance.now();
+new GLTFLoader().load('iphone18pro_' + COL + '.glb', g => {
+  const tLoad = performance.now() - t0; let tris = 0;
+  g.scene.traverse(o => { if (o.isMesh) { tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3; if (!RAW) manifeste(o.material); } });
+  sc.add(g.scene);
+  r.render(sc, cam); const gl = r.getContext(); gl.finish();
+  const t1 = performance.now(); for (let i = 0; i < 5; i++) r.render(sc, cam); gl.finish();
+  window.RESULT = { tris, msLoad: tLoad.toFixed(0), msPerFrame: ((performance.now() - t1) / 5).toFixed(1), drawCalls: r.info.render.calls };
+});
+</script></body></html>

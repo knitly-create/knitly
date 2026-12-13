@@ -49,6 +49,12 @@ def rr_centers(xl, xr, yb, yt, r, seg=24):
 def rr(w, h, r, cx=0.0, cy=0.0, seg=24):
     return rr_centers(cx - w / 2 + r, cx + w / 2 - r, cy - h / 2 + r, cy + h / 2 - r, r, seg)
 
+def smooth_by_angle(me, angle_deg):
+    """ombrage lisse avec arêtes vives au-delà de l'angle (Blender 4.0 : auto smooth ; 4.1+ : arêtes vives)"""
+    for p in me.polygons: p.use_smooth = True
+    if hasattr(me, 'use_auto_smooth'): me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(angle_deg)
+    else: me.set_sharp_from_angle(angle=math.radians(angle_deg))
+
 def link(ob, parts):
     bpy.context.scene.collection.objects.link(ob); parts.append(ob); return ob
 
@@ -71,8 +77,7 @@ def prism(name, outline, z0, z1, mat, parts, bev_top=0.0, bev_bot=0.0, segs=8, s
     if bev_top or bev_bot:
         b = ob.modifiers.new('arrondi', 'BEVEL'); b.limit_method = 'WEIGHT'; b.width = wmax; b.segments = segs
         b.profile = 0.5; b.harden_normals = True; b.miter_outer = 'MITER_ARC'
-    me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(smooth_angle)
-    for p in me.polygons: p.use_smooth = True
+    smooth_by_angle(me, smooth_angle)
     me.materials.append(mat)
     return ob
 
@@ -94,8 +99,7 @@ def lathe(name, prof, cx, cy, z0, mat, parts, segs=160, smooth_angle=40, seg_mat
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(smooth_angle)
-    for p in me.polygons: p.use_smooth = True
+    smooth_by_angle(me, smooth_angle)
     for m in (mat if isinstance(mat, (list, tuple)) else [mat]): me.materials.append(m)
     ob = link(bpy.data.objects.new(name, me), parts); ob.location = (cx, cy, 0); return ob
 
@@ -148,8 +152,12 @@ def build_logo(mat, parts, height=2.02, cy=top(91.6), z=None):
 def _nodes(m):
     return m.node_tree, m.node_tree.nodes, m.node_tree.links.new
 
-def principled(name, base, rough, metal=0.0, ior=1.5, coat=0.0, coat_rough=0.03, trans=0.0, spec=0.5, spec_tint=None):
+def principled(name, base, rough, metal=0.0, ior=1.5, coat=0.0, coat_rough=0.03, trans=0.0, spec=0.5, spec_tint=None, film=None):
+    """film = (épaisseur nm, IOR) : couche mince interférentielle (traitement antireflet MgF2...), Blender 4.2+"""
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+    if film and 'Thin Film Thickness' in b.inputs:
+        b.inputs['Thin Film Thickness'].default_value = film[0]; b.inputs['Thin Film IOR'].default_value = film[1]
+        spec_tint = None
     b.inputs['Base Color'].default_value = tuple(base) + (1,); b.inputs['Roughness'].default_value = rough
     b.inputs['Metallic'].default_value = metal; b.inputs['IOR'].default_value = ior
     b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = coat_rough
@@ -211,10 +219,13 @@ def materials(coloris='bordeaux'):
     # fût noir mat, lentilles intérieures à traitements colorés (violet / vert ambré), diaphragme
     M['lunette'] = principled('lunette_noire', (0.008, 0.008, 0.009), 0.42, spec=0.35)
     M['puits'] = principled('puits_noir', (0.002, 0.002, 0.002), 0.8, spec=0.2)
-    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.18, spec_tint=(0.85, 0.8, 1.0))
-    M['frontale'] = principled('lentille_frontale', (1, 1, 1), 0.0, ior=1.7, trans=1.0, spec=0.3, spec_tint=(0.8, 1.0, 0.85))
-    M['traitee'] = principled('lentille_traitee', (0.003, 0.003, 0.006), 0.02, ior=1.9, spec=0.75, spec_tint=(0.42, 0.38, 1.0))
-    M['traitee2'] = principled('lentille_traitee2', (0.003, 0.004, 0.003), 0.02, ior=1.8, spec=0.9, spec_tint=(0.55, 1.0, 0.55))
+    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.18, spec_tint=(0.85, 0.8, 1.0), film=(120, 1.38))
+    M['frontale'] = principled('lentille_frontale', (1, 1, 1), 0.0, ior=1.7, trans=1.0, spec=0.3, spec_tint=(0.8, 1.0, 0.85), film=(160, 1.38))
+    M['traitee'] = principled('lentille_traitee', (0.003, 0.003, 0.006), 0.02, ior=1.9, spec=0.75, spec_tint=(0.42, 0.38, 1.0), film=(280, 1.38))
+    M['traitee2'] = principled('lentille_traitee2', (0.003, 0.004, 0.003), 0.02, ior=1.8, spec=0.9, spec_tint=(0.55, 1.0, 0.55), film=(420, 1.45))
+    for k in ('frontale', 'saphir'):     # dispersion du verre (Blender 4.2+) : liserés colorés sur les arêtes
+        b = M[k].node_tree.nodes['Principled BSDF']
+        if 'Transmission Dispersion Scale' in b.inputs: b.inputs['Transmission Dispersion Scale'].default_value = 1.0
     M['retenue'] = principled('bague_retenue', (0.035, 0.035, 0.038), 0.35, metal=0.9)
     fut = principled('fut', (0.004, 0.004, 0.005), 0.55, spec=0.25); nt, N, Lk = _nodes(fut)
     tc = N.new('ShaderNodeTexCoord'); wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.inputs['Scale'].default_value = 45

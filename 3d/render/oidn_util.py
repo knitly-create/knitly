@@ -13,6 +13,17 @@ def exr_to_pfm(src, dst):
 def setup_passes(sc, outdir, tag):
     """Compositing : sorties EXR linéaires image + albédo + normales. Renvoie les chemins."""
     sc.view_layers[0].cycles.denoising_store_passes = True
+    if not hasattr(sc, 'node_tree'):          # Blender 5.x : arbre de compositing = groupe de nœuds
+        ng = bpy.data.node_groups.new('sorties', 'CompositorNodeTree'); sc.compositing_node_group = ng
+        rl = ng.nodes.new('CompositorNodeRLayers'); paths = {}
+        for sock, key in (('Image', 'col'), ('Denoising Albedo', 'alb'), ('Denoising Normal', 'nrm')):
+            fo = ng.nodes.new('CompositorNodeOutputFile'); fo.directory = outdir; fo.file_name = f'_{tag}_{key}_'
+            if hasattr(fo.format, 'media_type'): fo.format.media_type = 'IMAGE'
+            fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'; fo.format.exr_codec = 'ZIP'
+            fo.file_output_items.new('RGBA' if key != 'nrm' else 'VECTOR', '')
+            ng.links.new(rl.outputs[sock], fo.inputs[0])
+            paths[key] = os.path.join(outdir, f'_{tag}_{key}_.exr')     # 5.x : pas de numéro d'image ajouté
+        return paths
     sc.use_nodes = True; nt = sc.node_tree; nt.nodes.clear()
     rl = nt.nodes.new('CompositorNodeRLayers'); comp = nt.nodes.new('CompositorNodeComposite')
     nt.links.new(rl.outputs['Image'], comp.inputs['Image'])

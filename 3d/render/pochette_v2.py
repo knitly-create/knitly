@@ -71,6 +71,12 @@ ys = [-SPILL - L_SIM * j / (NY - 1) for j in range(NY)]
 jt = min(range(NY), key=lambda j: abs(ys[j] - ST))
 jb = min(range(NY), key=lambda j: abs(ys[j] - SB))
 
+def adaptive(ob, sub, rate=1.0):
+    """subdivision adaptative (Blender 4.0 : réglage objet Cycles ; 5.x : sur le modificateur)"""
+    if hasattr(sub, 'use_adaptive_subdivision'):
+        sub.use_adaptive_subdivision = True; sub.adaptive_space = 'PIXEL'; sub.adaptive_pixel_size = rate
+    else: ob.cycles.use_adaptive_subdivision = True; ob.cycles.dicing_rate = rate
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     return bpy.context.scene
@@ -254,7 +260,8 @@ def knit_material():
     else: Lk(ra.outputs['Fac'], hm.inputs[1])
     dsp = N.new('ShaderNodeDisplacement'); dsp.inputs['Midlevel'].default_value = 0.0; dsp.inputs['Scale'].default_value = RELIEF
     Lk(hm.outputs[0], dsp.inputs['Height']); Lk(dsp.outputs['Displacement'], out.inputs['Displacement'])
-    m.cycles.displacement_method = 'BOTH'
+    if hasattr(m, 'displacement_method'): m.displacement_method = 'BOTH'
+    else: m.cycles.displacement_method = 'BOTH'
     return m
 
 def fibre_material():
@@ -371,8 +378,7 @@ def slit_cords(sc, pouch, mat, r=0.15, na=14, sub=3):
         for p in cm.polygons: p.use_smooth = True
         ob = bpy.data.objects.new(f'cordon_fente{li}', cm); sc.collection.objects.link(ob)
         ob.matrix_world = pouch.matrix_world.copy(); cm.materials.append(mat)
-        sub_ = ob.modifiers.new('sub', 'SUBSURF'); sub_.levels = 1
-        ob.cycles.use_adaptive_subdivision = True; ob.cycles.dicing_rate = 1.0
+        sub_ = ob.modifiers.new('sub', 'SUBSURF'); sub_.levels = 1; adaptive(ob, sub_)
         obs.append(ob)
     print('cordons', len(obs), [len(l) for l in loops], flush=True)
     return obs
@@ -466,7 +472,7 @@ def render_scene():
         for l in pouch.data.uv_layers[0].data: l.uv = (l.uv[0] * 1.45 / TW, l.uv[1] * 1.45 / TH)
     pouch.data.materials.clear(); pouch.data.materials.append(knit_material())
     sub = pouch.modifiers.new('sub', 'SUBSURF'); sub.subdivision_type = 'CATMULL_CLARK'; sub.levels = 1
-    pouch.cycles.use_adaptive_subdivision = True; pouch.cycles.dicing_rate = 1.0
+    adaptive(pouch, sub)
     phone = build_phone(sc)
     if USE_V1: phone.location.z = -GAP + 0.08 + (1.0 - PH_T) * 0.5
     cords = [] if USE_V1 else slit_cords(sc, pouch, pouch.data.materials[0])
@@ -494,7 +500,8 @@ def render_scene():
         camd.lens = 100; look(tgt + Vector((8, -20, 22)), tgt); camd.dof.aperture_fstop = 5.6
     sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * 1.25)
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
-    sc.cycles.feature_set = 'EXPERIMENTAL'; sc.cycles.dicing_rate = 1.0; sc.cycles.max_subdivisions = 12
+    if 'feature_set' in sc.cycles.bl_rna.properties: sc.cycles.feature_set = 'EXPERIMENTAL'
+    sc.cycles.dicing_rate = 1.0; sc.cycles.max_subdivisions = 12
     sc.cycles.offscreen_dicing_scale = 8
     sc.cycles.use_denoising = False; sc.cycles.max_bounces = 10; sc.cycles.sample_clamp_indirect = 6
     sc.cycles.transmission_bounces = 12; sc.cycles.glossy_bounces = 6
