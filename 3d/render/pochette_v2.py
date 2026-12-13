@@ -249,12 +249,12 @@ def knit_material():
     cv = N.new('ShaderNodeCombineColor'); [Lk(k2.outputs[0], cv.inputs[i]) for i in range(3)]
     Lk(cv.outputs[0], col.inputs['B']); Lk(col.outputs['Result'], b.inputs['Base Color'])
     # mêmes réglages optiques que la matière V2 validée
-    b.inputs['Roughness'].default_value = 0.85
+    b.inputs['Roughness'].default_value = float(os.environ.get('KNIT_ROUGH', '0.85'))   # V3c : fil satiné (moins mat)
     b.inputs['Sheen Weight'].default_value = 0.6; b.inputs['Sheen Roughness'].default_value = 0.4
     b.inputs['Sheen Tint'].default_value = tuple(min(1, 0.35 + 0.65 * x / max(TINT)) for x in TINT) + (1,)
     b.inputs['Subsurface Weight'].default_value = 0.35
     b.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.4); b.inputs['Subsurface Scale'].default_value = 0.012
-    b.inputs['Specular IOR Level'].default_value = 0.25
+    b.inputs['Specular IOR Level'].default_value = float(os.environ.get('KNIT_SPEC', '0.25'))
     if os.environ.get('DIFFROUGH') and 'Diffuse Roughness' in b.inputs:     # Blender 4.3+ : diffusion mate des fibres
         b.inputs['Diffuse Roughness'].default_value = float(os.environ['DIFFROUGH'])
     # relief réel des fils : déplacement vers l'extérieur (la surface simulée = face intérieure du tricot)
@@ -277,7 +277,7 @@ def fibre_material():
     mix = N.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.inputs['A'].default_value = TINT + (1,)
     mix.inputs['B'].default_value = tuple(min(1, x * 1.15) for x in TINT) + (1,)
     Lk(info.outputs['Random'], mix.inputs['Factor']); Lk(mix.outputs['Result'], hb.inputs['Color'])
-    hb.inputs['Roughness'].default_value = 0.5; hb.inputs['Radial Roughness'].default_value = 0.9; hb.inputs['Coat'].default_value = 0.0
+    hb.inputs['Roughness'].default_value = float(os.environ.get('FIB_ROUGH', '0.5')); hb.inputs['Radial Roughness'].default_value = 0.9; hb.inputs['Coat'].default_value = 0.0
     Lk(hb.outputs[0], N['Material Output'].inputs['Surface'])
     return hm
 

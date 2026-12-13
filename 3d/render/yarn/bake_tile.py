@@ -14,6 +14,8 @@ sys.path.insert(0, D); import yarn_swatch as Y
 args = []
 WPX = int(os.environ.get('WPX', '4096'))
 MAT = os.environ.get('MATIERE', 'knit_v2')            # V3 : MATIERE=knit_v3 TUILE=tile_v3
+# V3c : fibres en relief dans la hauteur (fraction du relief total ; V2 : 0)
+STRIES = float(os.environ.get('STRIES', '0')); FIB_N = float(os.environ.get('FIB_N', '9')); FIB_TW = float(os.environ.get('FIB_TW', '0.6'))
 os.makedirs(TX, exist_ok=True)
 
 def scene():
@@ -57,7 +59,22 @@ sc, me, z0, z1, tw, th = scene()
 def h_(nt, N):
     g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], sp.inputs[0])
     mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = z0; mr.inputs['From Max'].default_value = z1
-    nt.links.new(sp.outputs['Z'], mr.inputs['Value']); return mr.outputs['Result']
+    nt.links.new(sp.outputs['Z'], mr.inputs['Value'])
+    if STRIES <= 0: return mr.outputs['Result']
+    # fibres du fil (V3c) : fines côtes hélicoïdales le long du fil (périodiques autour du fil => pas de couture),
+    # modulées par un bruit allongé ; donnent les petits reflets satinés des photos
+    uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'; su = N.new('ShaderNodeSeparateXYZ'); nt.links.new(uv.outputs['UV'], su.inputs[0])
+    a1 = N.new('ShaderNodeMath'); a1.operation = 'MULTIPLY'; a1.inputs[1].default_value = FIB_N; nt.links.new(su.outputs['Y'], a1.inputs[0])
+    a2 = N.new('ShaderNodeMath'); a2.operation = 'MULTIPLY_ADD'; nt.links.new(su.outputs['X'], a2.inputs[0]); a2.inputs[1].default_value = -FIB_TW
+    nt.links.new(a1.outputs[0], a2.inputs[2])
+    a3 = N.new('ShaderNodeMath'); a3.operation = 'MULTIPLY'; a3.inputs[1].default_value = 2 * math.pi; nt.links.new(a2.outputs[0], a3.inputs[0])
+    sn = N.new('ShaderNodeMath'); sn.operation = 'SINE'; nt.links.new(a3.outputs[0], sn.inputs[0])
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.5, 30, 1); nt.links.new(uv.outputs['UV'], mp.inputs['Vector'])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3; nz.inputs['Detail'].default_value = 4; nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
+    m1 = N.new('ShaderNodeMath'); m1.operation = 'MULTIPLY_ADD'; nt.links.new(nz.outputs['Fac'], m1.inputs[0]); m1.inputs[1].default_value = 1.2; m1.inputs[2].default_value = -0.1
+    st = N.new('ShaderNodeMath'); st.operation = 'MULTIPLY'; nt.links.new(sn.outputs[0], st.inputs[0]); nt.links.new(m1.outputs[0], st.inputs[1])
+    ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; nt.links.new(st.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = STRIES
+    nt.links.new(mr.outputs['Result'], ad.inputs[2]); return ad.outputs[0]
 override(sc, h_); render(sc, os.path.join(TX, MAT + '_height.exr'), 'OPEN_EXR', 16)
 # 2. normales (espace tangent = espace monde vu de dessus), lissées comme au rendu
 def n_(nt, N):

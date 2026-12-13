@@ -1,0 +1,7 @@
+{
+ "tile_w_cm": 1.36,
+ "tile_h_cm": 1.36,
+ "height_cm": 0.35844143480062485,
+ "albedo_scale": 1.25,
+ "source": "yarn/gen_tile.py tile_v3b"
+}

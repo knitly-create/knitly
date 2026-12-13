@@ -12,6 +12,7 @@ d, C, Px, NW = [float(v) for v in open(os.path.join(D, COURSE + '_params.txt')).
 APLAT = float(os.environ.get('APLAT', '1.0'))       # largeur / épaisseur de la section du fil (V2 : 1, rond)
 BRINS = int(os.environ.get('BRINS', '0'))           # nombre de brins tordus en relief (V2 : 0, fil lisse)
 PAS_TORSION = float(os.environ.get('PAS', '1.1'))  # pas de torsion en diamètres de fil
+AMP_BRINS = float(os.environ.get('AMP_BRINS', '0.11'))  # relief des brins (V3 : 0,11 ; V3b : 0,05)
 GROOVE_ENV = os.environ.get('GROOVE')
 RIBS, ROWS = 2, int(os.environ.get('ROWS', '12'))      # V3 : 10 rangées (2 jours)
 RIB_CM = 0.68                       # largeur d'une côte (photo à plat : ~12,5 côtes sur 8,5 cm)
@@ -22,6 +23,7 @@ Wt, Ht = RIBS * Px, ROWS * C
 NA = int(os.environ.get('NA', '12'))  # sommets autour du fil
 XG = (NW - 2) * 1.0 + float(os.environ.get('PG', '0.8'))   # abscisse de la colonne envers (cf. relax_rib.py : KS=1, PG)
 GROOVE = float(GROOVE_ENV) if GROOVE_ENV else 0.40   # creusement du sillon
+GW = float(os.environ.get('GW', '0.9'))             # largeur du sillon (V2 : 0,9 ; V3d : plus étroit, comme le pli net des photos)
 EYE_K = float(os.environ.get('JOUR_K', '1.0'))      # taille relative du jour (V2 : 1)
 EYE_PUSH, EYE_SX, EYE_SY = 0.36 * EYE_K, 0.85 * EYE_K ** 0.5, 0.7 * C * EYE_K ** 0.5   # ouverture du jour (unités de maille)
 rng = np.random.default_rng(7)
@@ -45,7 +47,7 @@ for k in range(ROWS):
     x, y = P[:, 0], P[:, 1]
     # sillon : la colonne envers s'enfonce, les bords des côtes s'arrondissent vers lui
     gx = (x - XG + Px / 2) % Px - Px / 2
-    P[:, 2] -= GROOVE * np.exp(-(gx / 0.9) ** 2)
+    P[:, 2] -= GROOVE * np.exp(-(gx / GW) ** 2)
     # jours : toutes les EYELET_EVERY rangées, les mailles s'écartent autour du sillon (trou discret)
     for ke in range(0, ROWS + EYELET_EVERY, EYELET_EVERY):
         for kk in (ke - ROWS, ke):
@@ -81,7 +83,7 @@ for k in range(ROWS):
     rr = r[:, None] * np.ones((1, NA))
     if BRINS:                                   # brins tordus : bosses hélicoïdales autour du fil
         tw = 2 * np.pi * ss / (PAS_TORSION * d)
-        rr = rr * (1 + 0.11 * np.cos(BRINS * (th[None, :] - tw[:, None])))
+        rr = rr * (1 + AMP_BRINS * np.cos(BRINS * (th[None, :] - tw[:, None])))
     # section aplatie : grand axe dans le plan du tricot (la normale N du repère suit la surface)
     ca, sa = np.cos(a), np.sin(a)
     if APLAT != 1.0:

@@ -8,7 +8,7 @@ render/output/close.png
 __pycache__/
 render/output/photo_*.png
 render/yarn/tile.bin
-render/yarn/tile_v3.bin
+render/yarn/tile_v3*.bin
 render/yarn/tile.json
 render/output/matiere_*.log
 render/output/matiere_*.png
@@ -20,7 +20,7 @@ render/output/pochette_v2_*.png
 render/references/
 render/output/iphone18pro_*.png
 web/node_modules/
-render/textures/knit_v3_*
-render/textures/.knit_v3_*
-render/yarn/tile_v3.json
+render/textures/knit_v3*_*
+render/textures/.knit_v3*
+render/yarn/tile_v3*.json
 web/tricot/*.png
