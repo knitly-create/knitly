@@ -27,7 +27,7 @@ else: os.environ.setdefault('PRESET', 'v3d')
 os.environ.setdefault('IPHONE_GEOM', '2')              # téléphone validé (GEOM 2)
 sys.argv = ['insertion', '--', 'sim']                  # pochette_v2 lit ses propres arguments à l'import
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
-import bpy, numpy as np
+import bpy, bmesh, numpy as np
 from mathutils import Vector, Matrix, Euler
 import pochette_v2 as PV, iphone18pro as IP
 
@@ -359,23 +359,174 @@ VUES = {   # caméra (position, cible) en repère pochette ; objectif ; f/
     'heros': ((21.0, -45.0, 32.0), (0.3, -15.8, 1.8), 52, 11.0),    # 3/4 haut : tout le geste, même cadre pour les 5 images clés
 }
 
+def envers(m):
+    """face intérieure du tricot (jamais vue au repos, visible quand les doigts relèvent les bords) : même fil, ombré comme un
+    tricot vu de l'envers, sans la diffusion sous la surface qui, sur une nappe à une seule face, donne des taches claires"""
+    nt = m.node_tree; N = nt.nodes; Lk = nt.links.new
+    b = next(n for n in N if n.bl_idname == 'ShaderNodeBsdfPrincipled'); out = next(n for n in N if n.bl_idname == 'ShaderNodeOutputMaterial')
+    b2 = N.new('ShaderNodeBsdfPrincipled')
+    for k in ('Roughness', 'Sheen Weight', 'Sheen Roughness', 'Sheen Tint', 'Specular IOR Level'):
+        b2.inputs[k].default_value = b.inputs[k].default_value
+    b2.inputs['Subsurface Weight'].default_value = 0.0
+    dk = N.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs['Factor'].default_value = 1
+    dk.inputs['B'].default_value = tuple(float(x) for x in os.environ.get('ENVERS_RGB', '0.86,0.86,0.86').split(',')) + (1,)
+    src = b.inputs['Base Color'].links[0].from_socket; Lk(src, dk.inputs['A']); Lk(dk.outputs['Result'], b2.inputs['Base Color'])
+    geo = N.new('ShaderNodeNewGeometry'); mx = N.new('ShaderNodeMixShader')
+    # quelle face voit-on ? on le décide sur la normale de la nappe AVANT le relief (attribut 'nmacro'), pas micro-facette par
+    # micro-facette : vus de dos, les flancs des côtes déplacées se présentent de face et donnaient des taches roses et claires
+    na = N.new('ShaderNodeAttribute'); na.attribute_name = 'nmacro'
+    dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+    Lk(na.outputs['Vector'], dot.inputs[0]); Lk(geo.outputs['Incoming'], dot.inputs[1])
+    lt = N.new('ShaderNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1].default_value = 0.0; Lk(dot.outputs['Value'], lt.inputs[0])
+    mode = os.environ.get('ENVERS_MODE', 'mat')
+    if mode == 'fil':                                             # même fil, mêmes reflets et lustre que l'endroit ; sans diffusion
+        pass
+    elif mode == 'mat':                                             # envers mat : ni reflet ni lustre (le lustre faisait des taches)
+        b2.inputs['Roughness'].default_value = 1.0; b2.inputs['Specular IOR Level'].default_value = 0.0
+        b2.inputs['Sheen Weight'].default_value = float(os.environ.get('ENVERS_SHEEN', '0.15'))
+    else:
+        Lk(geo.outputs['True Normal'], b2.inputs['Normal'])
+        b2.inputs['Specular IOR Level'].default_value = 0.12
+    Lk(lt.outputs['Value'], mx.inputs['Fac']); Lk(b.outputs['BSDF'], mx.inputs[1]); Lk(b2.outputs['BSDF'], mx.inputs[2])
+    Lk(mx.outputs['Shader'], out.inputs['Surface'])
+    if mode == 'debug':                                           # diagnostic : envers = émission verte pure, endroit = rouge pur
+        e1 = N.new('ShaderNodeEmission'); e1.inputs['Color'].default_value = (1, 0, 0, 1)
+        e2 = N.new('ShaderNodeEmission'); e2.inputs['Color'].default_value = (0, 1, 0, 1)
+        Lk(e1.outputs[0], mx.inputs[1]); Lk(e2.outputs[0], mx.inputs[2])
+
+def cordons(sc, pouch, mat, r=0.15, na=14, sub=3):
+    """lisière roulée de la fente : même construction que PV.slit_cords (rendus de référence), avec deux ajustements pour un
+    bord en mouvement : normales lissées et orientées de façon continue le long du bord (pas de saut au pincement), et cordon
+    recentré sur le bord quand celui-ci se relève (il reste visible des deux côtés, comme un vrai bord roulé)."""
+    from collections import defaultdict
+    me = pouch.data; me.update()
+    cnt = defaultdict(int)
+    for p in me.polygons:
+        for ek in p.edge_keys: cnt[ek] += 1
+    adj = defaultdict(list)
+    for (a, b), c in cnt.items():
+        if c == 1: adj[a].append(b); adj[b].append(a)
+    fc = defaultdict(lambda: Vector())
+    for p in me.polygons:
+        for vi in p.vertices:
+            if vi in adj: fc[vi] += p.center
+    loops, seen = [], set()
+    for s0 in adj:
+        if s0 in seen: continue
+        loop, prev, cur = [s0], None, s0; seen.add(s0)
+        while True:
+            nx = [w for w in adj[cur] if w != prev and w not in seen]
+            if not nx: break
+            prev, cur = cur, nx[0]; loop.append(cur); seen.add(cur)
+        if len(loop) > 8: loops.append(loop)
+    obs = []
+    for li, loop in enumerate(loops):
+        P = [me.vertices[i].co.copy() for i in loop]; Nn = [me.vertices[i].normal.copy() for i in loop]
+        In = [(fc[i] - me.vertices[i].co) for i in loop]
+        n = len(P)
+        for _ in range(6):     # plus lissé que la référence : un pli serré du bord (au pincement) n'est pas suivi par le cordon
+            P = [P[k] * 0.5 + (P[k - 1] + P[(k + 1) % n]) * 0.25 for k in range(n)]
+        for k in range(1, n):
+            if Nn[k].dot(Nn[k - 1]) < 0: Nn[k] = -Nn[k]
+        for _ in range(4):
+            Nn = [(Nn[k] * 0.5 + (Nn[k - 1] + Nn[(k + 1) % n]) * 0.25).normalized() for k in range(n)]
+            In = [In[k] * 0.5 + (In[k - 1] + In[(k + 1) % n]) * 0.25 for k in range(n)]
+        Q, NQ, IQ = [], [], []
+        for k in range(n):
+            p0, p1, p2, p3 = P[k - 1], P[k], P[(k + 1) % n], P[(k + 2) % n]
+            for t in [m_ / sub for m_ in range(sub)]:
+                t2, t3 = t * t, t * t * t
+                Q.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+                NQ.append((Nn[k] * (1 - t) + Nn[(k + 1) % n] * t).normalized())
+                IQ.append(In[k] * (1 - t) + In[(k + 1) % n] * t)
+        m_ = len(Q)
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); rl = bm.verts.layers.float.new('relief')
+        rings, vacc, acc = [], [], 0.0
+        for k in range(m_):
+            tg = (Q[(k + 1) % m_] - Q[k - 1]).normalized()
+            nn = (NQ[k] - NQ[k].dot(tg) * tg).normalized()
+            bb = tg.cross(nn).normalized()
+            if bb.dot(IQ[k]) < 0: bb = -bb
+            up = min(1.0, max(0.0, abs(nn.z) * 1.6 - 0.3))      # 1 : bord à plat (comme au repos) ; 0 : bord dressé
+            rk = r * (1.0 + 0.15 * (1 - up))
+            c = Q[k] + nn * (r * 0.8 * up) + bb * (r * 0.3)
+            ring = []
+            for a in range(na):
+                th = 2 * math.pi * a / na
+                v = bm.verts.new(c + rk * (math.cos(th) * bb + math.sin(th) * nn)); v[rl] = 0.35; ring.append(v)
+            rings.append(ring)
+            if k: acc += (Q[k] - Q[k - 1]).length
+            vacc.append(acc)
+        total = acc + (Q[0] - Q[-1]).length
+        circ = 2 * math.pi * r / PV.TW
+        for k in range(m_):
+            k2 = (k + 1) % m_; v0, v1 = vacc[k] / PV.TH, (vacc[k2] if k2 else total) / PV.TH
+            for a in range(na):
+                a2 = (a + 1) % na
+                f = bm.faces.new((rings[k][a], rings[k2][a], rings[k2][a2], rings[k][a2]))
+                for lp, uv in zip(f.loops, ((a / na * circ, v0), (a / na * circ, v1), ((a + 1) / na * circ, v1), ((a + 1) / na * circ, v0))):
+                    lp[uvl].uv = uv
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        cm = bpy.data.meshes.new(f'cordon{li}'); bm.to_mesh(cm); bm.free()
+        for p in cm.polygons: p.use_smooth = True
+        ob = bpy.data.objects.new(f'cordon_fente{li}', cm); sc.collection.objects.link(ob)
+        ob.matrix_world = pouch.matrix_world.copy(); cm.materials.append(mat)
+        sub_ = ob.modifiers.new('sub', 'SUBSURF'); sub_.levels = 1; PV.adaptive(ob, sub_)
+        obs.append(ob)
+    print('cordons', len(obs), [len(l) for l in loops], flush=True)
+    return obs
+
+def relief_contact(pouch, nv, f, Mt):
+    """le relief des mailles (déplacement vers l'extérieur, jusqu'à PV.RELIEF) n'existe pas dans la simulation : là où la face
+    extérieure du tricot est plaquée contre le téléphone (bords de la fente qui passent sous l'arrière du téléphone, par ex.),
+    les mailles s'écrasent au lieu de traverser la coque. On réduit l'attribut 'relief' juste ce qu'il faut (marge 0,02 cm),
+    sur le sommet et ses voisins (l'attribut est interpolé dans les faces)."""
+    me = pouch.data; nvx = len(me.vertices)
+    P = np.empty(nvx * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3) @ np.array(pouch.matrix_world.to_3x3()).T + np.array(pouch.matrix_world.translation)
+    Mf = np.array(Mt); R = PV.RELIEF; ok = np.ones(nvx)
+    proche = np.where(distances(P, Mf) < R + 0.05)[0]
+    if len(proche):
+        for fr in np.linspace(0.1, 1.0, 10):
+            d = distances(P[proche] + nv[proche] * R * fr, Mf)
+            b = proche[d < 0.02]; ok[b] = np.minimum(ok[b], fr - 0.1)
+    if (ok < 1).any():
+        E = np.empty(len(me.edges) * 2, np.int64); me.edges.foreach_get('vertices', E); E = E.reshape(-1, 2)
+        o2 = ok.copy(); np.minimum.at(o2, E[:, 0], ok[E[:, 1]]); np.minimum.at(o2, E[:, 1], ok[E[:, 0]]); ok = o2
+        at = me.attributes['relief']; r = np.empty(nvx, np.float32); at.data.foreach_get('value', r)
+        at.data.foreach_set('value', (r * ok).astype(np.float32))
+    print('RELIEF_CONTACT image %d : %d sommets écrasés (dont %d à plat)' % (f, int((ok < 1).sum()), int((ok <= 0.05).sum())), flush=True)
+
+def sol_sous_mailles(sc):
+    """fond du studio : PV le pose à 0,85 x RELIEF sous la face intérieure du dessous (les sommets des mailles s'y enfoncent un
+    peu, invisible pochette fermée). Fente ouverte, on voit l'intérieur du fond de la pochette : le sol perçait entre les
+    mailles. On le pose sous le point le plus bas atteint par les mailles (toutes images), qui reposent alors dessus."""
+    P = np.load(POS, mmap_mode='r'); zmin = float(P[:, :, 2].min())
+    fond = bpy.data.objects.get('fond')
+    if fond: fond.location.z = min(fond.location.z, zmin - PV.RELIEF - 0.005)
+    return zmin
+
 def scene_rendu(f, vue, res, spp, fib, apercu):
     pouch, Mt = load_frame(f); sc = bpy.context.scene
     if PV.MATIERE != 'knit_v2':      # UV en tuiles V2 -> tuiles de la matière de référence (comme render_scene)
         for uvl in pouch.data.uv_layers:
             for l in uvl.data: l.uv = (l.uv[0] * PV.KJ2['tile_w_cm'] / PV.TW, l.uv[1] * PV.KJ2['tile_h_cm'] / PV.TH)
-    m = PV.knit_material(); pouch.data.materials.clear(); pouch.data.materials.append(m)
+    me = pouch.data; nv = np.empty(len(me.vertices) * 3, np.float32); me.vertex_normals.foreach_get('vector', nv)
+    nv = nv.reshape(-1, 3) @ np.array(pouch.matrix_world.to_3x3().inverted().transposed()).T
+    nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-9
+    at = me.attributes.new('nmacro', 'FLOAT_VECTOR', 'POINT'); at.data.foreach_set('vector', nv.astype(np.float32).ravel())
+    relief_contact(pouch, nv, f, Mt)
+    m = PV.knit_material(); envers(m); pouch.data.materials.clear(); pouch.data.materials.append(m)
     if apercu:
         if hasattr(m, 'displacement_method'): m.displacement_method = 'BUMP'
         else: m.cycles.displacement_method = 'BUMP'
     else:
         sub = pouch.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; PV.adaptive(pouch, sub)
     phone = IP.build_iphone(sc, coloris=os.environ.get('IPHONE', 'bleu')); phone.matrix_world = Mt
-    cords = PV.slit_cords(sc, pouch, m)
+    cords = cordons(sc, pouch, m)
     if apercu:
         for c in cords:
             for md in list(c.modifiers): c.modifiers.remove(md)
-    PV.studio(sc)
+    PV.studio(sc); sol_sous_mailles(sc)
     if fib:
         PV.add_fuzz(sc, pouch, fib); a0 = sum(p.area for p in pouch.data.polygons)
         for c in cords: PV.add_fuzz(sc, c, int(fib * sum(p.area for p in c.data.polygons) / a0))
@@ -392,6 +543,14 @@ def scene_rendu(f, vue, res, spp, fib, apercu):
     sc.cycles.transmission_bounces = 12; sc.cycles.glossy_bounces = 6; sc.render.hair_type = 'STRIP'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'
     sc.view_settings.exposure = float(os.environ.get('EXPO', '0.0'))
+    if os.environ.get('ENVERS_MODE') == 'debug':      # diagnostic : seuls tissu + cordons, fond bleu pur (les trous apparaissent en bleu)
+        tel = set([phone] + list(phone.children_recursive)); qui = os.environ.get('DBG_CACHE', 'tout')
+        for o in sc.objects:
+            if o.type in ('MESH', 'CURVE') and o != pouch and o not in cords:
+                if qui == 'tout' or (qui == 'tel') == (o in tel): o.hide_render = True
+        w = sc.world; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.bl_idname == 'ShaderNodeBackground')
+        for l in list(bg.inputs['Color'].links): w.node_tree.links.remove(l)
+        bg.inputs['Color'].default_value = (0, 0, 1, 1); bg.inputs['Strength'].default_value = 1
     return sc
 
 def rendre(f, vue, res, spp, fib, apercu, nom):
