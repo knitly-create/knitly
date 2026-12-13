@@ -5,3 +5,5 @@ render/output/*.done
 render/output/_*
 render/output/flat.png
 render/output/close.png
+__pycache__/
+render/output/photo_*.png
