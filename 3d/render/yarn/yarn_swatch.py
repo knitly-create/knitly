@@ -135,4 +135,5 @@ def main():
     bpy.ops.render.render(write_still=True)
     O.denoise(sc, paths, OUTP, 'ys', looks=[('_punchy', 'AgX', 'AgX - Punchy'), ('_std', 'Standard', 'None')])
 
-main()
+if __name__ == '__main__':
+    main()

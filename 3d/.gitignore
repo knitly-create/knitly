@@ -11,3 +11,7 @@ render/yarn/tile.bin
 render/yarn/tile.json
 render/output/matiere_*.log
 render/output/matiere_*.png
+render/textures/knit_v2_*
+render/textures/.knit_v2_*
+render/output/_test_*
+render/output/sim_v2.log

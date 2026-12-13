@@ -13,6 +13,13 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     - `relax_rib.py` : forme d'une rangée de mailles par relaxation physique (tension du fil + contacts).
     - `gen_tile.py` : tuile raccordable 2 côtes x 12 rangées (irrégularités naturelles périodiques).
     - `yarn_swatch.py` : rendu macro de comparaison avec les photos du produit.
+    - `bake_tile.py` + `fix_maps.py` : cuisson de la matière V2 (validée) en cartes raccordables 4096 px
+      → `textures/knit_v2_height.exr` (relief), `knit_v2_normal.png` (normales OpenGL), `knit_v2_albedo.png`,
+      `knit_v2_mask.png` (jours), `knit_v2.json` (échelle). Mêmes cartes pour Cycles et, réduites, pour Three.js.
+  - `pochette_v2.py` : **pochette complète V2** — matière V2 en relief réel (déplacement adaptatif Cycles),
+    UV dépliées en continu autour des bords (13 tuiles entières), téléphone photoréaliste sans marque,
+    simulation plus fine (35 x 181 par épaisseur), studio (fond papier, boîte à lumière, réflecteur, contre-jour).
+    `output/pochette_sim.blend` (forme validée de l'étape 1) n'est pas modifié ; la V2 est dans `output/pochette_v2.blend`.
   - `oidn_util.py` : débruitage Intel OIDN commun à tous les rendus.
 - `web/` (à venir, étape 4) : modèle glTF optimisé pour Three.js, produit à partir de `render/`.
 
@@ -28,4 +35,15 @@ cd yarn && pip install scipy
 NW=7 PX=6.6 ZP=0.9 KX=0.01 python3 relax_rib.py 0.32   # (déjà fait : rib61_course.npy)
 python3 gen_tile.py
 OIDN=oidnDenoise blender -b -P yarn_swatch.py -- ../output/matiere_vue_produit.png 900 96 cf2d5a 70000
+blender -b -P bake_tile.py && python3 fix_maps.py      # cartes de la matière (~10 min)
+cd ..
+blender -b -P pochette_v2.py -- sim                    # simulation V2
+OIDN=oidnDenoise blender -b -P pochette_v2.py -- hero 1600 256 400000
+OIDN=oidnDenoise blender -b -P pochette_v2.py -- close 1600 256 800000
 ```
+
+## Pour l'intégration web (étape suivante, Three.js)
+- Le tissu est une grille de quads propre (2 épaisseurs + tranches), UV continues en unités de tuile :
+  exportable tel quel en glTF, animable (clés de forme / squelette) sans retopologie.
+- Matière web = mêmes cartes que le rendu, réduites (2048 px) : `normalMap`, `aoMap`, couleur = teinte du
+  coloris x albédo, `sheen` (MeshPhysicalMaterial). Le relief réel est remplacé par les normales cuites.

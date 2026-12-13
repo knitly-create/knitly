@@ -38,11 +38,13 @@ def denoise(sc, paths, png, tag, looks=None):
     im = bpy.data.images.new('debruite', w, h, float_buffer=True); im.pixels.foreach_set(px)
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '16'
     im.save_render(png, scene=sc)
-    for suf, vt, lk in (looks or []):
-        v0, l0 = sc.view_settings.view_transform, sc.view_settings.look
+    for lk_ in (looks or []):
+        suf, vt, lk = lk_[:3]
+        v0, l0, e0 = sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure
         sc.view_settings.view_transform = vt; sc.view_settings.look = lk
+        if len(lk_) > 3: sc.view_settings.exposure = lk_[3]
         im.save_render(png[:-4] + suf + '.png', scene=sc)
-        sc.view_settings.view_transform = v0; sc.view_settings.look = l0
+        sc.view_settings.view_transform = v0; sc.view_settings.look = l0; sc.view_settings.exposure = e0
     for p in list(paths.values()) + list(pf.values()) + [out]:
         try: os.remove(p)
         except OSError: pass
