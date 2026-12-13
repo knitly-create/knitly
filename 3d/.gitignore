@@ -7,3 +7,6 @@ render/output/flat.png
 render/output/close.png
 __pycache__/
 render/output/photo_*.png
+render/yarn/tile.bin
+render/yarn/tile.json
+render/output/matiere_*.log
