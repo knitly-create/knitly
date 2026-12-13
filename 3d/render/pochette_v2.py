@@ -1,4 +1,4 @@
-# Knitly — pochette V2 : matière tricot V2 (validée) sur la pochette complète, téléphone photoréaliste,
+# Knitly — pochette V2 : matière tricot V2 (validée) sur la pochette complète, iPhone 18 Pro (iphone18pro.py),
 # lumière de studio, plis plus fins. Fichier séparé : pochette_sim.py et output/pochette_sim.blend (forme
 # validée de l'étape 1) restent intacts.
 #   blender -b -P pochette_v2.py -- sim                                  -> output/pochette_v2.blend
@@ -9,6 +9,7 @@ import bpy, bmesh, math, os, sys, json
 from mathutils import Vector, Matrix, noise
 
 D = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, D); import iphone18pro as IP
 OUT = os.path.join(D, 'output'); TX = os.path.join(D, 'textures')
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SHOT = argv[0] if argv else 'hero'
@@ -24,8 +25,9 @@ TW, TH, RELIEF = KJ['tile_w_cm'], KJ['tile_h_cm'], KJ['height_cm']
 # ---------------------------------------------------------------- dimensions (proportions du vrai produit)
 W, L = 8.5, 40.0            # bande à plat
 ST, SB = -4.0, -22.0        # fente : de 4 à 22 cm du haut
-PH_W, PH_H, PH_T, PH_R = 7.15, 14.67, 0.78, 0.98    # téléphone nu (format 6,1")
-PHONE_X = 0.35              # bloc photo au bord gauche du V, en partie sous la bande (photos du produit)
+PH_W, PH_H, PH_T, PH_R = IP.W, IP.H, IP.T, IP.R_CORNER   # iPhone 18 Pro : 150,0 x 71,9 x 8,75 mm
+PHONE_X = 0.55              # objectifs au bord gauche du V (les deux de gauche en partie sous la bande, comme sur les
+                            # photos du produit) ; flash et LiDAR sous la bande de droite ; téléphone centré dans le tube
 PT = -15.4                  # haut du téléphone (mesuré sur la photo à plat : ~15 cm sous le bord, appareil photo dans le V)
 GAP = 0.25                  # demi-écart INITIAL entre les deux épaisseurs (place pour glisser le téléphone)
 TABLE_Z = -GAP - 0.07
@@ -37,7 +39,7 @@ FLOOR_Z = TABLE_Z - 0.02 if USE_V1 else REST_Z - 0.85 * RELIEF
 NX, NY = 35, 181            # grille de simulation (0,25 x 0,22 cm) : plis plus fins
 C = NX // 2
 FRAMES = 90
-CAM_CX, CAM_CY = -PH_W / 2 + 0.42 + 1.62, PH_H / 2 - 0.42 - 1.62   # centre du bloc photo (repère téléphone)
+CAM_CX, CAM_CY = (IP.LX + IP.MX) / 2, IP.ROW2      # centre du groupe d'objectifs (repère téléphone)
 
 def srgb_to_lin(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 TINT = tuple(srgb_to_lin(int(HEX[i:i + 2], 16) / 255) for i in (0, 2, 4))
@@ -198,78 +200,20 @@ def slab(name, w, h, r, t, bevel, z0=0.0, seg=16, bevel_seg=6, coll=None):
     for p in me.polygons: p.use_smooth = True
     return ob
 
-def disc(name, r, t, z0, x, y, seg=128, bevel=0.0, parent=None):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=t, vertices=seg, location=(x, y, z0 + t / 2))
-    o = bpy.context.object; o.name = name
-    if bevel:
-        b = o.modifiers.new('bv', 'BEVEL'); b.width = bevel; b.segments = 5; b.limit_method = 'ANGLE'
-    for p in o.data.polygons: p.use_smooth = True
-    return o
+def prism(name, outline, z0, z1):
+    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, y, z0)) for x, y in outline])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for v in [e for e in ext['geom'] if isinstance(e, bmesh.types.BMVert)]: v.co.z = z1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob); return ob
 
-# ---------------------------------------------------------------- matériaux du téléphone (finitions réelles)
-def principled(name, base, rough, metal=0.0, ior=1.5, coat=0.0, coat_rough=0.03, aniso=0.0, trans=0.0, spec=0.5):
-    m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = tuple(base) + (1,); b.inputs['Roughness'].default_value = rough
-    b.inputs['Metallic'].default_value = metal; b.inputs['IOR'].default_value = ior
-    b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = coat_rough
-    b.inputs['Anisotropic'].default_value = aniso; b.inputs['Transmission Weight'].default_value = trans
-    b.inputs['Specular IOR Level'].default_value = spec
-    return m
-
-def phone_materials():
-    M = {}
-    # cadre : titane graphite brossé (anisotrope, microrayures)
-    m = principled('titane', (0.20, 0.20, 0.21), 0.24, metal=1.0, aniso=0.6); nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 900; nz.inputs['Detail'].default_value = 2
-    mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 40)
-    tc = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
-    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.2; mr.inputs['To Max'].default_value = 0.3
-    nt.links.new(nz.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
-    M['titane'] = m
-    # dos : verre dépoli teinté graphite (mat soyeux) ; plateau photo : verre poli
-    M['dos'] = principled('verre_depoli', (0.028, 0.028, 0.031), 0.42, ior=1.52, coat=0.0, spec=0.6)
-    M['plateau'] = principled('verre_poli', (0.022, 0.022, 0.025), 0.06, ior=1.52, coat=1.0, coat_rough=0.02, spec=0.6)
-    # bague d'objectif : métal poli ; fût intérieur noir mat ; lentille avec traitement antireflet (reflet vert/violet)
-    M['bague'] = principled('bague', (0.55, 0.55, 0.57), 0.12, metal=1.0)
-    M['fut'] = principled('fut', (0.008, 0.008, 0.009), 0.35, spec=0.3)
-    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0)
-    lm = principled('lentille', (0.01, 0.012, 0.012), 0.02, ior=1.6, coat=1.0, coat_rough=0.0)
-    lm.node_tree.nodes['Principled BSDF'].inputs['Coat Tint'].default_value = (0.55, 0.85, 0.75, 1)
-    M['lentille'] = lm
-    M['flash'] = principled('flash', (0.92, 0.88, 0.74), 0.35, trans=0.3, spec=0.4)
-    M['micro'] = principled('micro', (0.003, 0.003, 0.003), 0.8)
-    M['ecran'] = principled('ecran', (0.004, 0.004, 0.005), 0.02, ior=1.52, coat=1.0)
-    return M
+def phone_root_location():
+    return (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, PHONE_Z)
 
 def build_phone(sc):
-    """téléphone générique sans marque, dos vers le haut (bloc photo en haut à gauche)"""
-    M = phone_materials(); parts = []
-    frame = slab('cadre', PH_W, PH_H, PH_R, PH_T, 0.055, seg=24, bevel_seg=8); frame.data.materials.append(M['titane']); parts.append(frame)
-    back = slab('dos', PH_W - 0.09, PH_H - 0.09, PH_R - 0.045, 0.012, 0.004, z0=PH_T - 0.004, seg=24); back.data.materials.append(M['dos']); parts.append(back)
-    front = slab('ecran', PH_W - 0.09, PH_H - 0.09, PH_R - 0.045, 0.012, 0.004, z0=-0.008, seg=24); front.data.materials.append(M['ecran']); parts.append(front)
-    zt = PH_T + 0.008
-    plate = slab('plateau', 3.24, 3.24, 0.78, 0.11, 0.035, z0=zt - 0.01, seg=20); plate.location = (CAM_CX, CAM_CY, 0)
-    plate.data.materials.append(M['plateau']); parts.append(plate)
-    zp = zt + 0.10
-    for k, (lx, ly) in enumerate(((CAM_CX - 0.74, CAM_CY + 0.74), (CAM_CX + 0.74, CAM_CY - 0.74))):
-        ring = disc(f'bague{k}', 0.60, 0.16, zp, lx, ly, bevel=0.03); ring.data.materials.append(M['bague']); parts.append(ring)
-        barrel = disc(f'fut{k}', 0.53, 0.165, zp + 0.005, lx, ly); barrel.data.materials.append(M['fut']); parts.append(barrel)
-        glass = disc(f'saphir{k}', 0.53, 0.02, zp + 0.15, lx, ly, bevel=0.006); glass.data.materials.append(M['saphir']); parts.append(glass)
-        for j, (rr, dz) in enumerate(((0.36, 0.11), (0.24, 0.07))):
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=rr, segments=96, ring_count=48, location=(lx, ly, zp + dz))
-            e = bpy.context.object; e.name = f'lentille{k}{j}'; e.scale.z = 0.28; e.data.materials.append(M['lentille'])
-            for p in e.data.polygons: p.use_smooth = True
-            parts.append(e)
-    fl = disc('flash', 0.19, 0.03, zp - 0.005, CAM_CX + 0.78, CAM_CY + 0.78, bevel=0.01); fl.data.materials.append(M['flash']); parts.append(fl)
-    mic = disc('micro', 0.045, 0.01, zp - 0.008, CAM_CX + 0.05, CAM_CY + 0.05); mic.data.materials.append(M['micro']); parts.append(mic)
-    # boutons latéraux (volume à gauche, marche/arrêt à droite)
-    for nm, x, y, h in (('volume_haut', -PH_W / 2 - 0.03, 3.4, 1.05), ('volume_bas', -PH_W / 2 - 0.03, 2.0, 1.05),
-                        ('action', -PH_W / 2 - 0.03, 4.9, 0.55), ('marche', PH_W / 2 + 0.03, 3.0, 1.6)):
-        bt = slab(nm, 0.09, h, 0.04, 0.32, 0.02, z0=PH_T / 2 - 0.16, seg=6); bt.location = (x, y, 0)
-        bt.data.materials.append(M['titane']); parts.append(bt)
-    root = bpy.data.objects.new('telephone', None); sc.collection.objects.link(root)
-    for o in parts: o.parent = root
-    root.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, PHONE_Z)
+    """iPhone 18 Pro (iphone18pro.py), dos vers le haut, tête vers le haut de la pochette"""
+    root = IP.build_iphone(sc); root.location = phone_root_location()
     return root
 
 # ---------------------------------------------------------------- matière tricot V2
@@ -438,12 +382,20 @@ def simulate():
     sc = reset()
     tube = build_tube(sc)
     # collisionneur : le téléphone nu + bloc photo, qui grandissent entre les deux épaisseurs (on glisse le téléphone)
-    col = slab('collision_tel', PH_W, PH_H, PH_R, PH_T, 0.0, seg=8)
-    bump = slab('collision_photo', 3.24, 3.24, 0.78, 0.42, 0.0, z0=PH_T - 0.05, seg=8)
-    for v in bump.data.vertices: v.co.x += CAM_CX; v.co.y += CAM_CY
-    for o in (col, bump):
+    col = slab('collision_tel', PH_W, PH_H, PH_R, PH_T, 0.0, seg=12)
+    pl = IP.COLLIDE['plateau']
+    bump = prism('collision_plateau', IP.rr_centers(pl[0], pl[1], pl[2], pl[3], pl[4], seg=8), PH_T - 0.05, PH_T + pl[5])
+    rings = []
+    for k, (x, y) in enumerate(IP.COLLIDE['lenses']):
+        bpy.ops.mesh.primitive_cylinder_add(radius=IP.COLLIDE['ring_r'], vertices=32, depth=IP.COLLIDE['ring_h'] + 0.05,
+                                            location=(x, y, PH_T + pl[5] + (IP.COLLIDE['ring_h'] - 0.05) / 2))
+        r = bpy.context.object; r.name = f'collision_bague{k}'; rings.append(r)
+    for o in [col, bump] + rings:
         o.hide_render = True
-        o.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, PHONE_Z)
+        if o in rings:   # géométrie en repère téléphone (l'échelle animée part du centre du téléphone)
+            for v in o.data.vertices: v.co += o.location
+            o.location = (0, 0, 0)
+        o.location = phone_root_location()
         o.scale = (0.72, 0.97, 0.03); o.keyframe_insert('scale', frame=1)
         o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=40)
         o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03; o.collision.cloth_friction = 4
