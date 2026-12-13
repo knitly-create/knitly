@@ -37,6 +37,16 @@ Script : `render/insertion.py`. Les sorties vont dans `render/output/insertion/`
 - après correction, aucun sommet n'est dans le téléphone ;
 - l'état final s'écarte de la simulation validée de 0,4 mm en moyenne et de 3,8 mm au plus.
 
+## Rendu (ajouts propres à l'insertion)
+
+Matière V3d et couleur recalée inchangées. Trois ajouts, utiles seulement quand la fente est ouverte :
+
+- **Envers du tricot.** La face intérieure, jamais vue pochette fermée, est visible quand les bords se relèvent. Elle est rendue avec le même fil, mate, sans diffusion sous la surface. La face vue est décidée sur la normale de la nappe avant le relief (attribut `nmacro`), pas maille par maille.
+- **Relief écrasé au contact.** Le relief des mailles (3,7 mm vers l'extérieur) n'existe pas dans la simulation. Là où la face extérieure touche le téléphone, il est réduit juste assez pour ne pas traverser la coque (marge 0,2 mm), comme un tricot comprimé. Le nombre de sommets concernés est affiché au rendu (`RELIEF_CONTACT`).
+- **Fond sous les mailles.** Le fond du studio est posé sous le point le plus bas des mailles. Avant, il perçait le fond de la pochette, ce qui donnait des taches claires visibles par la fente ouverte.
+
+Les cordons de la fente (lisière roulée) suivent le bord avec des normales lissées : pas de coupure au pincement.
+
 ## Essais
 
 | Course | Résultat |
