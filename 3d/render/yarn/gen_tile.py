@@ -5,18 +5,25 @@
 # Les irrégularités (taille des boucles, épaisseur du fil) sont périodiques sur la tuile => raccord parfait.
 import numpy as np, json, os, sys
 D = os.path.dirname(os.path.abspath(__file__))
-X = np.load(os.path.join(D, 'rib61_course.npy'))
-d, C, Px, NW = [float(v) for v in open(os.path.join(D, 'rib61_params.txt')).read().split()]
-RIBS, ROWS = 2, 12
+COURSE = os.environ.get('COURSE', 'rib61')            # V2 : rib61 (fil 0,32) ; V3 : rib61_v3
+X = np.load(os.path.join(D, COURSE + '_course.npy'))
+d, C, Px, NW = [float(v) for v in open(os.path.join(D, COURSE + '_params.txt')).read().split()]
+# V3 (photo du produit en main) : fil aplati dans le plan du tricot (la maille est pleine, peu de jours) et torsion visible
+APLAT = float(os.environ.get('APLAT', '1.0'))       # largeur / épaisseur de la section du fil (V2 : 1, rond)
+BRINS = int(os.environ.get('BRINS', '0'))           # nombre de brins tordus en relief (V2 : 0, fil lisse)
+PAS_TORSION = float(os.environ.get('PAS', '1.1'))  # pas de torsion en diamètres de fil
+GROOVE_ENV = os.environ.get('GROOVE')
+RIBS, ROWS = 2, int(os.environ.get('ROWS', '12'))      # V3 : 10 rangées (2 jours)
 RIB_CM = 0.68                       # largeur d'une côte (photo à plat : ~12,5 côtes sur 8,5 cm)
 TILE_CM = RIBS * RIB_CM
-EYELET_EVERY = 6                    # un jour toutes les 6 rangées
+EYELET_EVERY = int(os.environ.get('JOUR', '6'))   # un jour toutes les 6 rangées (V3, mesuré : 5)
 S = TILE_CM / (RIBS * Px)           # cm par unité
 Wt, Ht = RIBS * Px, ROWS * C
-NA = 12                             # sommets autour du fil
-XG = (NW - 2) * 1.0 + 0.8           # abscisse de la colonne envers (cf. relax_rib.py : KS=1, PG=0.8)
-GROOVE = 0.40                       # creusement du sillon
-EYE_PUSH, EYE_SX, EYE_SY = 0.36, 0.85, 0.7 * C   # ouverture du jour (unités de maille)
+NA = int(os.environ.get('NA', '12'))  # sommets autour du fil
+XG = (NW - 2) * 1.0 + float(os.environ.get('PG', '0.8'))   # abscisse de la colonne envers (cf. relax_rib.py : KS=1, PG)
+GROOVE = float(GROOVE_ENV) if GROOVE_ENV else 0.40   # creusement du sillon
+EYE_K = float(os.environ.get('JOUR_K', '1.0'))      # taille relative du jour (V2 : 1)
+EYE_PUSH, EYE_SX, EYE_SY = 0.36 * EYE_K, 0.85 * EYE_K ** 0.5, 0.7 * C * EYE_K ** 0.5   # ouverture du jour (unités de maille)
 rng = np.random.default_rng(7)
 
 def field(n_terms, fmax, amp):
@@ -71,7 +78,18 @@ for k in range(ROWS):
     r = d / 2 * (1 + rv)
     th = np.linspace(0, 2 * np.pi, NA, endpoint=False)
     a = th[None, :] + corr[:, None]
-    ring = Q[:, None, :] + r[:, None, None] * (np.cos(a)[..., None] * N[:, None, :] + np.sin(a)[..., None] * B[:, None, :])
+    rr = r[:, None] * np.ones((1, NA))
+    if BRINS:                                   # brins tordus : bosses hélicoïdales autour du fil
+        tw = 2 * np.pi * ss / (PAS_TORSION * d)
+        rr = rr * (1 + 0.11 * np.cos(BRINS * (th[None, :] - tw[:, None])))
+    # section aplatie : grand axe dans le plan du tricot (la normale N du repère suit la surface)
+    ca, sa = np.cos(a), np.sin(a)
+    if APLAT != 1.0:
+        k = np.sqrt(APLAT)
+        # on aplatit selon l'axe du repère le plus vertical (épaisseur du tricot), on élargit l'autre
+        vertN = (np.abs(N[:, 2]) > np.abs(B[:, 2]))[:, None]
+        ca = np.where(vertN, ca / k, ca * k); sa = np.where(vertN, sa * k, sa / k)
+    ring = Q[:, None, :] + rr[..., None] * (ca[..., None] * N[:, None, :] + sa[..., None] * B[:, None, :])
     R = len(Q)
     verts.append(ring.reshape(-1, 3) * S)
     # tonalité du fil (teinture jamais parfaitement uniforme), lisse le long du fil

@@ -9,13 +9,14 @@ RES = int(argv[1]) if len(argv) > 1 else 600
 SAMPLES = int(argv[2]) if len(argv) > 2 else 64
 HEX = argv[3] if len(argv) > 3 else 'cf2d5a'
 FIB = int(argv[4]) if len(argv) > 4 else 60000
-J = json.load(open(os.path.join(D, 'tile.json')))
+TUILE = os.environ.get('TUILE', 'tile')               # V2 : tile ; V3 : tile_v3
+J = json.load(open(os.path.join(D, TUILE + '.json')))
 
 def srgb_to_lin(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 TINT = tuple(srgb_to_lin(int(HEX[i:i + 2], 16) / 255) for i in (0, 2, 4))
 
 def load_tile():
-    b = open(os.path.join(D, 'tile.bin'), 'rb').read(); nv, nf = J['nv'], J['nf']; o = 0
+    b = open(os.path.join(D, TUILE + '.bin'), 'rb').read(); nv, nf = J['nv'], J['nf']; o = 0
     def take(code, count):
         nonlocal o; a = array.array(code); sz = a.itemsize * count; a.frombytes(b[o:o + sz]); o += sz; return a
     V = take('f', nv * 3); F = take('i', nf * 4); UV = take('f', nv * 2); TN = take('f', nv)

@@ -19,8 +19,11 @@ FIB = int(argv[3]) if len(argv) > 3 else 0
 USE_V1 = len(argv) > 4 and argv[4] == 'v1'
 HEX = os.environ.get('COLORIS', 'cf2d5a')            # teinte du vrai produit (photo)
 os.makedirs(OUT, exist_ok=True)
-KJ = json.load(open(os.path.join(TX, 'knit_v2.json')))
+MATIERE = os.environ.get('MATIERE', 'knit_v2')        # knit_v2 (validée) ou knit_v3 (mailles mesurées sur les photos)
+KJ = json.load(open(os.path.join(TX, MATIERE + '.json')))
+KJ2 = json.load(open(os.path.join(TX, 'knit_v2.json')))   # les UV de la pochette simulée sont en tuiles V2
 TW, TH, RELIEF = KJ['tile_w_cm'], KJ['tile_h_cm'], KJ['height_cm']
+RELIEF *= float(os.environ.get('RELIEF_K', '1.0'))           # 1 = relief cuit tel quel (V2)
 
 # ---------------------------------------------------------------- dimensions (proportions du vrai produit)
 W, L = 8.5, 40.0            # bande à plat
@@ -232,7 +235,7 @@ def knit_material():
     m = bpy.data.materials.new('tricot_v2'); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; Lk = nt.links.new
     b = N['Principled BSDF']; out = N['Material Output']
     uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
-    hgt = img_node(nt, 'knit_v2_height.exr', 'Non-Color'); alb = img_node(nt, 'knit_v2_albedo.png', 'sRGB')
+    hgt = img_node(nt, MATIERE + '_height.exr', 'Non-Color'); alb = img_node(nt, MATIERE + '_albedo.png', 'sRGB')
     for t in (hgt, alb): Lk(uv.outputs['UV'], t.inputs['Vector'])
     # couleur = teinte du coloris x modulation du fil (cuite) x très légère variation de teinture à grande échelle
     big = N.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 0.08; big.inputs['Detail'].default_value = 2
@@ -292,7 +295,7 @@ def add_fuzz(sc, pouch, count):
         g_d.add([i], r, 'REPLACE'); g_n.add([i], min(1.0, r * 2.5), 'REPLACE')
     dp = em.modifiers.new('sommet_fils', 'DISPLACE'); dp.strength = RELIEF * 0.72; dp.mid_level = 0.0
     dp.vertex_group = 'coque'
-    tex = bpy.data.textures.new('densite', 'IMAGE'); tex.image = bpy.data.images.load(os.path.join(TX, 'knit_v2_height.exr'), check_existing=True)
+    tex = bpy.data.textures.new('densite', 'IMAGE'); tex.image = bpy.data.images.load(os.path.join(TX, MATIERE + '_height.exr'), check_existing=True)
     tex.use_color_ramp = True; cr = tex.color_ramp; cr.elements[0].position = 0.55; cr.elements[1].position = 0.8
     em.modifiers.new('fibres', 'PARTICLE_SYSTEM'); ps = em.particle_systems[-1]; ps.seed = 5; p = ps.settings
     p.type = 'HAIR'; p.count = count; p.use_advanced_hair = True; p.emit_from = 'FACE'; p.distribution = 'RAND'
@@ -456,6 +459,10 @@ def studio(sc):
         area(sc, 'reflecteur', (85, -55, 45), 140, 20000, (0.97, 0.98, 1.0), target=(0, 0, 0))
         area(sc, 'contre_jour', (25, 95, 30), 18, 22000, (1.0, 0.96, 0.92), sy=130, target=(0, -5, 0), spread=60)
         area(sc, 'plafond', (0, -10, 260), 300, 30000, (1, 1, 1))
+    elif os.environ.get('LUMIERE') == 'P':        # P : comme une photo de téléphone en intérieur (lumière douce venant de face)
+        area(sc, 'face', (10, -45, 70), 90, 52000, (1.0, 0.97, 0.93), sy=90, target=(0, -2, 0))
+        area(sc, 'plafond', (0, 10, 200), 300, 26000, (1, 1, 1))
+        area(sc, 'lateral', (-80, 20, 40), 60, 6000, (1.0, 0.95, 0.9), target=(0, 0, 0))
     else:   # B : boîte à lumière plus proche et plus rasante (modelé des côtes, ombre douce mais lisible)
         area(sc, 'boite_principale', (-55, 25, 55), 70, 66000, (1.0, 0.972, 0.94), sy=50, target=(0, -3, 0))
         area(sc, 'reflecteur', (80, -50, 40), 120, 14000, (0.96, 0.98, 1.0), target=(0, 0, 0))
@@ -472,6 +479,9 @@ def render_scene():
     pouch = bpy.data.objects['pochette_sim']
     if USE_V1:   # UV de l'étape 1 (1 unité = 1,45 cm) -> unités de tuile V2
         for l in pouch.data.uv_layers[0].data: l.uv = (l.uv[0] * 1.45 / TW, l.uv[1] * 1.45 / TH)
+    if MATIERE != 'knit_v2' and not USE_V1:   # UV en tuiles V2 -> tuiles de la matière choisie
+        for uvl in pouch.data.uv_layers:
+            for l in uvl.data: l.uv = (l.uv[0] * KJ2['tile_w_cm'] / TW, l.uv[1] * KJ2['tile_h_cm'] / TH)
     pouch.data.materials.clear(); pouch.data.materials.append(knit_material())
     sub = pouch.modifiers.new('sub', 'SUBSURF'); sub.subdivision_type = 'CATMULL_CLARK'; sub.levels = 1
     adaptive(pouch, sub)

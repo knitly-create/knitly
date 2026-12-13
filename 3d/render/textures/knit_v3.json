@@ -1,0 +1,7 @@
+{
+ "tile_w_cm": 1.36,
+ "tile_h_cm": 1.36,
+ "height_cm": 0.4155077040195465,
+ "albedo_scale": 1.25,
+ "source": "yarn/gen_tile.py tile_v3 (mailles mesurées sur les photos : 5 colonnes par côte, maille ~1,36 mm, fil 0,6 mm aplati, torsion 3 brins)"
+}

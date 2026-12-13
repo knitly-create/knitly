@@ -67,5 +67,6 @@ for it in range(ITERS):
     X[:,0]+=KX*(X0[:,0]-X[:,0]); X[:,1]+=KX*(X0[:,1]-X[:,1])
     if it%300==0 or it==ITERS-1:
         print(it,'pénétrations',int(m.sum()),'long/maille',round(np.linalg.norm(nxt(X)-X,axis=1).sum()/NW,3),flush=True)
-np.save(os.path.join(D,'rib61_course.npy'),X)
-open(os.path.join(D,'rib61_params.txt'),'w').write(f'{d_final} {C} {Px} {NW}\n')
+SORTIE=os.environ.get('SORTIE','rib61')
+np.save(os.path.join(D,SORTIE+'_course.npy'),X)
+open(os.path.join(D,SORTIE+'_params.txt'),'w').write(f'{d_final} {C} {Px} {NW}\n')

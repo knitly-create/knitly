@@ -13,6 +13,7 @@ sys.argv = [sys.argv[0]]                 # yarn_swatch lit ses propres arguments
 sys.path.insert(0, D); import yarn_swatch as Y
 args = []
 WPX = int(os.environ.get('WPX', '4096'))
+MAT = os.environ.get('MATIERE', 'knit_v2')            # V3 : MATIERE=knit_v3 TUILE=tile_v3
 os.makedirs(TX, exist_ok=True)
 
 def scene():
@@ -57,13 +58,13 @@ def h_(nt, N):
     g = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Position'], sp.inputs[0])
     mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = z0; mr.inputs['From Max'].default_value = z1
     nt.links.new(sp.outputs['Z'], mr.inputs['Value']); return mr.outputs['Result']
-override(sc, h_); render(sc, os.path.join(TX, 'knit_v2_height.exr'), 'OPEN_EXR', 16)
+override(sc, h_); render(sc, os.path.join(TX, MAT + '_height.exr'), 'OPEN_EXR', 16)
 # 2. normales (espace tangent = espace monde vu de dessus), lissées comme au rendu
 def n_(nt, N):
     g = N.new('ShaderNodeNewGeometry'); v = N.new('ShaderNodeVectorMath'); v.operation = 'MULTIPLY_ADD'
     v.inputs[1].default_value = (0.5, 0.5, 0.5); v.inputs[2].default_value = (0.5, 0.5, 0.5)
     nt.links.new(g.outputs['Normal'], v.inputs[0]); return v.outputs['Vector']
-override(sc, n_); render(sc, os.path.join(TX, 'knit_v2_normal.png'), 'PNG', 16)
+override(sc, n_); render(sc, os.path.join(TX, MAT + '_normal.png'), 'PNG', 16)
 # 3. modulation de couleur du fil (même réseau que yarn_swatch, teinte blanche)
 def a_(nt, N):
     uv = N.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
@@ -75,12 +76,14 @@ def a_(nt, N):
     f2 = N.new('ShaderNodeMath'); f2.operation = 'MULTIPLY_ADD'; nt.links.new(ton.outputs['Fac'], f2.inputs[0]); f2.inputs[1].default_value = 0.05; nt.links.new(f1.outputs[0], f2.inputs[2])
     k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 0.8; nt.links.new(f2.outputs[0], k.inputs[0])  # 1.0 => 0.8 (marge)
     return k.outputs[0]
-override(sc, a_); render(sc, os.path.join(TX, 'knit_v2_albedo.png'), 'PNG', 16)
+override(sc, a_); render(sc, os.path.join(TX, MAT + '_albedo.png'), 'PNG', 16)
 # 4. occlusion ambiante
 def o_(nt, N):
     ao = N.new('ShaderNodeAmbientOcclusion'); ao.samples = 16; ao.inputs['Distance'].default_value = 0.06
     ao.inputs['Color'].default_value = (1, 1, 1, 1); return ao.outputs['Color']
-override(sc, o_); render(sc, os.path.join(TX, 'knit_v2_ao.png'), 'PNG', 64)
+if os.environ.get('AO', '1') == '1':     # occlusion (web) : longue à calculer, facultative
+    override(sc, o_); render(sc, os.path.join(TX, MAT + '_ao.png'), 'PNG', 64)
 json.dump({'tile_w_cm': tw, 'tile_h_cm': th, 'height_cm': z1 - z0, 'albedo_scale': 1 / 0.8,
-           'source': 'yarn/gen_tile.py (matière V2 validée)'}, open(os.path.join(TX, 'knit_v2.json'), 'w'), indent=1)
+           'source': 'yarn/gen_tile.py (matière V2 validée)' if MAT == 'knit_v2' else 'yarn/gen_tile.py ' + os.environ.get('TUILE', 'tile')},
+          open(os.path.join(TX, MAT + '.json'), 'w'), indent=1)
 print('CUISSON_OK', round(z1 - z0, 4), 'cm de relief', flush=True)

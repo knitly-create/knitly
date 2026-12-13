@@ -1,0 +1,11 @@
+{
+ "tile_w_cm": 1.36,
+ "tile_h_cm": 0.9890909090909094,
+ "height_cm": 0.2788422,
+ "albedo_scale": 1.25,
+ "source": "yarn/gen_tile.py (matière V2 validée)",
+ "largeur": 2048,
+ "hauteur": 1488,
+ "albedo_moyen": 1.0702260933469274,
+ "ao_moyen": 0.9118000722001482
+}
