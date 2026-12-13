@@ -213,7 +213,7 @@ def phone_root_location():
 
 def build_phone(sc):
     """iPhone 18 Pro (iphone18pro.py), dos vers le haut, tête vers le haut de la pochette"""
-    root = IP.build_iphone(sc); root.location = phone_root_location()
+    root = IP.build_iphone(sc, coloris=os.environ.get('IPHONE', 'bleu')); root.location = phone_root_location()
     return root
 
 # ---------------------------------------------------------------- matière tricot V2

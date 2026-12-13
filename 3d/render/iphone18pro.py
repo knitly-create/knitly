@@ -23,12 +23,18 @@ def top(mm): return H / 2 - mm / 10   # distance depuis le haut (mm) -> y
 LX, RX, MX = -2.13, 2.25, -0.32       # colonnes : objectifs gauche, flash/LiDAR, objectif du milieu
 ROW1, ROW2, ROW3 = top(13.55), top(23.4), top(33.2)
 PLAT_R = 0.98
-LENSES = ((LX, ROW1, 0.43), (LX, ROW3, 0.40), (MX, ROW2, 0.34))   # (x, y, rayon de la lentille frontale)
+LENSES = ((LX, ROW1, 0.26), (LX, ROW3, 0.22), (MX, ROW2, 0.30))   # (x, y, rayon de la lentille intérieure traitée)
 FLASH, MIC, LIDAR = (RX, ROW1), (RX, ROW2), (RX, ROW3)
 
 def srgb(c): return tuple((v / 255 / 12.92) if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in c)
-COLORIS = {   # teinte de l'aluminium anodisé (photos Apple), du verre dépoli et du logo poli
-    'bordeaux': dict(alu=srgb((118, 66, 76)), verre=srgb((84, 26, 38)), logo=srgb((132, 88, 97))),
+COLORIS = {   # teintes relevées sur les photos Apple : aluminium anodisé, chanfrein poli des bagues, verre dépoli, logo,
+              # bandes d'antenne
+    'bordeaux': dict(alu=srgb((118, 66, 76)), bague=srgb((150, 92, 102)), verre=srgb((84, 26, 38)), logo=srgb((132, 88, 97)),
+                     antenne=srgb((96, 54, 62))),
+    'bleu': dict(alu=srgb((160, 180, 208)), bague=srgb((196, 210, 230)), verre=srgb((150, 167, 194)), logo=srgb((196, 207, 224)),
+                 antenne=srgb((185, 198, 216))),
+    'blanc': dict(alu=srgb((222, 222, 220)), bague=srgb((232, 232, 234)), verre=srgb((228, 228, 225)), logo=srgb((206, 206, 210)),
+                  antenne=srgb((228, 228, 226))),
 }
 
 # ---------------------------------------------------------------- géométrie
@@ -70,25 +76,27 @@ def prism(name, outline, z0, z1, mat, parts, bev_top=0.0, bev_bot=0.0, segs=8, s
     me.materials.append(mat)
     return ob
 
-def lathe(name, prof, cx, cy, z0, mat, parts, segs=160, smooth_angle=40):
-    """surface de révolution : prof = [(r, z), ...] (z relatif à z0) ; r = 0 -> pôle"""
+def lathe(name, prof, cx, cy, z0, mat, parts, segs=160, smooth_angle=40, seg_mat=None):
+    """surface de révolution : prof = [(r, z), ...] (z relatif à z0) ; r = 0 -> pôle.
+    mat : un matériau ou une liste ; seg_mat : indice de matériau de chaque segment du profil"""
     bm = bmesh.new(); rings = []
     for r, z in prof:
         if r < 1e-6: rings.append([bm.verts.new((0, 0, z0 + z))])
         else: rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs), z0 + z)) for k in range(segs)])
-    for a, b in zip(rings, rings[1:]):
+    for j, (a, b) in enumerate(zip(rings, rings[1:])):
         for k in range(segs):
             k2 = (k + 1) % segs
             if len(a) == 1 and len(b) == 1: continue
-            if len(a) == 1: bm.faces.new((a[0], b[k], b[k2]))
-            elif len(b) == 1: bm.faces.new((a[k], b[0], a[k2]))
-            else: bm.faces.new((a[k], b[k], b[k2], a[k2]))
+            if len(a) == 1: f = bm.faces.new((a[0], b[k], b[k2]))
+            elif len(b) == 1: f = bm.faces.new((a[k], b[0], a[k2]))
+            else: f = bm.faces.new((a[k], b[k], b[k2], a[k2]))
+            f.material_index = seg_mat[j] if seg_mat else 0
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     me.use_auto_smooth = True; me.auto_smooth_angle = math.radians(smooth_angle)
     for p in me.polygons: p.use_smooth = True
-    me.materials.append(mat)
+    for m in (mat if isinstance(mat, (list, tuple)) else [mat]): me.materials.append(m)
     ob = link(bpy.data.objects.new(name, me), parts); ob.location = (cx, cy, 0); return ob
 
 LOGO_PATH = ("M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 "
@@ -162,13 +170,21 @@ def grain(m, scale, strength, dist=0.0006, rough_lo=None, rough_hi=None):
         Lk(nz.outputs['Fac'], mr.inputs['Value']); Lk(mr.outputs['Result'], b.inputs['Roughness'])
     return m
 
+def circular_brush(m, aniso=0.8):
+    """brossage circulaire (tangentes autour de l'axe Z de l'objet, centré sur la pièce)"""
+    nt, N, Lk = _nodes(m); b = N['Principled BSDF']
+    tg = N.new('ShaderNodeTangent'); tg.direction_type = 'RADIAL'; tg.axis = 'Z'
+    b.inputs['Anisotropic'].default_value = aniso; Lk(tg.outputs['Tangent'], b.inputs['Tangent'])
+    return m
+
 def materials(coloris='bordeaux'):
     C = COLORIS[coloris]; M = {}
-    # aluminium anodisé microbillé (corps unibody, plateau, boutons) + bandes d'antenne sur les flancs
-    alu = principled('alu_anodise', C['alu'], 0.34, metal=1.0)
+    # aluminium anodisé microbillé (corps unibody, plateau, boutons) : satiné, sans brillance excessive
+    alu = principled('alu_anodise_' + coloris, C['alu'], 0.40, metal=1.0)
     nt, N, Lk = _nodes(alu); b = N['Principled BSDF']; out = N['Material Output']
-    ant = N.new('ShaderNodeBsdfPrincipled'); ant.inputs['Base Color'].default_value = tuple(v * 0.8 for v in C['alu']) + (1,)
-    ant.inputs['Roughness'].default_value = 0.5; ant.inputs['Specular IOR Level'].default_value = 0.4
+    # bandes d'antenne : matériau composite (non métallique) sur les flancs
+    ant = N.new('ShaderNodeBsdfPrincipled'); ant.inputs['Base Color'].default_value = tuple(C['antenne']) + (1,)
+    ant.inputs['Roughness'].default_value = 0.45; ant.inputs['Specular IOR Level'].default_value = 0.4
     tc = N.new('ShaderNodeTexCoord'); sep = N.new('ShaderNodeSeparateXYZ'); Lk(tc.outputs['Object'], sep.inputs['Vector'])
     geo = N.new('ShaderNodeNewGeometry'); sn = N.new('ShaderNodeSeparateXYZ'); Lk(geo.outputs['Normal'], sn.inputs['Vector'])
     def band(y0):
@@ -184,28 +200,32 @@ def materials(coloris='bordeaux'):
     mix = N.new('ShaderNodeMixShader'); Lk(msk.outputs[0], mix.inputs['Fac']); Lk(b.outputs[0], mix.inputs[1]); Lk(ant.outputs[0], mix.inputs[2])
     Lk(mix.outputs[0], out.inputs['Surface'])
     M['alu'] = alu
-    # bagues d'objectif : même aluminium, poli diamant (arêtes brillantes)
-    M['bague'] = principled('alu_poli', C['alu'], 0.22, metal=1.0)
-    # verre dépoli (Ceramic Shield mat) teinté dans la masse + logo poli
-    M['verre'] = principled('verre_depoli', C['verre'], 0.5, ior=1.52, spec=0.25)
-    M['logo'] = principled('logo_poli', C['logo'], 0.3, metal=0.65, ior=1.52, spec=0.7)
-    # optique : lunette noire, verre saphir traité antireflet, lentille frontale (reflets violets/verts), fût rainuré
-    M['lunette'] = principled('lunette_noire', (0.006, 0.006, 0.007), 0.32, spec=0.4)
-    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.35, spec_tint=(0.75, 0.7, 1.0))
-    M['lentille'] = principled('lentille', (0.002, 0.002, 0.003), 0.03, ior=1.8, spec=0.35, spec_tint=(0.45, 0.42, 1.0))
-    M['retenue'] = principled('bague_retenue', (0.07, 0.07, 0.075), 0.28, metal=0.8)
-    fut = principled('fut_rainure', (0.004, 0.004, 0.005), 0.4, spec=0.3); nt, N, Lk = _nodes(fut)
-    tc = N.new('ShaderNodeTexCoord'); wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.inputs['Scale'].default_value = 60
+    # bagues d'objectif : flanc anodisé satiné + chanfrein poli diamant (le liseré brillant des photos Apple)
+    M['bague_satin'] = principled('bague_satin_' + coloris, C['alu'], 0.32, metal=1.0)
+    M['bague_polie'] = circular_brush(principled('bague_polie_' + coloris, C['bague'], 0.07, metal=1.0), 0.5)
+    # verre dépoli teinté dans la masse : diffusion colorée sous un reflet de verre doux
+    M['verre'] = principled('verre_depoli_' + coloris, C['verre'], 0.30, ior=1.52, spec=0.5)
+    M['joint'] = principled('joint', tuple(v * 0.35 for v in C['alu']), 0.5)
+    M['logo'] = principled('logo_poli_' + coloris, C['logo'], 0.16, metal=0.8, ior=1.52, spec=0.7)
+    # optique (plusieurs couches de verre) : lunette noire, saphir traité antireflet, lentille frontale claire,
+    # fût noir mat, lentilles intérieures à traitements colorés (violet / vert ambré), diaphragme
+    M['lunette'] = principled('lunette_noire', (0.008, 0.008, 0.009), 0.42, spec=0.35)
+    M['puits'] = principled('puits_noir', (0.002, 0.002, 0.002), 0.8, spec=0.2)
+    M['saphir'] = principled('saphir', (1, 1, 1), 0.0, ior=1.77, trans=1.0, spec=0.18, spec_tint=(0.85, 0.8, 1.0))
+    M['frontale'] = principled('lentille_frontale', (1, 1, 1), 0.0, ior=1.7, trans=1.0, spec=0.3, spec_tint=(0.8, 1.0, 0.85))
+    M['traitee'] = principled('lentille_traitee', (0.003, 0.003, 0.006), 0.02, ior=1.9, spec=0.75, spec_tint=(0.42, 0.38, 1.0))
+    M['traitee2'] = principled('lentille_traitee2', (0.003, 0.004, 0.003), 0.02, ior=1.8, spec=0.9, spec_tint=(0.55, 1.0, 0.55))
+    M['retenue'] = principled('bague_retenue', (0.035, 0.035, 0.038), 0.35, metal=0.9)
+    fut = principled('fut', (0.004, 0.004, 0.005), 0.55, spec=0.25); nt, N, Lk = _nodes(fut)
+    tc = N.new('ShaderNodeTexCoord'); wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.inputs['Scale'].default_value = 45
     Lk(tc.outputs['Object'], wv.inputs['Vector'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.12; Lk(wv.outputs['Fac'], bp.inputs['Height'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.08; Lk(wv.outputs['Fac'], bp.inputs['Height'])
     Lk(bp.outputs['Normal'], N['Principled BSDF'].inputs['Normal']); M['fut'] = fut
-    # flash : anneau inox poli + diffuseur à lentille de Fresnel (anneaux concentriques)
-    M['inox'] = principled('inox_poli', (0.86, 0.86, 0.88), 0.16, metal=1.0)
-    fl = principled('diffuseur', (0.95, 0.91, 0.78), 0.18, trans=0.35, spec=0.5); nt, N, Lk = _nodes(fl)
-    tc = N.new('ShaderNodeTexCoord'); wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.inputs['Scale'].default_value = 3.2
-    Lk(tc.outputs['Object'], wv.inputs['Vector'])
-    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.5; Lk(wv.outputs['Fac'], bp.inputs['Height'])
-    Lk(bp.outputs['Normal'], N['Principled BSDF'].inputs['Normal']); M['diffuseur'] = fl
+    # flash : anneau inox poli bombé, réflecteur étagé brossé en cercles, lentille centrale laiteuse
+    M['inox'] = principled('inox_poli', (0.88, 0.88, 0.90), 0.06, metal=1.0)
+    M['reflecteur'] = circular_brush(principled('reflecteur_flash', (0.86, 0.86, 0.87), 0.14, metal=1.0), 0.85)
+    M['diffuseur'] = principled('diffuseur', (0.62, 0.58, 0.50), 0.25, trans=0.2, coat=1.0, coat_rough=0.05, spec=0.5)
+    M['joint_flash'] = principled('joint_flash', (0.05, 0.05, 0.055), 0.45, metal=0.3)
     M['lidar'] = principled('lidar', (0.002, 0.002, 0.003), 0.03, ior=1.6, coat=1.0, spec=0.5, spec_tint=(0.7, 0.55, 1.0))
     M['trou'] = principled('trou', (0.0, 0.0, 0.0), 0.9, spec=0.0)
     M['ecran'] = principled('ecran', (0.003, 0.003, 0.004), 0.02, ior=1.52, coat=1.0)
@@ -218,35 +238,59 @@ def build_iphone(sc=None, coloris='bordeaux', name='iphone18pro'):
     corps = prism('corps', rr(W, H, R_CORNER, seg=40), 0.0, T, M['alu'], parts, bev_top=BACK_EDGE, bev_bot=FRONT_EDGE, segs=12)
     prism('ecran', rr(W - 0.10, H - 0.10, R_CORNER - 0.05, seg=40), -0.012, 0.004, M['ecran'], parts, bev_bot=0.02, segs=4)
     # plateau photo : coins concentriques aux objectifs / flash / LiDAR
-    plateau = prism('plateau', rr_centers(LX, RX, ROW3, ROW1, PLAT_R, seg=32), zb - 0.03, zb + PLAT_H, M['alu'], parts, bev_top=0.055, segs=10)
+    plateau = prism('plateau', rr_centers(LX, RX, ROW3, ROW1, PLAT_R, seg=32), zb - 0.03, zb + PLAT_H, M['alu'], parts, bev_top=0.07, segs=10)
     zp = zb + PLAT_H
     # verre dépoli + logo poli
-    prism('verre', rr(6.38, 9.83, 0.55, cx=0.03, cy=(top(47.5) + top(146.9)) / 2, seg=20), zb - 0.01, zb + 0.0015, M['verre'], parts, bev_top=0.006, segs=3)
+    gy = (top(47.5) + top(146.9)) / 2
+    prism('joint_verre', rr(6.40, 9.85, 0.56, cx=0.03, cy=gy, seg=20), zb - 0.012, zb + 0.0008, M['joint'], parts)
+    prism('verre', rr(6.38, 9.83, 0.55, cx=0.03, cy=gy, seg=20), zb - 0.01, zb + 0.0015, M['verre'], parts, bev_top=0.006, segs=3)
     build_logo(M['logo'], parts, z=zb + 0.0016)
-    # objectifs : puits percé dans le plateau (et le corps), bague anodisée, verre saphir, fût étagé, lentille frontale
+    # objectifs et flash : puits percés dans le plateau (et le corps)
+    from mathutils import Matrix
     bm = bmesh.new()
     for x, y, _ in LENSES:
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=160, radius1=0.70, radius2=0.70, depth=0.46,
-                              matrix=__import__('mathutils').Matrix.Translation((x, y, zp - 0.17)))
-    me = bpy.data.meshes.new('decoupe_objectifs'); bm.to_mesh(me); bm.free()
-    cut = link(bpy.data.objects.new('decoupe_objectifs', me), parts); cut.hide_render = True; cut.display_type = 'WIRE'
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=160, radius1=0.715, radius2=0.715, depth=0.46,
+                              matrix=Matrix.Translation((x, y, zp - 0.17)))
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=128, radius1=0.336, radius2=0.336, depth=0.2,
+                          matrix=Matrix.Translation((FLASH[0], FLASH[1], zp - 0.05)))
+    me = bpy.data.meshes.new('decoupe_bloc'); bm.to_mesh(me); bm.free()
+    cut = link(bpy.data.objects.new('decoupe_bloc', me), parts); cut.hide_render = True; cut.display_type = 'WIRE'
     for ob in (corps, plateau):
         bo = ob.modifiers.new('puits', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.solver = 'EXACT'; bo.object = cut
-    for k, (x, y, re_) in enumerate(LENSES):
-        lathe(f'bague{k}', [(0.700, 0.10), (0.700, 0.150), (0.712, 0.166), (0.728, RING_H), (0.782, RING_H), (0.800, 0.164),
-                             (0.810, 0.148), (0.810, -0.02)], x, y, zp, M['bague'], parts)
-        lathe(f'puits{k}', [(0.698, 0.10), (0.698, -0.39), (0.0, -0.39)], x, y, zp, M['lunette'], parts)
-        lathe(f'saphir{k}', [(0.0, 0.135), (0.692, 0.135), (0.698, 0.129), (0.698, 0.119), (0.0, 0.119)], x, y, zp, M['saphir'], parts)
-        lathe(f'fut{k}', [(0.697, 0.112), (0.600, 0.112), (0.600, 0.070), (0.560, 0.060), (0.560, 0.000)], x, y, zp, M['fut'], parts)
-        lathe(f'retenue{k}', [(0.560, 0.000), (0.535, -0.004), (0.500, -0.012)], x, y, zp, M['retenue'], parts)
-        lathe(f'fut_bas{k}', [(0.500, -0.012), (0.500, -0.110), (re_ + 0.03, -0.118), (re_ + 0.002, -0.120)], x, y, zp, M['fut'], parts)
-        rc = 0.8; h = rc - math.sqrt(rc * rc - re_ * re_)
-        dome = [(re_ * (1 - i / 16), -0.120 + (math.sqrt(rc * rc - (re_ * (1 - i / 16)) ** 2) - (rc - h))) for i in range(17)]
-        lathe(f'lentille{k}', dome, x, y, zp, M['lentille'], parts)
-    # flash, micro, LiDAR
+    SAT, POL = 0, 1
+    for k, (x, y, ri) in enumerate(LENSES):
+        # bague : flanc satiné, chanfrein extérieur poli bombé, méplat satiné, petit chanfrein intérieur poli
+        lathe(f'bague{k}', [(0.715, 0.090), (0.715, 0.152), (0.722, 0.164), (0.738, RING_H), (0.758, RING_H), (0.776, 0.168),
+                            (0.792, 0.160), (0.803, 0.148), (0.809, 0.134), (0.811, 0.120), (0.811, -0.02)],
+              x, y, zp, [M['bague_satin'], M['bague_polie']], parts, seg_mat=[SAT, POL, POL, SAT, POL, POL, POL, POL, POL, SAT])
+        lathe(f'puits{k}', [(0.713, 0.09), (0.713, -0.39), (0.0, -0.39)], x, y, zp, M['puits'], parts)
+        # lunette noire sous le saphir (large anneau noir des photos) puis verre saphir affleurant
+        lathe(f'lunette{k}', [(0.713, 0.128), (0.640, 0.128), (0.612, 0.122), (0.600, 0.110)], x, y, zp, M['lunette'], parts)
+        lathe(f'saphir{k}', [(0.0, 0.146), (0.706, 0.146), (0.713, 0.140), (0.713, 0.131), (0.0, 0.131)], x, y, zp, M['saphir'], parts)
+        # bague de retenue grise, lentille frontale claire (épaisse, bombée), fût noir étagé
+        lathe(f'retenue{k}', [(0.600, 0.110), (0.585, 0.104), (0.565, 0.100)], x, y, zp, M['retenue'], parts)
+        ra = 0.565; sag = 0.022
+        front = [(ra * (1 - i / 14), 0.098 + sag * (1 - (1 - i / 14) ** 2)) for i in range(15)]
+        lathe(f'frontale{k}', [(0.0, 0.040), (ra, 0.040)] + front, x, y, zp, M['frontale'], parts)
+        lathe(f'fut{k}', [(0.600, 0.100), (0.600, 0.030), (0.520, 0.020), (0.500, -0.030), (ri + 0.12, -0.045), (ri + 0.10, -0.080),
+                          (ri + 0.03, -0.088), (ri + 0.01, -0.090)], x, y, zp, M['fut'], parts)
+        # lentille intérieure traitée (reflet bleu-violet), anneau gris, lentille profonde (reflet vert ambré), diaphragme
+        rc = ri * 2.2; h = rc - math.sqrt(rc * rc - ri * ri)
+        dome = [(ri * (1 - i / 16), -0.090 + (math.sqrt(rc * rc - (ri * (1 - i / 16)) ** 2) - (rc - h))) for i in range(17)]
+        lathe(f'lentille{k}', dome, x, y, zp, M['traitee'], parts)
+        lathe(f'anneau_gris{k}', [(ri + 0.10, -0.045), (ri + 0.085, -0.050), (ri + 0.06, -0.052)], x, y, zp, M['retenue'], parts)
+        r2 = ri * 0.55
+        dome2 = [(r2 * (1 - i / 10), -0.200 + 0.03 * (1 - (1 - i / 10) ** 2)) for i in range(11)]
+        lathe(f'lentille_profonde{k}', dome2, x, y, zp, M['traitee2'], parts)
+    # flash (photo Apple rapprochée) : joint sombre, anneau inox bombé, réflecteur étagé, lentille centrale
     x, y = FLASH
-    lathe('flash_anneau', [(0.212, 0.004), (0.215, 0.018), (0.232, 0.029), (0.296, 0.031), (0.320, 0.021), (0.332, -0.01)], x, y, zp, M['inox'], parts)
-    lathe('flash_diffuseur', [(0.0, 0.012), (0.213, 0.009), (0.213, -0.005), (0.0, -0.005)], x, y, zp, M['diffuseur'], parts)
+    lathe('flash_joint', [(0.336, 0.0), (0.336, -0.06), (0.0, -0.06)], x, y, zp, M['joint_flash'], parts)
+    lathe('flash_anneau', [(0.329, -0.05), (0.329, -0.004), (0.326, 0.004), (0.318, 0.010), (0.305, 0.013), (0.292, 0.013),
+                           (0.282, 0.010), (0.276, 0.004)], x, y, zp, M['inox'], parts)
+    lathe('flash_reflecteur', [(0.276, 0.004), (0.262, -0.004), (0.240, -0.006), (0.226, -0.013), (0.200, -0.015), (0.186, -0.022),
+                               (0.160, -0.024), (0.146, -0.030), (0.122, -0.032)], x, y, zp, M['reflecteur'], parts)
+    lathe('flash_lentille', [(0.0, -0.012), (0.06, -0.014), (0.10, -0.020), (0.122, -0.030), (0.122, -0.034), (0.0, -0.034)],
+          x, y, zp, M['diffuseur'], parts)
     x, y = MIC
     lathe('micro', [(0.0, 0.0006), (0.034, 0.0006), (0.036, -0.01)], x, y, zp, M['trou'], parts, segs=32)
     x, y = LIDAR
@@ -270,8 +314,9 @@ COLLIDE = dict(plateau=(LX, RX, ROW3, ROW1, PLAT_R, PLAT_H), lenses=[(x, y) for 
 if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     VUE = argv[0] if argv else 'dos'; RES = int(argv[1]) if len(argv) > 1 else 600; SPP = int(argv[2]) if len(argv) > 2 else 64
+    COL = argv[3] if len(argv) > 3 else 'bordeaux'
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    root = build_iphone(sc)
+    root = build_iphone(sc, coloris=COL)
     w = bpy.data.worlds.new('noir'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs['Color'].default_value = (0, 0, 0, 1)
     def area(nm, loc, size, energy, tgt=(0, 0, 0), sy=None, col=(1, 1, 1), forme='RECTANGLE'):
@@ -317,4 +362,4 @@ if __name__ == '__main__':
     D = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(D, 'output'); sys.path.insert(0, D); import oidn_util as O
     tag = 'iphone_' + VUE; paths = O.setup_passes(sc, OUT, tag); sc.render.filepath = os.path.join(OUT, f'_{tag}_brut.png')
     import time; t0 = time.time(); bpy.ops.render.render(write_still=True); print('RENDER_SECONDS', round(time.time() - t0, 1), flush=True)
-    O.denoise(sc, paths, os.path.join(OUT, os.environ.get('NOM', f'iphone18pro_{VUE}') + '.png'), tag)
+    O.denoise(sc, paths, os.path.join(OUT, os.environ.get('NOM', f'iphone18pro_{VUE}_{COL}') + '.png'), tag)

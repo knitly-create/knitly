@@ -23,10 +23,12 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     Fente : elle traverse les deux épaisseurs **sans les relier** (comme le vrai produit : le téléphone se glisse
     entre les épaisseurs et son bloc photo reste visible dans le V, en partie sous la bande gauche). Les bords
     libres reçoivent au rendu une lisière roulée (cordon tricoté de 3 mm). Lumière `LUMIERE=B` (défaut) ou `A`.
-  - `iphone18pro.py` : **iPhone 18 Pro** (coloris bordeaux) reproduit d'après les photos officielles Apple fournies
+  - `iphone18pro.py` : **iPhone 18 Pro** (coloris `bleu`, `blanc` ou `bordeaux`) reproduit d'après les photos officielles Apple fournies
     (gardées en local dans `references/`, non versionnées) et les dimensions officielles 150,0 x 71,9 x 8,75 mm :
-    plateau photo pleine largeur aux coins concentriques, 3 objectifs en puits (bague anodisée, saphir, fût étagé,
-    lentille traitée), flash à lentille de Fresnel, LiDAR, micro, verre dépoli, logo, boutons, bandes d'antenne.
+    plateau photo pleine largeur aux coins concentriques, 3 objectifs en puits (bague à chanfrein poli diamant,
+    lunette noire, saphir, lentille frontale en verre, fût noir étagé, lentilles intérieures traitées), flash
+    (anneau inox bombé, réflecteur étagé brossé en cercles, lentille centrale), LiDAR, micro, verre dépoli serti,
+    logo, boutons, bandes d'antenne. Dans la pochette : `IPHONE=bleu|blanc|bordeaux` (défaut `bleu`).
     Le Camera Control n'est pas modélisé (invisible sur les références). Utilisé par `pochette_v2.py`
     (collisionneurs : corps + plateau + bagues). Rendus de contrôle : `renders/iphone18pro-controle-*.jpg`.
   - `oidn_util.py` : débruitage Intel OIDN commun à tous les rendus.
@@ -46,11 +48,12 @@ python3 gen_tile.py
 OIDN=oidnDenoise blender -b -P yarn_swatch.py -- ../output/matiere_vue_produit.png 900 96 cf2d5a 70000
 blender -b -P bake_tile.py && python3 fix_maps.py      # cartes de la matière (~10 min)
 cd ..
-EXPO=-0.35 blender -b -P iphone18pro.py -- dos 900 128    # contrôle de l'iPhone seul (~1 min)
-blender -b -P iphone18pro.py -- bloc 1400 128           # gros plan du bloc photo (~1-2 min)
+EXPO=-0.35 blender -b -P iphone18pro.py -- dos 900 128 bleu   # contrôle de l'iPhone seul (~1 min)
+blender -b -P iphone18pro.py -- bloc 1400 128 bleu      # gros plan du bloc photo (~1-2 min)
 blender -b -P pochette_v2.py -- sim                    # simulation V2 (~5 min)
 VARIANTES=1 blender -b -P pochette_v2.py -- hero 1200 160 400000     # ~15-20 min (4 cœurs)
 VARIANTES=1 blender -b -P pochette_v2.py -- close 1200 160 800000    # VARIANTES : + versions +0,4 / +0,8 IL
+IPHONE=blanc NOM=pochette_v2_close_blanc blender -b -P pochette_v2.py -- close 1200 160 800000   # autre coloris
 ```
 
 ## Pour l'intégration web (étape suivante, Three.js)
