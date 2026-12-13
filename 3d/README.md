@@ -32,7 +32,18 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     Le Camera Control n'est pas modélisé (invisible sur les références). Utilisé par `pochette_v2.py`
     (collisionneurs : corps + plateau + bagues). Rendus de contrôle : `renders/iphone18pro-controle-*.jpg`.
   - `oidn_util.py` : débruitage Intel OIDN commun à tous les rendus.
-- `web/` (à venir, étape 4) : modèle glTF optimisé pour Three.js, produit à partir de `render/`.
+  - **Matière V3 (candidate, à valider)** : mêmes scripts, paramètres mesurés sur les photos du produit
+    (côte ~6,8 mm à 5 colonnes, maille ~1,36 x 1,36 mm, fil 0,6 mm aplati et torsadé, jour toutes les 5 rangées).
+    Les valeurs par défaut des scripts restent celles de la V2 (tuile V2 régénérée identique octet par octet).
+    Rendu : `MATIERE=knit_v3` (défaut `knit_v2`), `RELIEF_K` (échelle du relief), vue `macro` (échelle de la maille).
+- `AUDIT_3D.md` : audit du pipeline (outils, constats, architecture hybride recommandée, plan).
+- `web/` : modèle web (Three.js), produit à partir de `render/` — rien ici n'est sur le site.
+  - `../render/export_gltf.py` (Blender 5.3) : GLB propre du téléphone (booléens/biseaux appliqués, mètres,
+    bandes d'antenne en géométrie, UV cylindriques pour le brossage circulaire) + rapport triangles.
+  - `finir_glb.mjs` (Node) : couches minces des objectifs (KHR_materials_iridescence), anisotropie convertie,
+    compression meshopt → `iphone18pro_{bleu,blanc}.web.glb` (~330 Ko, 67 000 triangles).
+  - `cuire_tricot.py` (Blender 5.3) : tuile tricot pour le web (normales + albédo/occlusion/hauteur/masque), KTX2.
+  - `visionneuse_test.html` : test hors site (studio cuit depuis les lumières Blender).
 
 ## Relancer sur une nouvelle session
 ```
@@ -54,6 +65,14 @@ blender -b -P pochette_v2.py -- sim                    # simulation V2 (~5 min)
 VARIANTES=1 blender -b -P pochette_v2.py -- hero 1200 160 400000     # ~15-20 min (4 cœurs)
 VARIANTES=1 blender -b -P pochette_v2.py -- close 1200 160 800000    # VARIANTES : + versions +0,4 / +0,8 IL
 IPHONE=blanc NOM=pochette_v2_close_blanc blender -b -P pochette_v2.py -- close 1200 160 800000   # autre coloris
+# matière V3 (candidate)
+cd yarn && NW=6 PX=5.0 PG=0.5 CC=1.0 ZP=0.9 KX=0.01 SORTIE=rib51_v3 python3 relax_rib.py 0.44
+COURSE=rib51_v3 PG=0.5 ROWS=10 JOUR=5 JOUR_K=0.75 APLAT=1.5 BRINS=3 NA=16 GROOVE=0.5 python3 gen_tile.py tile_v3
+cd .. && MATIERE=knit_v3 TUILE=tile_v3 AO=0 blender -b -P yarn/bake_tile.py && MATIERE=knit_v3 python3 yarn/fix_maps.py
+MATIERE=knit_v3 /opt/bpy53/bin/python pochette_v2.py -- macro 800 96 800000
+# web (Blender 5.3 en module Python : pip install bpy==5.3.1 dans /opt/bpy53 ; KTX-Software pour toktx)
+/opt/bpy53/bin/python export_gltf.py -- bleu && /opt/bpy53/bin/python export_gltf.py -- blanc
+cd ../web && npm install && node finir_glb.mjs bleu blanc && /opt/bpy53/bin/python cuire_tricot.py -- 2048
 ```
 
 ## Pour l'intégration web (étape suivante, Three.js)
