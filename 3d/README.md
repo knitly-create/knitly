@@ -36,6 +36,9 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     (côte ~6,8 mm à 5 colonnes, maille ~1,36 x 1,36 mm, fil 0,6 mm aplati et torsadé, jour toutes les 5 rangées).
     Les valeurs par défaut des scripts restent celles de la V2 (tuile V2 régénérée identique octet par octet).
     Rendu : `MATIERE=knit_v3` (défaut `knit_v2`), `RELIEF_K` (échelle du relief), vue `macro` (échelle de la maille).
+    V3 forme des « galets » (fil trop large) : écartée. **V3d** (candidate actuelle) : fil 0,54 mm rond, brins légers,
+    sillon étroit (`GW`), jours plus marqués, fibres torsadées dans le relief (`STRIES`), fil satiné
+    (`KNIT_ROUGH`, `KNIT_SPEC`, `FIB_ROUGH`), teinte recalée sur la photo en main (`COLORIS=ed3574`).
 - `AUDIT_3D.md` : audit du pipeline (outils, constats, architecture hybride recommandée, plan).
 - `web/` : modèle web (Three.js), produit à partir de `render/` — rien ici n'est sur le site.
   - `../render/export_gltf.py` (Blender 5.3) : GLB propre du téléphone (booléens/biseaux appliqués, mètres,
@@ -70,6 +73,11 @@ cd yarn && NW=6 PX=5.0 PG=0.5 CC=1.0 ZP=0.9 KX=0.01 SORTIE=rib51_v3 python3 rela
 COURSE=rib51_v3 PG=0.5 ROWS=10 JOUR=5 JOUR_K=0.75 APLAT=1.5 BRINS=3 NA=16 GROOVE=0.5 python3 gen_tile.py tile_v3
 cd .. && MATIERE=knit_v3 TUILE=tile_v3 AO=0 blender -b -P yarn/bake_tile.py && MATIERE=knit_v3 python3 yarn/fix_maps.py
 MATIERE=knit_v3 /opt/bpy53/bin/python pochette_v2.py -- macro 800 96 800000
+# matière V3d (candidate actuelle)
+cd yarn && NW=6 PX=5.0 PG=0.5 CC=1.0 ZP=0.75 KX=0.01 SORTIE=rib51_v3b python3 relax_rib.py 0.40
+COURSE=rib51_v3b PG=0.5 ROWS=10 JOUR=5 JOUR_K=1.0 APLAT=1.12 BRINS=3 AMP_BRINS=0.05 NA=16 GROOVE=0.5 GW=0.55 python3 gen_tile.py tile_v3d
+cd .. && MATIERE=knit_v3d TUILE=tile_v3d AO=0 STRIES=0.005 blender -b -P yarn/bake_tile.py && MATIERE=knit_v3d python3 yarn/fix_maps.py
+IPHONE=bleu MATIERE=knit_v3d COLORIS=ed3574 KNIT_ROUGH=0.6 KNIT_SPEC=0.4 FIB_ROUGH=0.35 NOM=pochette_v3d_close_bleu /opt/bpy53/bin/python pochette_v2.py -- close 1200 160 800000
 # web (Blender 5.3 en module Python : pip install bpy==5.3.1 dans /opt/bpy53 ; KTX-Software pour toktx)
 /opt/bpy53/bin/python export_gltf.py -- bleu && /opt/bpy53/bin/python export_gltf.py -- blanc
 cd ../web && npm install && node finir_glb.mjs bleu blanc && /opt/bpy53/bin/python cuire_tricot.py -- 2048
