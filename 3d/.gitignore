@@ -26,3 +26,4 @@ render/yarn/tile_v3*.json
 web/tricot/*.png
 # vues de contrôle du téléphone (régénérables : iphone_vues.py) — les comparaisons avec les photos Apple restent hors dépôt
 render/output/vue_*.png
+render/output/iphone_geom2_*.png
