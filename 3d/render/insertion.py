@@ -32,7 +32,7 @@ from mathutils import Vector, Matrix, Euler
 import pochette_v2 as PV, iphone18pro as IP
 
 OUTI = os.path.join(PV.OUT, 'insertion'); os.makedirs(OUTI, exist_ok=True)
-BLEND = os.path.join(OUTI, 'insertion.blend'); POS = os.path.join(OUTI, 'positions.npy'); POSE = os.path.join(OUTI, 'tel.npy')
+BLEND = os.path.join(OUTI, 'insertion.blend'); POS = os.path.join(OUTI, 'positions.npy'); POS_BRUT = os.path.join(OUTI, 'positions_brutes.npy'); POSE = os.path.join(OUTI, 'tel.npy')
 
 # ---------------------------------------------------------------- calendrier (images, 24 i/s)
 F = 292
@@ -166,7 +166,21 @@ def reference_finale():
         dst.objects = ['pochette_sim']
     o = dst.objects[0]; n = len(o.data.vertices); co = np.zeros(n * 3); o.data.vertices.foreach_get('co', co)
     me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
-    return repousse(co.reshape(-1, 3), np.array(phone_matrix(F)), float(os.environ.get('EPAIS', '0.04')) + 0.02)
+    return repousse(co.reshape(-1, 3), np.array(phone_matrix(F)), float(os.environ.get('EPAIS', '0.04')) + 0.01)
+
+def corriger(P, M):
+    """contrôle brut puis correction de contact : un sommet du tricot ne peut pas être dans le téléphone. La simulation en
+    laisse quelques-uns à fleur de l'arrondi des flancs (tricot tendu sur l'arête) ; ils sont reposés sur la surface
+    (marge 0,2 mm). Le bilan (nombre de sommets, déplacement maximal) est écrit dans sim.json."""
+    P = np.array(P, np.float32); brut = []; corr = dict(images=0, sommets_max=0, deplacement_max_cm=0.0)
+    for f in range(len(P)):
+        d = distances(P[f], M[f]); brut.append((f + 1, float(d.min()), int((d < 0).sum())))
+        if d.min() < 0.02:
+            Q = repousse(P[f], M[f], 0.02); mv = np.linalg.norm(Q - P[f], axis=1)
+            corr['images'] += 1; corr['sommets_max'] = max(corr['sommets_max'], int((mv > 1e-5).sum()))
+            corr['deplacement_max_cm'] = max(corr['deplacement_max_cm'], round(float(mv.max()), 3))
+            P[f] = Q.astype(np.float32)
+    return P, brut, corr
 
 def simulate():
     sc = PV.reset()
@@ -278,29 +292,24 @@ def simulate():
         ev.data.vertices.foreach_get('co', co); P[f - 1] = co.reshape(-1, 3)
         M[f - 1] = np.array(tel.matrix_world)
         if f % 10 == 0: print('sim image', f, round(time.time() - t0), 's', flush=True)
-    # contrôle brut puis correction de contact : un sommet du tricot ne peut pas être dans le téléphone. La simulation en
-    # laisse quelques-uns à fleur de l'arrondi des flancs (tissu tendu) ; ils sont reposés sur la surface (marge 0,2 mm).
-    brut = []; corr = dict(images=0, sommets=0, max_cm=0.0)
-    for f in range(F):
-        d = distances(P[f], M[f]); brut.append((f + 1, float(d.min()), int((d < 0).sum())))
-        if d.min() < 0.02:
-            Q = repousse(P[f], M[f], 0.02); mv = np.linalg.norm(Q - P[f], axis=1)
-            corr['images'] += 1; corr['sommets'] = max(corr['sommets'], int((mv > 1e-5).sum())); corr['max_cm'] = max(corr['max_cm'], float(mv.max()))
-            P[f] = Q.astype(np.float32)
-    np.save(POS, P); np.save(POSE, M)
+    np.save(POS_BRUT, P); np.save(POSE, M)
+    P, brut, corr = corriger(P, M); np.save(POS, P)
     dg = bpy.context.evaluated_depsgraph_get()
     sim = bpy.data.objects.new('pochette_sim', bpy.data.meshes.new_from_object(tube.evaluated_get(dg))); sc.collection.objects.link(sim)
     for p in sim.data.polygons: p.use_smooth = True
     for o in list(sc.objects):
         if o.name != 'pochette_sim': bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)
+    ecrire_bilan(brut, corr, dict(secondes=round(time.time() - t0, 1), doigts=len(grip)))
+    print('SIM_OK', F, 'images', round(time.time() - t0, 1), 's', flush=True)
+
+def ecrire_bilan(brut, corr, extra):
     pire = min(brut, key=lambda r: r[1])
-    json.dump(dict(images=F, sommets=N, secondes=round(time.time() - t0, 1), doigts=len(grip),
+    json.dump(dict(images=F, sommets=int(np.load(POS, mmap_mode='r').shape[1]), **extra,
                    reglages=dict(epaisseur=float(os.environ.get('EPAIS', '0.04')), qualite_collision=int(os.environ.get('QCOL', '7')),
                                  frottement=float(os.environ.get('FROTTEMENT', '0.4')), leve=LEVE, angle_doigts=A_BOUCHE),
                    brut=dict(pire_image=pire[0], distance_min_cm=pire[1], images_en_defaut=sum(1 for r in brut if r[2] > 0)),
                    correction_contact=corr), open(os.path.join(OUTI, 'sim.json'), 'w'), indent=1)
-    print('SIM_OK', F, 'images', round(time.time() - t0, 1), 's', flush=True)
 
 # ---------------------------------------------------------------- contrôle : le tissu ne traverse pas le téléphone
 def sd_rrect(px, py, hx, hy, r):
@@ -347,6 +356,7 @@ VUES = {   # caméra (position, cible) en repère pochette ; objectif ; f/
     'tq':    ((15.5, -44.0, 25.0), (-0.4, -19.5, 1.0), 70, 8.0),     # 3/4 depuis le bas de la bande : on voit le geste en entier
     'cote':  ((-24.0, -12.0, 14.0), (-0.2, -19.0, 0.8), 70, 8.0),    # côté gauche, rasant : épaisseurs, tension, contact
     'fente': ((7.0, -31.0, 14.5), (-0.4, -17.0, 0.9), 85, 6.3),      # gros plan sur l'ouverture
+    'heros': ((21.0, -45.0, 32.0), (0.3, -15.8, 1.8), 52, 11.0),    # 3/4 haut : tout le geste, même cadre pour les 5 images clés
 }
 
 def scene_rendu(f, vue, res, spp, fib, apercu):
@@ -396,6 +406,9 @@ def rendre(f, vue, res, spp, fib, apercu, nom):
 if __name__ == '__main__':
     if MODE == 'sim': simulate(); controle()
     elif MODE == 'controle': controle()
+    elif MODE == 'corrige':          # reprend positions_brutes.npy (simulation déjà faite) et refait la correction de contact
+        P, brut, corr = corriger(np.load(POS_BRUT), np.load(POSE)); np.save(POS, P)
+        ecrire_bilan(brut, corr, dict(note=os.environ.get('NOTE', ''))); controle()
     elif MODE == 'apercu':
         fs = [int(x) for x in ARGS[1].split(',')]; res = int(ARGS[2]) if len(ARGS) > 2 else 640
         spp = int(ARGS[3]) if len(ARGS) > 3 else 16; vue = ARGS[4] if len(ARGS) > 4 else 'tq'
