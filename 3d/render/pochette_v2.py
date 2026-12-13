@@ -27,8 +27,13 @@ ST, SB = -4.0, -22.0        # fente : de 4 à 22 cm du haut
 PH_W, PH_H, PH_T, PH_R = 7.15, 14.67, 0.78, 0.98    # téléphone nu (format 6,1")
 PHONE_X = 0.35              # bloc photo au bord gauche du V, en partie sous la bande (photos du produit)
 PT = -15.4                  # haut du téléphone (mesuré sur la photo à plat : ~15 cm sous le bord, appareil photo dans le V)
-GAP = 0.25                  # demi-écart initial entre les deux épaisseurs
+GAP = 0.25                  # demi-écart INITIAL entre les deux épaisseurs (place pour glisser le téléphone)
 TABLE_Z = -GAP - 0.07
+REST_Z = TABLE_Z + 0.05     # face intérieure de l'épaisseur du dessous, posée sur la table
+GAP_REST = 0.05             # au repos les deux épaisseurs se touchent (face intérieure contre face intérieure)
+PHONE_Z = REST_Z + 0.06     # le téléphone repose sur l'épaisseur du dessous
+# sol visuel : sous le relief du tricot du dessous (sinon la bande s'enfonce de 2 mm dans le sol)
+FLOOR_Z = TABLE_Z - 0.02 if USE_V1 else REST_Z - 0.85 * RELIEF
 NX, NY = 35, 181            # grille de simulation (0,25 x 0,22 cm) : plis plus fins
 C = NX // 2
 FRAMES = 90
@@ -160,7 +165,14 @@ def build_tube(sc):
     basis = me.shape_keys.key_blocks['Basis']
     for v in me.vertices:
         d = bow(v.co.y); v.co.x += d; basis.data[v.index].co.x += d; sk.data[v.index].co.x += d
-    sk.value = 1.0      # la fente démarre ouverte : ses bords ne s'accrochent pas au téléphone qui se glisse dessous
+    # forme de repos : fente ouverte + les deux épaisseurs à plat l'une sur l'autre (bande de ~6 mm au total,
+    # comme le vrai produit). Départ : écart GAP pour glisser le téléphone, puis on rejoint la forme de repos.
+    rp = ob.shape_key_add(name='repos', from_mix=False)
+    for v in me.vertices:
+        c = sk.data[v.index].co; z0 = basis.data[v.index].co.z
+        rp.data[v.index].co = (c.x, c.y, REST_Z + (GAP_REST if z0 > 0 else 0.0) + 0.3 * (z0 - math.copysign(GAP, z0)))
+    sk.value = 1.0; sk.keyframe_insert('value', frame=1); sk.value = 0.0; sk.keyframe_insert('value', frame=30)
+    rp.value = 0.0; rp.keyframe_insert('value', frame=1); rp.value = 1.0; rp.keyframe_insert('value', frame=30)
     return ob
 
 # ---------------------------------------------------------------- géométrie utilitaire
@@ -257,7 +269,7 @@ def build_phone(sc):
         bt.data.materials.append(M['titane']); parts.append(bt)
     root = bpy.data.objects.new('telephone', None); sc.collection.objects.link(root)
     for o in parts: o.parent = root
-    root.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, -GAP + 0.08)
+    root.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, PHONE_Z)
     return root
 
 # ---------------------------------------------------------------- matière tricot V2
@@ -313,12 +325,20 @@ def fibre_material():
     Lk(hb.outputs[0], N['Material Output'].inputs['Surface'])
     return hm
 
+FIB_MAT = []
 def add_fuzz(sc, pouch, count):
     """duvet de coton : émis depuis une coque posée sur le sommet des fils, seulement là où il y a du fil"""
-    me = pouch.data.copy(); em = bpy.data.objects.new('duvet', me); sc.collection.objects.link(em)
+    me = pouch.data.copy(); em = bpy.data.objects.new('duvet_' + pouch.name, me); sc.collection.objects.link(em)
     em.parent = pouch                       # même repère que la pochette
-    me.materials.clear(); me.materials.append(fibre_material())
+    if not FIB_MAT: FIB_MAT.append(fibre_material())     # un seul matériau de fibres pour tous les émetteurs
+    me.materials.clear(); me.materials.append(FIB_MAT[0])
+    # la coque suit le relief réel (attribut 'relief') : pas de fibres qui flottent au-dessus des bords de la fente
+    rel = [d.value for d in me.attributes['relief'].data]
+    g_d = em.vertex_groups.new(name='coque'); g_n = em.vertex_groups.new(name='densite')
+    for i, r in enumerate(rel):
+        g_d.add([i], r, 'REPLACE'); g_n.add([i], min(1.0, r * 2.5), 'REPLACE')
     dp = em.modifiers.new('sommet_fils', 'DISPLACE'); dp.strength = RELIEF * 0.72; dp.mid_level = 0.0
+    dp.vertex_group = 'coque'
     tex = bpy.data.textures.new('densite', 'IMAGE'); tex.image = bpy.data.images.load(os.path.join(TX, 'knit_v2_height.exr'), check_existing=True)
     tex.use_color_ramp = True; cr = tex.color_ramp; cr.elements[0].position = 0.55; cr.elements[1].position = 0.8
     em.modifiers.new('fibres', 'PARTICLE_SYSTEM'); ps = em.particle_systems[-1]; ps.seed = 5; p = ps.settings
@@ -331,6 +351,7 @@ def add_fuzz(sc, pouch, count):
     p.kink = 'CURL'; p.kink_amplitude = 0.0012; p.kink_frequency = 2.0
     p.root_radius = 1.0; p.tip_radius = 0.25; p.radius_scale = 0.0007; p.use_close_tip = True
     p.material = 1; p.render_step = 3; p.display_step = 2
+    ps.vertex_group_density = 'densite'
     em.show_instancer_for_render = False      # la coque émettrice ne se rend pas, seulement les fibres
     sl = p.texture_slots.add(); sl.texture = tex; sl.texture_coords = 'UV'; sl.uv_layer = 'UVMap'
     sl.use_map_time = False; sl.use_map_density = True; sl.density_factor = 1.0
@@ -422,7 +443,7 @@ def simulate():
     for v in bump.data.vertices: v.co.x += CAM_CX; v.co.y += CAM_CY
     for o in (col, bump):
         o.hide_render = True
-        o.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, -GAP + 0.08)
+        o.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, PHONE_Z)
         o.scale = (0.72, 0.97, 0.03); o.keyframe_insert('scale', frame=1)
         o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=40)
         o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03; o.collision.cloth_friction = 4
@@ -433,7 +454,7 @@ def simulate():
     s.tension_stiffness = 6; s.compression_stiffness = 4; s.shear_stiffness = 3; s.bending_stiffness = 0.09
     s.tension_damping = 8; s.compression_damping = 8; s.bending_damping = 0.5
     s.vertex_group_mass = 'pin_fente'; s.pin_stiffness = 0.6
-    s.rest_shape_key = tube.data.shape_keys.key_blocks['ouverture']
+    s.rest_shape_key = tube.data.shape_keys.key_blocks['repos']
     cc = cl.collision_settings; cc.collision_quality = 5; cc.distance_min = 0.03
     cc.use_self_collision = True; cc.self_distance_min = 0.022; cc.self_friction = 8
     cl.point_cache.frame_start = 1; cl.point_cache.frame_end = FRAMES
@@ -461,7 +482,7 @@ def area(sc, name, loc, size, energy, color=(1, 1, 1), target=(0, 0, 0), sy=None
 
 def studio(sc):
     # fond papier crème (comme la charte Knitly), grain de papier très fin
-    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, TABLE_Z - 0.02)); fl = bpy.context.object; fl.name = 'fond'
+    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 0, FLOOR_Z)); fl = bpy.context.object; fl.name = 'fond'
     m = bpy.data.materials.new('papier'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (0.72, 0.68, 0.62, 1); b.inputs['Roughness'].default_value = 0.92
     b.inputs['Specular IOR Level'].default_value = 0.3
@@ -502,6 +523,9 @@ def render_scene():
     for o in [pouch, phone] + cords: o.parent = root
     if FIB:
         add_fuzz(sc, pouch, FIB)
+        a0 = sum(p.area for p in pouch.data.polygons)
+        for c in cords:                     # le cordon de lisière a le même duvet que le reste du tricot
+            add_fuzz(sc, c, int(FIB * sum(p.area for p in c.data.polygons) / a0))
     root.rotation_euler = (0, 0, math.radians(-36 if SHOT == 'hero' else -56))
     cxy = Vector((0, -L / 2, 0)); cxy.rotate(root.rotation_euler); root.location = -cxy
     bpy.context.view_layer.update()
@@ -538,7 +562,7 @@ def render_scene():
 
 def phone_scene():
     """contrôle du téléphone seul (bloc photo en gros plan), même studio"""
-    sc = reset(); phone = build_phone(sc); phone.location = (0, 0, TABLE_Z - 0.02 + 0.008); studio(sc)
+    sc = reset(); phone = build_phone(sc); phone.location = (0, 0, FLOOR_Z + 0.008); studio(sc)
     phone.rotation_euler = (0, 0, math.radians(-30)); bpy.context.view_layer.update()
     camd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', camd); sc.collection.objects.link(cam); sc.camera = cam
     tgt = phone.matrix_world @ Vector((CAM_CX, CAM_CY - 1.0, 0.9))
