@@ -211,10 +211,10 @@ def distances(Pf, Mf):
     rb = np.where(z > PV.PH_T / 2, IP.BACK_EDGE, IP.FRONT_EDGE)          # arrondis du profil
     d = sd_prism(sd_rrect(x, y, PV.PH_W / 2, PV.PH_H / 2, PV.PH_R) + rb, z, rb, PV.PH_T - rb) - rb
     xl, xr, yb, yt, r, h = IP.COLLIDE['plateau']
-    q = RB_PLATEAU; d = np.minimum(d, sd_prism(sd_rrect(x - (xl + xr) / 2, y - (yb + yt) / 2, (xr - xl) / 2 + r, (yt - yb) / 2 + r, r) + q, z, PV.PH_T - 1, PV.PH_T + h - q) - q)
+    q = RB_PLATEAU; d = np.minimum(d, sd_prism(sd_rrect(x - (xl + xr) / 2, y - (yb + yt) / 2, (xr - xl) / 2 + r, (yt - yb) / 2 + r, r) + q, z, PV.PH_T - 0.05, PV.PH_T + h - q) - q)
     q = RB_BAGUE
     for (lx, ly) in IP.COLLIDE['lenses']:
-        d = np.minimum(d, sd_prism(np.hypot(x - lx, y - ly) - IP.COLLIDE['ring_r'] + q, z, PV.PH_T + h - 1, PV.PH_T + h + IP.COLLIDE['ring_h'] - q) - q)
+        d = np.minimum(d, sd_prism(np.hypot(x - lx, y - ly) - IP.COLLIDE['ring_r'] + q, z, PV.PH_T + h - 0.05, PV.PH_T + h + IP.COLLIDE['ring_h'] - q) - q)
     return d
 
 def controle():
