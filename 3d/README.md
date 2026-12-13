@@ -100,6 +100,9 @@ cd ../web && npm install && node finir_glb.mjs bleu blanc && /opt/bpy53/bin/pyth
 ```
 
 ## Pour l'intégration web (étape suivante, Three.js)
+- **Audit de l'expérience interactive** (ce qui marche, ce qui reste à construire, technologies comparées) : `AUDIT_INTERACTIF.md`.
+- **Animation de la pochette : VAT retenu** (mesuré). Banc d'essai et scripts : `recherche/animation/` (voir son `LISEZMOI.md`).
+  Three.js r187 est installé localement dans `web/` (`npm install`), sans dépendre d'un CDN.
 - Le tissu est une grille de quads propre (2 épaisseurs + tranches), UV continues en unités de tuile :
   exportable tel quel en glTF, animable (clés de forme / squelette) sans retopologie. Les cordons de la
   fente sont des maillages séparés (générés depuis les bords libres), à exporter avec la pochette.

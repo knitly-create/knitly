@@ -1,0 +1,80 @@
+<!doctype html><html><body style="margin:0;background:#f6f5fa">
+<!-- Banc d'essai (hors site, voir LISEZMOI.md) : la même déformation de tricot rejouée de 3 façons. ?m=vat|morph|pca &f=0..1 (instant) -->
+<script type="importmap">{"imports":{"three":"../../web/node_modules/three/build/three.module.js","three/addons/":"../../web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), M = q.get('m') || 'vat', T0 = +(q.get('f') ?? 0.5);
+const D = q.get('d') || 'donnees/web/';   // dossier des données préparées par prep.py (non versionnées)
+const get = async (f, T) => new T(await (await fetch(D + f)).arrayBuffer());
+const t0 = performance.now();
+const info = await (await fetch(D + 'info.json')).json(), { F, N, TW, RPF, K } = info;
+const tri = await get('tri.bin', Uint32Array), uv = await get('uv.bin', Float32Array);
+const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(W, H); document.body.appendChild(r.domElement); r.toneMapping = THREE.AgXToneMapping;
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf6f5fa);
+sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-0.3, 0.6, 0.2); sc.add(sun);
+const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(tri, 1));
+g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+const mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#ed3574'), roughness: 0.75, sheen: 1, sheenRoughness: 0.5,
+  sheenColor: new THREE.Color('#f7a1bf'), side: THREE.DoubleSide });
+let setFrame;
+if (M === 'vat') {
+  // v2 : 64 bits par sommet = position 3 x 14 bits + normale octaédrique 11+11 bits, une texture RGBA16UI ; 2 lectures par sommet, mélange linéaire
+  g.setAttribute('position', new THREE.BufferAttribute(await get('pos0.bin', Float32Array), 3));
+  // sans attribut normal, Three.js passe d'office en ombrage plat (facettes) : on fournit la normale de repos, remplacée dans le shader
+  g.setAttribute('normal', new THREE.BufferAttribute(await get('nrm0.bin', Float32Array), 3));
+  const vid = new Float32Array(N); for (let i = 0; i < N; i++) vid[i] = i; g.setAttribute('vid', new THREE.BufferAttribute(vid, 1));
+  const tex = new THREE.DataTexture(await get('vat.bin', Uint16Array), TW, F * RPF, THREE.RGBAIntegerFormat, THREE.UnsignedShortType);
+  tex.internalFormat = 'RGBA16UI'; tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+  const U = { vatTex: { value: tex }, vatFrame: { value: 0 }, vatLo: { value: new THREE.Vector3(...info.lo) }, vatHi: { value: new THREE.Vector3(...info.hi) } };
+  mat.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U);
+    s.vertexShader = `uniform highp usampler2D vatTex; uniform float vatFrame; uniform vec3 vatLo, vatHi; attribute float vid;
+vec3 octDec(uint a, uint b) { vec2 e = vec2(float(a), float(b)) / 2047.0 * 2.0 - 1.0; vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
+  if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0); return normalize(n); }
+void vatFetch(int f, out vec3 p, out vec3 n) { int i = int(vid); uvec4 t = texelFetch(vatTex, ivec2(i % ${TW}, f * ${RPF} + i / ${TW}), 0);
+  uint lo = t.x | (t.y << 16u), hi = t.z | (t.w << 16u);
+  uvec3 q = uvec3(lo & 16383u, (lo >> 14u) & 16383u, (lo >> 28u) | ((hi & 1023u) << 4u));
+  p = vatLo + vec3(q) / 16383.0 * (vatHi - vatLo); n = octDec((hi >> 10u) & 2047u, (hi >> 21u) & 2047u); }
+` + s.vertexShader
+      .replace('#include <beginnormal_vertex>', `int f0 = int(floor(vatFrame)); int f1 = min(f0 + 1, ${F - 1}); float ft = vatFrame - float(f0);
+  vec3 p0, n0, p1, n1; vatFetch(f0, p0, n0); vatFetch(f1, p1, n1); vec3 vatP = mix(p0, p1, ft); vec3 objectNormal = normalize(mix(n0, n1, ft));`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = vatP;');
+  };
+  setFrame = f => U.vatFrame.value = f;
+} else if (M === 'morph') {
+  // une cible de forme par image (positions + normales absolues) ; 2 influences actives
+  const P = await get('morph_pos.bin', Float32Array), Nn = await get('morph_nrm.bin', Float32Array);
+  g.setAttribute('position', new THREE.BufferAttribute(P.slice(0, N * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Nn.slice(0, N * 3), 3));
+  g.morphAttributes.position = []; g.morphAttributes.normal = [];
+  for (let f = 0; f < F; f++) { g.morphAttributes.position.push(new THREE.BufferAttribute(P.subarray(f * N * 3, (f + 1) * N * 3), 3));
+    g.morphAttributes.normal.push(new THREE.BufferAttribute(Nn.subarray(f * N * 3, (f + 1) * N * 3), 3)); }
+  g.morphTargetsRelative = false;
+  setFrame = f => { const m = mesh.morphTargetInfluences; m.fill(0); const a = Math.floor(f), b = Math.min(a + 1, F - 1), t = f - a; m[a] += 1 - t; m[b] += t; };
+} else {
+  // base ACP : moyenne + K formes propres (cibles relatives) ; K influences actives à chaque image
+  g.setAttribute('position', new THREE.BufferAttribute(await get('pca_mean.bin', Float32Array), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(await get('pca_mean_n.bin', Float32Array), 3));
+  const B = await get('pca_basis.bin', Float32Array), BN = await get('pca_basis_n.bin', Float32Array), Wt = await get('pca_w.bin', Float32Array);
+  g.morphAttributes.position = []; g.morphAttributes.normal = [];
+  for (let k = 0; k < K; k++) { g.morphAttributes.position.push(new THREE.BufferAttribute(B.subarray(k * N * 3, (k + 1) * N * 3), 3));
+    g.morphAttributes.normal.push(new THREE.BufferAttribute(BN.subarray(k * N * 3, (k + 1) * N * 3), 3)); }
+  g.morphTargetsRelative = true;
+  setFrame = f => { const a = Math.floor(f), b = Math.min(a + 1, F - 1), t = f - a;
+    for (let k = 0; k < K; k++) mesh.morphTargetInfluences[k] = Wt[a * K + k] * (1 - t) + Wt[b * K + k] * t; };
+}
+if (M !== 'vat') g.computeBoundingSphere(); else g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0.2), 0.3);
+const mesh = new THREE.Mesh(g, mat); mesh.frustumCulled = false; sc.add(mesh);
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.01, 10);
+const tgt = new THREE.Vector3(0.005, 0, 0.24); cam.position.set(-0.22, 0.2, 0.43); cam.lookAt(tgt);
+setFrame(T0 * (F - 1)); r.render(sc, cam);
+const gl = r.getContext(); gl.finish(); const tReady = performance.now() - t0;
+// vitesse : on balaie la ligne de temps (comme au défilement) en tournant la caméra
+const t1 = performance.now(), NB = 40;
+for (let i = 0; i < NB; i++) { setFrame((i / NB) * (F - 1)); cam.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.01); cam.lookAt(tgt); r.render(sc, cam); }
+gl.finish(); const ms = (performance.now() - t1) / NB;
+cam.position.set(-0.22, 0.2, 0.43); cam.lookAt(tgt); setFrame(T0 * (F - 1)); r.render(sc, cam);
+window.RESULT = { methode: M, msPret: Math.round(tReady), msParImage: ms.toFixed(1), appels: r.info.render.calls, programmes: r.info.programs.length };
+</script></body></html>

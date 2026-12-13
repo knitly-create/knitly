@@ -3,6 +3,8 @@
 Le but : une expérience 3D interactive, où la pochette et le téléphone bougent, pivotent, s'emboîtent et se regardent de près sans perdre leur réalisme.
 Cet audit s'appuie sur des tests réels (rendus Blender 4.0 et 5.3, export glTF, affichage Three.js dans Chromium), pas seulement sur de la théorie.
 
+> Suite : **`AUDIT_INTERACTIF.md`** (13/12/2026) fait le point précis sur l'expérience interactive finale (rotation, zoom, insertion au défilement) et compare les technologies d'animation, chiffres à l'appui.
+
 ## 1. En bref
 
 - **Aucun skill ni connecteur payant n'apporte de vrai gain.** Les gains viennent d'outils libres et gratuits, déjà installés et testés : Blender 5.3, l'exporteur glTF, gltfpack et meshoptimizer, Three.js r187 et Playwright.
