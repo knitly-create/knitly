@@ -25,8 +25,8 @@ TW, TH, RELIEF = KJ['tile_w_cm'], KJ['tile_h_cm'], KJ['height_cm']
 W, L = 8.5, 40.0            # bande à plat
 ST, SB = -4.0, -22.0        # fente : de 4 à 22 cm du haut
 PH_W, PH_H, PH_T, PH_R = 7.15, 14.67, 0.78, 0.98    # téléphone nu (format 6,1")
-PHONE_X = 0.35
-PT = -17.6                  # haut du téléphone
+PHONE_X = 0.2
+PT = -15.4                  # haut du téléphone (mesuré sur la photo à plat : ~15 cm sous le bord, appareil photo dans le V)
 GAP = 0.25                  # demi-écart initial entre les deux épaisseurs
 TABLE_Z = -GAP - 0.07
 NX, NY = 35, 181            # grille de simulation (0,25 x 0,22 cm) : plis plus fins
@@ -40,13 +40,17 @@ TINT = tuple(srgb_to_lin(int(HEX[i:i + 2], 16) / 255) for i in (0, 2, 4))
 def smooth(e0, e1, v):
     t = min(1.0, max(0.0, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t)
 
-def slit_open(y):           # demi-ouverture de la fente (forme en œil) — identique à l'étape 1
+def slit_open(y):           # demi-ouverture de la fente (forme en œil) — celle de l'étape 1 + débord du tricot
     if y >= ST or y <= SB: return 0.0
     t = (ST - y) / (ST - SB)
-    return 1.6 * math.sin(math.pi * t ** 1.9) ** 0.8
+    return 1.6 * math.sin(math.pi * t ** 1.9) ** 0.8 + SPILL * math.sin(math.pi * t) ** 0.5
 
-xs = [-W / 2 + W * i / (NX - 1) for i in range(NX)]
-ys = [-L * j / (NY - 1) for j in range(NY)]
+# le tricot a une épaisseur réelle (relief 2,8 mm, déplacé vers l'extérieur) : la surface simulée est la face
+# intérieure, plus petite d'un débord SPILL pour que la bande mesure bien 8,5 x 40 cm à l'extérieur
+SPILL = RELIEF * 0.85
+W_SIM, L_SIM = W - 2 * SPILL, L - 2 * SPILL
+xs = [-W_SIM / 2 + W_SIM * i / (NX - 1) for i in range(NX)]
+ys = [-SPILL - L_SIM * j / (NY - 1) for j in range(NY)]
 jt = min(range(NY), key=lambda j: abs(ys[j] - ST))
 jb = min(range(NY), key=lambda j: abs(ys[j] - SB))
 
@@ -55,9 +59,11 @@ def reset():
     return bpy.context.scene
 
 # ---------------------------------------------------------------- tissu (même topologie qu'à l'étape 1, plus fine)
-S_STRIP = 0.25              # largeur de la tranche (pli du bord) en unités de tuile : 2*(W/TW) + 2*S = 13 tuiles entières
+# largeur de la tranche (pli du bord) en unités de tuile, choisie pour que le tour complet soit un nombre entier
+# de tuiles : le relief fait le tour du pli sans couture
+S_STRIP = (round(2 * W_SIM / TW + 1.0) - 2 * W_SIM / TW) / 2
 def u_front(x): return x / TW
-def u_back(x): return (W / 2) / TW + S_STRIP + (W / 2 - x) / TW
+def u_back(x): return (W_SIM / 2) / TW + S_STRIP + (W_SIM / 2 - x) / TW
 PERIM = round(2 * W / TW + 2 * S_STRIP)
 
 def build_tube(sc):
@@ -410,7 +416,7 @@ def render_scene():
     if SHOT == 'hero':
         camd.lens = 85; look(Vector((8, -70, 76)), Vector((0, 0.5, 0))); camd.dof.aperture_fstop = 11
     else:
-        tgt = root.matrix_world @ Vector((0.0, PT - 1.2, 0.8))
+        tgt = root.matrix_world @ Vector((-0.5, PT - PH_H / 2 + CAM_CY + 0.6, 0.8))   # bloc photo dans le V
         camd.lens = 100; look(tgt + Vector((9, -26, 15)), tgt); camd.dof.aperture_fstop = 4.5
     sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * 1.25)
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
@@ -432,8 +438,29 @@ def render_scene():
     looks = [(f'_ev{d:+.1f}', 'AgX', 'AgX - Base Contrast', e + d) for d in (0.4, 0.8)] if os.environ.get('VARIANTES') else None
     O.denoise(sc, paths, os.path.join(OUT, os.environ.get('NOM', f'pochette_v2_{SHOT}') + '.png'), tag, looks=looks)
 
+def phone_scene():
+    """contrôle du téléphone seul (bloc photo en gros plan), même studio"""
+    sc = reset(); phone = build_phone(sc); phone.location = (0, 0, TABLE_Z - 0.02 + 0.008); studio(sc)
+    phone.rotation_euler = (0, 0, math.radians(-30)); bpy.context.view_layer.update()
+    camd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', camd); sc.collection.objects.link(cam); sc.camera = cam
+    tgt = phone.matrix_world @ Vector((CAM_CX, CAM_CY - 1.0, 0.9))
+    cam.location = tgt + Vector((6, -16, 11)); cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    camd.lens = 100; camd.sensor_width = 36; camd.dof.use_dof = True; camd.dof.focus_distance = (tgt - cam.location).length
+    camd.dof.aperture_fstop = 8
+    sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * 1.25)
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = False
+    sc.cycles.max_bounces = 12; sc.cycles.transmission_bounces = 12; sc.cycles.sample_clamp_indirect = 6
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'
+    sc.view_settings.exposure = float(os.environ.get('EXPO', '0.0'))
+    sys.path.insert(0, D); import oidn_util as O
+    paths = O.setup_passes(sc, OUT, 'v2_phone'); sc.render.filepath = os.path.join(OUT, '_v2_phone_brut.png')
+    bpy.ops.render.render(write_still=True)
+    O.denoise(sc, paths, os.path.join(OUT, os.environ.get('NOM', 'pochette_v2_phone') + '.png'), 'v2_phone')
+
 if __name__ == '__main__':
     if SHOT == 'sim':
         simulate()
+    elif SHOT == 'phone':
+        phone_scene()
     else:
         render_scene()
