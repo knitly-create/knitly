@@ -35,30 +35,34 @@ OUTI = os.path.join(PV.OUT, 'insertion'); os.makedirs(OUTI, exist_ok=True)
 BLEND = os.path.join(OUTI, 'insertion.blend'); POS = os.path.join(OUTI, 'positions.npy'); POSE = os.path.join(OUTI, 'tel.npy')
 
 # ---------------------------------------------------------------- calendrier (images, 24 i/s)
-F = 284
-T_DOIGTS = (44, 96)        # les doigts pincent et écartent
-T_LACHE = (198, 244)       # les doigts relâchent
-# poses clés du téléphone : (image, point bas de l'écran (x relatif à l'axe de la bande, y, z), inclinaison, lacet, roulis)
-#   inclinaison > 0 : le bas du téléphone plus bas que le haut ; x relatif : décalage par rapport à bow(y_centre)
+F = 292
+T_DOIGTS = (44, 98)        # les doigts écartent les bords du bas du V
+T_LACHE = (216, 262)       # les doigts reposent les bords sur le dos du téléphone et relâchent
 ZP = PV.PHONE_Z
-# le bas du téléphone entre sous l'arche que forme le bas du V soulevé (bouche du fourreau), assez incliné pour que
-# son dos passe au-dessus des bords écartés ; il se met à plat en glissant, puis les bords retombent sur son dos
+Y_BOUCHE = -13.8           # « bouche » : seule section par laquelle passe tout le téléphone (au-dessus de sa pose finale)
+XB = PV.bow(Y_BOUCHE)      # axe de la bande à la bouche (la bande est légèrement courbe)
+XF = PV.PHONE_X + PV.bow(PV.PT - PV.PH_H / 2)   # centre du téléphone dans la pose finale validée
+# poses clés : (image, x du centre, point bas de l'écran (y, z), inclinaison, lacet, roulis) ; inclinaison > 0 : le bas plus bas
+# Tout le téléphone passe par la bouche, puis glisse SOUS les bords du V et sous le fourreau : aucune partie du tricot ne se
+# retrouve sous lui (le tissu reste toujours du bon côté).
 POSES = [
-    (40,  (0.8, -12.0, 10.5), 36.0, 7.0, -5.0),     # hors champ, au-dessus
-    (84,  (0.1, -17.4, 3.0), 30.0, 2.5, -1.5),      # se présente devant l'ouverture, le bas en premier
-    (104, (0.0, -19.5, 0.65), 27.0, 1.0, -0.4),     # le bas plonge dans l'ouverture
-    (118, (0.0, -20.3, ZP + 0.03), 23.0, 0.6, 0.0),     # contact avec l'épaisseur du dessous : début du glissement
-    (142, (0.05, -23.6, ZP + 0.02), 13.0, 0.2, 0.0),    # entre dans le fourreau (comme une chaussette)
-    (168, (0.2, -27.2, ZP + 0.01), 5.5, 0.0, 0.0),
-    (192, (0.45, -29.7, ZP), 1.2, 0.0, 0.0),
-    (210, (PV.PHONE_X, PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),   # pose finale validée (rendus de référence)
+    (40,  XB + 0.8, (-7.0, 10.5), 30.0, 6.0, -4.0),     # hors champ, au-dessus
+    (86,  XB + 0.05, (-12.6, 2.3), 14.0, 1.5, -1.0),    # se présente devant l'ouverture, le bas en premier
+    (106, XB, (-13.5, 0.45), 12.0, 0.5, -0.2),          # le bas descend dans la bouche
+    (118, XB, (-14.1, ZP + 0.03), 11.0, 0.2, 0.0),      # contact avec l'épaisseur du dessous : début du glissement
+    (150, XB, (-19.6, ZP + 0.02), 7.0, 0.0, 0.0),       # glisse sous les bords du V (comme dans une chaussette)
+    (180, XB, (-24.9, ZP + 0.01), 3.0, 0.0, 0.0),
+    (205, XB + 0.05, (-29.4, ZP), 0.6, 0.0, 0.0),       # le haut du téléphone passe la bouche
+    (218, XF - 0.15, (PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),
+    (232, XF, (PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),    # pose finale validée (rendus de référence)
 ]
-# doigts : pincement d'un coussinet de tricot de chaque côté de la fente (épaisseur du dessus), au plus large du V
-# les doigts tiennent le bas du V ouvert sur toute la longueur où le téléphone se couche (de -15 à -21 cm),
-# comme on tient une bouche de sac : ouverture plus forte au milieu, bords arrondis
-Y_DOIGT = float(os.environ.get('Y_DOIGT', '-18.1')); DY_DOIGT = float(os.environ.get('DY_DOIGT', '3.2')); LARGEUR_PINCE = 0.62
-ANGLE_OUVERTURE = float(os.environ.get('ANGLE', '92'))      # rotation de chaque moitié autour de son pli extérieur (degrés)
-LEVE_DOIGT = 0.35           # léger soulèvement en plus (cm)
+# doigts : ils pincent les deux bords de la fente (épaisseur du dessus) au niveau de la bouche et les écartent en les
+# soulevant (rotation de chaque moitié autour de son pli extérieur) ; tout le V s'ouvre autour du pincement
+A_BOUCHE = float(os.environ.get('A_BOUCHE', '96'))
+LARGEUR_PINCE = 0.62
+def angle_doigt(y):
+    """angle d'ouverture (degrés) voulu le long du bord de la fente"""
+    return A_BOUCHE * PV.smooth(-15.1, -14.5, y) * (1 - PV.smooth(-13.1, -12.2, y))
 
 def pchip(t, xs, ys):
     """interpolation cubique monotone (Fritsch-Carlson) : mouvement continu, sans dépassement ni arrêt mécanique"""
@@ -78,42 +82,37 @@ def smoother(e0, e1, v):
 def phone_matrix(f):
     """matrice monde du téléphone (origine = centre de l'écran, dos vers +z) à l'image f (réelle)"""
     ts = [p[0] for p in POSES]
-    bx = pchip(f, ts, [p[1][0] for p in POSES]); by = pchip(f, ts, [p[1][1] for p in POSES])
-    bz = pchip(f, ts, [p[1][2] for p in POSES])
-    th, yw, rl = (math.radians(pchip(f, ts, [p[i] for p in POSES])) for i in (2, 3, 4))
+    cx = pchip(f, ts, [p[1] for p in POSES]); by = pchip(f, ts, [p[2][0] for p in POSES]); bz = pchip(f, ts, [p[2][1] for p in POSES])
+    th, yw, rl = (math.radians(pchip(f, ts, [p[i] for p in POSES])) for i in (3, 4, 5))
     R = (Euler((0, 0, yw)).to_matrix() @ Euler((th, rl, 0), 'XYZ').to_matrix()).to_4x4()
-    # point bas de l'écran = (0, -H/2, 0) en repère téléphone ; centre = bas - R (0, -H/2, 0)
-    off = R.to_3x3() @ Vector((0, -PV.PH_H / 2, 0))
-    cy = by - off.y
-    c = Vector((PV.bow(cy) + bx, by, bz)) - off
+    off = R.to_3x3() @ Vector((0, -PV.PH_H / 2, 0))        # point bas de l'écran en repère téléphone : (0, -H/2, 0)
+    c = Vector((cx, by - off.y, bz - off.z))
     return Matrix.Translation(c) @ R
 
 # ---------------------------------------------------------------- simulation
 def grip_patches(tube):
-    """coussinets pincés : sommets de l'épaisseur du dessus près du bord de la fente, autour de Y_DOIGT.
-    Retourne {indice: (poids, côté)}"""
+    """bord libre de l'épaisseur du dessus tenu par les doigts : {indice: (poids, côté, angle en degrés)}"""
     me = tube.data; kb = me.shape_keys.key_blocks; rp = kb['repos'].data; bs = kb['Basis'].data
     out = {}
     for v in me.vertices:
         if bs[v.index].co.z <= 0: continue                     # épaisseur du dessus seulement
         x, y = rp[v.index].co.x, rp[v.index].co.y
-        h = PV.slit_open(y)
-        if h <= 0: continue
-        dx = x - PV.bow(y); d_edge = abs(abs(dx) - h)           # distance au bord libre (au repos)
-        if abs(dx) < h - 0.05: continue
-        wy = 1 - PV.smooth(DY_DOIGT * 0.75, DY_DOIGT, abs(y - Y_DOIGT))
-        wx = 1 - PV.smooth(LARGEUR_PINCE * 0.5, LARGEUR_PINCE, d_edge)
-        w = wx * wy
-        if w > 0.01: out[v.index] = (w, math.copysign(1, dx))
+        h = PV.slit_open(y); ang = angle_doigt(y)
+        if h <= 0 or ang < 0.5: continue
+        dx = x - PV.bow(y); d_edge = abs(abs(dx) - h)
+        w = (1 - PV.smooth(LARGEUR_PINCE * 0.5, LARGEUR_PINCE, d_edge)) * min(1.0, ang / 8.0)
+        if w > 0.01: out[v.index] = (w, math.copysign(1, dx), ang)
     return out
 
+RB_PLATEAU, RB_BAGUE = 0.15, 0.08
 def build_colliders(sc):
     """collisionneurs du téléphone GEOM 2 en repère téléphone, enfants d'un vide animé"""
     root = bpy.data.objects.new('tel_collision', None); sc.collection.objects.link(root)
     # corps avec les arrondis réels du profil (dos 2,4 mm, face 0,7 mm) : le bord d'attaque glisse sous le tricot
     col = IP.prism('collision_tel', IP.rr(PV.PH_W, PV.PH_H, PV.PH_R, seg=12), 0.0, PV.PH_T, None, [], bev_top=IP.BACK_EDGE, bev_bot=IP.FRONT_EDGE, segs=4)
     pl = IP.COLLIDE['plateau']
-    bump = PV.prism('collision_plateau', IP.rr_centers(pl[0], pl[1], pl[2], pl[3], pl[4], seg=8), PV.PH_T - 0.05, PV.PH_T + pl[5])
+    # plateau photo et bagues : arêtes du haut arrondies (le tricot monte dessus au lieu de buter)
+    bump = IP.prism('collision_plateau', IP.rr_centers(pl[0], pl[1], pl[2], pl[3], pl[4], seg=8), PV.PH_T - 0.05, PV.PH_T + pl[5], None, [], bev_top=RB_PLATEAU, segs=3)
     obs = [col, bump]
     for k, (x, y) in enumerate(IP.COLLIDE['lenses']):
         bpy.ops.mesh.primitive_cylinder_add(radius=IP.COLLIDE['ring_r'], vertices=32, depth=IP.COLLIDE['ring_h'] + 0.05,
@@ -121,6 +120,7 @@ def build_colliders(sc):
         r = bpy.context.object; r.name = f'collision_bague{k}'
         for v in r.data.vertices: v.co += r.location
         r.location = (0, 0, 0); obs.append(r)
+        bv = r.modifiers.new('arrondi', 'BEVEL'); bv.width = RB_BAGUE; bv.segments = 3; bv.limit_method = 'ANGLE'
     for o in obs:
         o.parent = root; o.hide_render = True
         o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = float(os.environ.get('EPAIS', '0.04'))
@@ -135,33 +135,35 @@ def simulate():
     sc = PV.reset()
     tube = PV.build_tube(sc)
     me = tube.data; kb = me.shape_keys.key_blocks
-    # doigts : cible des coussinets (rotation de chaque moitié autour de son pli extérieur) + poids de pincement
+    # doigts : cibles sur l'arc de rotation autour du pli (4 clés successives : le bord suit l'arc, pas la corde)
     grip = grip_patches(tube)
-    dk = tube.shape_key_add(name='doigts', from_mix=False)
     g = tube.vertex_groups.new(name='doigts')
-    a = math.radians(ANGLE_OUVERTURE)
     zf = PV.REST_Z + PV.GAP_REST * 0.5
-    for i, (w, s) in grip.items():
-        p = kb['repos'].data[i].co
-        xf = PV.bow(p.y) + s * (PV.W_SIM / 2 + 0.1 * PV.slit_open(p.y))   # pli extérieur de cette moitié
-        r = abs(xf - p.x); dzr = p.z - zf
-        u = min(1.0, abs(p.y - Y_DOIGT) / DY_DOIGT); ay = a * (1 - 0.22 * u * u)    # bouche arrondie
-        nx = xf - s * (r * math.cos(ay) - dzr * math.sin(ay)); nz = zf + r * math.sin(ay) + dzr * math.cos(ay) + LEVE_DOIGT * (1 - u * u)
-        b = kb['Basis'].data[i].co
-        dk.data[i].co = (b.x + (nx - p.x), b.y, b.z + (nz - p.z))   # clé relative : basis + écart voulu
-        g.add([i], w, 'REPLACE')
-    dk.value = 0.0; dk.keyframe_insert('value', frame=T_DOIGTS[0])
-    for f in range(T_DOIGTS[0] + 1, T_LACHE[1] + 1):
-        if f <= T_DOIGTS[1]: v = smoother(*T_DOIGTS, f)
-        else: v = 1.0 - 0.55 * smoother(*T_LACHE, f)               # en lâchant, les doigts reviennent un peu
-        dk.value = v; dk.keyframe_insert('value', frame=f)
+    NK = 4; keys = []
+    for k in range(1, NK + 1):
+        dk = tube.shape_key_add(name=f'doigts{k}', from_mix=False); keys.append(dk)
+        for i, (w, sd, ang) in grip.items():
+            p = kb['repos'].data[i].co
+            xf = PV.bow(p.y) + sd * (PV.W_SIM / 2 + 0.1 * PV.slit_open(p.y))   # pli extérieur de cette moitié
+            r = abs(xf - p.x); dzr = p.z - zf; a = math.radians(ang) * k / NK
+            nx = xf - sd * (r * math.cos(a) - dzr * math.sin(a)); nz = zf + r * math.sin(a) + dzr * math.cos(a)
+            b = kb['Basis'].data[i].co
+            dk.data[i].co = (b.x + (nx - p.x), b.y, b.z + (nz - p.z))       # clé relative : basis + écart voulu
+            if k == 1: g.add([i], w, 'REPLACE')
+    def prog(f):        # avancement du geste des doigts (1 = ouverture complète)
+        if f <= T_DOIGTS[1]: return smoother(*T_DOIGTS, f)
+        return 1.0 - 0.82 * smoother(T_LACHE[0], T_LACHE[0] + 0.7 * (T_LACHE[1] - T_LACHE[0]), f)   # reposent les bords
+    for f in range(T_DOIGTS[0] - 1, T_LACHE[1] + 2):
+        sv = prog(f) * NK; i0 = int(min(NK - 1, math.floor(sv))); t = sv - i0
+        for k, dk in enumerate(keys, 1):
+            dk.value = (1 - t) if k == i0 else (t if k == i0 + 1 else 0.0)
+            dk.keyframe_insert('value', frame=f)
     # poids d'épinglage = max(fente épinglée validée, doigts x influence animée)
     mx = tube.modifiers.new('pince', 'VERTEX_WEIGHT_MIX')
     mx.vertex_group_a = 'pin_fente'; mx.vertex_group_b = 'doigts'; mx.mix_mode = 'MAX'; mx.mix_set = 'OR'
-    mx.mask_constant = 0.0; mx.keyframe_insert('mask_constant', frame=T_DOIGTS[0] - 6)
-    for f in range(T_DOIGTS[0] - 5, T_LACHE[1] + 1):
-        v = smoother(T_DOIGTS[0] - 6, T_DOIGTS[0] + 6, f) * (1 - smoother(*T_LACHE, f))
-        mx.mask_constant = v; mx.keyframe_insert('mask_constant', frame=f)
+    for f in range(T_DOIGTS[0] - 8, T_LACHE[1] + 2):
+        mx.mask_constant = smoother(T_DOIGTS[0] - 8, T_DOIGTS[0] + 4, f) * (1 - smoother(T_LACHE[0] + 0.55 * (T_LACHE[1] - T_LACHE[0]), T_LACHE[1], f))
+        mx.keyframe_insert('mask_constant', frame=f)
     tel = build_colliders(sc)
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, PV.TABLE_Z)); table = bpy.context.object; table.name = 'table_col'
     table.modifiers.new('col', 'COLLISION'); table.collision.thickness_outer = 0.02; table.collision.cloth_friction = 12
@@ -209,9 +211,10 @@ def distances(Pf, Mf):
     rb = np.where(z > PV.PH_T / 2, IP.BACK_EDGE, IP.FRONT_EDGE)          # arrondis du profil
     d = sd_prism(sd_rrect(x, y, PV.PH_W / 2, PV.PH_H / 2, PV.PH_R) + rb, z, rb, PV.PH_T - rb) - rb
     xl, xr, yb, yt, r, h = IP.COLLIDE['plateau']
-    d = np.minimum(d, sd_prism(sd_rrect(x - (xl + xr) / 2, y - (yb + yt) / 2, (xr - xl) / 2 + r, (yt - yb) / 2 + r, r), z, PV.PH_T, PV.PH_T + h))
+    q = RB_PLATEAU; d = np.minimum(d, sd_prism(sd_rrect(x - (xl + xr) / 2, y - (yb + yt) / 2, (xr - xl) / 2 + r, (yt - yb) / 2 + r, r) + q, z, PV.PH_T - 1, PV.PH_T + h - q) - q)
+    q = RB_BAGUE
     for (lx, ly) in IP.COLLIDE['lenses']:
-        d = np.minimum(d, sd_prism(np.hypot(x - lx, y - ly) - IP.COLLIDE['ring_r'], z, PV.PH_T + h, PV.PH_T + h + IP.COLLIDE['ring_h']))
+        d = np.minimum(d, sd_prism(np.hypot(x - lx, y - ly) - IP.COLLIDE['ring_r'] + q, z, PV.PH_T + h - 1, PV.PH_T + h + IP.COLLIDE['ring_h'] - q) - q)
     return d
 
 def controle():
