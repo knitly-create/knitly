@@ -35,24 +35,29 @@ OUTI = os.path.join(PV.OUT, 'insertion'); os.makedirs(OUTI, exist_ok=True)
 BLEND = os.path.join(OUTI, 'insertion.blend'); POS = os.path.join(OUTI, 'positions.npy'); POSE = os.path.join(OUTI, 'tel.npy')
 
 # ---------------------------------------------------------------- calendrier (images, 24 i/s)
-F = 270
+F = 284
 T_DOIGTS = (44, 96)        # les doigts pincent et écartent
-T_LACHE = (186, 232)       # les doigts relâchent
+T_LACHE = (198, 244)       # les doigts relâchent
 # poses clés du téléphone : (image, point bas de l'écran (x relatif à l'axe de la bande, y, z), inclinaison, lacet, roulis)
 #   inclinaison > 0 : le bas du téléphone plus bas que le haut ; x relatif : décalage par rapport à bow(y_centre)
 ZP = PV.PHONE_Z
+# le bas du téléphone entre sous l'arche que forme le bas du V soulevé (bouche du fourreau), assez incliné pour que
+# son dos passe au-dessus des bords écartés ; il se met à plat en glissant, puis les bords retombent sur son dos
 POSES = [
-    (40,  (0.8, -10.5, 10.0), 34.0, 7.0, -5.0),     # hors champ, au-dessus
-    (84,  (0.1, -15.6, 2.4), 22.0, 2.5, -1.5),      # se présente devant l'ouverture, le bas en premier
-    (104, (0.0, -16.9, 0.5), 19.0, 1.0, -0.4),      # le bas plonge dans l'ouverture
-    (118, (0.0, -17.7, ZP + 0.03), 16.5, 0.6, 0.0),     # contact avec l'épaisseur du dessous : début du glissement
-    (150, (0.1, -23.4, ZP + 0.02), 8.0, 0.2, 0.0),      # glisse dans le fond (la chaussette)
-    (182, (0.35, -28.6, ZP + 0.01), 1.6, 0.0, 0.0),
-    (204, (PV.PHONE_X, PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),   # pose finale validée (rendus de référence)
+    (40,  (0.8, -12.0, 10.5), 36.0, 7.0, -5.0),     # hors champ, au-dessus
+    (84,  (0.1, -17.4, 3.0), 30.0, 2.5, -1.5),      # se présente devant l'ouverture, le bas en premier
+    (104, (0.0, -19.5, 0.65), 27.0, 1.0, -0.4),     # le bas plonge dans l'ouverture
+    (118, (0.0, -20.3, ZP + 0.03), 23.0, 0.6, 0.0),     # contact avec l'épaisseur du dessous : début du glissement
+    (142, (0.05, -23.6, ZP + 0.02), 13.0, 0.2, 0.0),    # entre dans le fourreau (comme une chaussette)
+    (168, (0.2, -27.2, ZP + 0.01), 5.5, 0.0, 0.0),
+    (192, (0.45, -29.7, ZP), 1.2, 0.0, 0.0),
+    (210, (PV.PHONE_X, PV.PT - PV.PH_H, ZP), 0.0, 0.0, 0.0),   # pose finale validée (rendus de référence)
 ]
 # doigts : pincement d'un coussinet de tricot de chaque côté de la fente (épaisseur du dessus), au plus large du V
-Y_DOIGT, DY_DOIGT, LARGEUR_PINCE = float(os.environ.get('Y_DOIGT', '-19.0')), 1.15, 0.62   # près du bas du V : bouche du fourreau
-ANGLE_OUVERTURE = float(os.environ.get('ANGLE', '95'))      # rotation de chaque moitié autour de son pli extérieur (degrés)
+# les doigts tiennent le bas du V ouvert sur toute la longueur où le téléphone se couche (de -15 à -21 cm),
+# comme on tient une bouche de sac : ouverture plus forte au milieu, bords arrondis
+Y_DOIGT = float(os.environ.get('Y_DOIGT', '-18.1')); DY_DOIGT = float(os.environ.get('DY_DOIGT', '3.2')); LARGEUR_PINCE = 0.62
+ANGLE_OUVERTURE = float(os.environ.get('ANGLE', '92'))      # rotation de chaque moitié autour de son pli extérieur (degrés)
 LEVE_DOIGT = 0.35           # léger soulèvement en plus (cm)
 
 def pchip(t, xs, ys):
@@ -96,7 +101,7 @@ def grip_patches(tube):
         if h <= 0: continue
         dx = x - PV.bow(y); d_edge = abs(abs(dx) - h)           # distance au bord libre (au repos)
         if abs(dx) < h - 0.05: continue
-        wy = 1 - PV.smooth(DY_DOIGT * 0.55, DY_DOIGT, abs(y - Y_DOIGT))
+        wy = 1 - PV.smooth(DY_DOIGT * 0.75, DY_DOIGT, abs(y - Y_DOIGT))
         wx = 1 - PV.smooth(LARGEUR_PINCE * 0.5, LARGEUR_PINCE, d_edge)
         w = wx * wy
         if w > 0.01: out[v.index] = (w, math.copysign(1, dx))
@@ -118,8 +123,8 @@ def build_colliders(sc):
         r.location = (0, 0, 0); obs.append(r)
     for o in obs:
         o.parent = root; o.hide_render = True
-        o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03
-        o.collision.cloth_friction = float(os.environ.get('FROTTEMENT', '2.5'))
+        o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = float(os.environ.get('EPAIS', '0.04'))
+        o.collision.cloth_friction = float(os.environ.get('FROTTEMENT', '1.0'))   # tricot sur verre / aluminium : glisse
     for f in range(1, F + 1):
         root.matrix_world = phone_matrix(f); root.keyframe_insert('location', frame=f); root.keyframe_insert('rotation_euler', frame=f)
     for fc in root.animation_data.action.fcurves if hasattr(root.animation_data.action, 'fcurves') else []:
@@ -140,7 +145,8 @@ def simulate():
         p = kb['repos'].data[i].co
         xf = PV.bow(p.y) + s * (PV.W_SIM / 2 + 0.1 * PV.slit_open(p.y))   # pli extérieur de cette moitié
         r = abs(xf - p.x); dzr = p.z - zf
-        nx = xf - s * (r * math.cos(a) - dzr * math.sin(a)); nz = zf + r * math.sin(a) + dzr * math.cos(a) + LEVE_DOIGT
+        u = min(1.0, abs(p.y - Y_DOIGT) / DY_DOIGT); ay = a * (1 - 0.22 * u * u)    # bouche arrondie
+        nx = xf - s * (r * math.cos(ay) - dzr * math.sin(ay)); nz = zf + r * math.sin(ay) + dzr * math.cos(ay) + LEVE_DOIGT * (1 - u * u)
         b = kb['Basis'].data[i].co
         dk.data[i].co = (b.x + (nx - p.x), b.y, b.z + (nz - p.z))   # clé relative : basis + écart voulu
         g.add([i], w, 'REPLACE')
@@ -160,12 +166,12 @@ def simulate():
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, PV.TABLE_Z)); table = bpy.context.object; table.name = 'table_col'
     table.modifiers.new('col', 'COLLISION'); table.collision.thickness_outer = 0.02; table.collision.cloth_friction = 12
     cl = tube.modifiers.new('tissu', 'CLOTH'); s = cl.settings          # mêmes réglages que la simulation validée
-    s.quality = int(os.environ.get('QUALITE', '14')); s.mass = 0.05; s.air_damping = 1.5
+    s.quality = int(os.environ.get('QUALITE', '16')); s.mass = 0.05; s.air_damping = 1.5
     s.tension_stiffness = 6; s.compression_stiffness = 4; s.shear_stiffness = 3; s.bending_stiffness = 0.09
     s.tension_damping = 8; s.compression_damping = 8; s.bending_damping = 0.5
     s.vertex_group_mass = 'pin_fente'; s.pin_stiffness = 0.6
     s.rest_shape_key = kb['repos']
-    cc = cl.collision_settings; cc.collision_quality = 5; cc.distance_min = 0.03
+    cc = cl.collision_settings; cc.collision_quality = int(os.environ.get('QCOL', '7')); cc.distance_min = 0.035
     cc.use_self_collision = True; cc.self_distance_min = 0.022; cc.self_friction = 8
     cl.point_cache.frame_start = 1; cl.point_cache.frame_end = F
     sc.frame_start, sc.frame_end = 1, F
