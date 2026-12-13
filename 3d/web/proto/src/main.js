@@ -20,9 +20,18 @@ const PHASES = [
 
 // ------------------------------------------------------------------ rendu
 const canvas = $('#scene');
-const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST });
-rendu.toneMapping = THREE.AgXToneMapping; rendu.toneMappingExposure = +(Q_.get('expo') || 1.0);
-rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.VSMShadowMap; rendu.shadowMap.autoUpdate = false;
+// sans WebGL (navigateur ancien, accélération graphique coupée) : un message clair plutôt qu'un chargement bloqué
+let rendu = null;
+try { rendu = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST }); }
+catch (e) {
+  $('#charge h1').textContent = 'La 3D ne peut pas démarrer ici';
+  $('#charge p').textContent = 'Ce navigateur n’a pas accès à WebGL (accélération graphique désactivée ou non prise en charge). Essayez avec Safari ou Chrome à jour, ou réactivez l’accélération matérielle.';
+  $('#charge .jauge').hidden = true; $('#charge-txt').hidden = true;
+}
+if (rendu) {
+  rendu.toneMapping = THREE.AgXToneMapping; rendu.toneMappingExposure = +(Q_.get('expo') || 1.0);
+  rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.VSMShadowMap; rendu.shadowMap.autoUpdate = false;
+}
 let ratio = Math.min(window.devicePixelRatio || 1, 2);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.004, 40);
@@ -54,7 +63,8 @@ function studio(st) {
   // ombre de la boîte principale (lumière d'intensité nulle : elle ne sert qu'à calculer l'ombre douce)
   const k = st.lumieres[0], dl = new THREE.DirectionalLight(0xffffff, 0);
   dl.position.copy(B(...k.pos)); dl.target.position.copy(B(...k.cible)); scene.add(dl, dl.target);
-  dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048); dl.shadow.radius = 20; dl.shadow.blurSamples = 24; dl.shadow.bias = -0.0004;
+  dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); dl.shadow.radius = 10; dl.shadow.blurSamples = 16; dl.shadow.bias = -0.0004;
+  // l'ombre est recalculée à chaque image de l'animation : 1024 et 16 échantillons restent légers sur téléphone
   const c = dl.shadow.camera; c.left = -0.34; c.right = 0.34; c.top = 0.34; c.bottom = -0.34; c.near = 0.2; c.far = 1.6; c.updateProjectionMatrix();
   return dl;
 }
@@ -71,7 +81,7 @@ function matiereSol(st) {
     uLn: { value: L.map((l) => B(...l.cible).sub(B(...l.pos)).normalize()) },
     uLe: { value: L.map((l) => new THREE.Vector3(...l.couleur).multiplyScalar(l.puissance / Math.PI)) },
     uLc: { value: L.map((l) => (l.ouverture ? Math.cos(THREE.MathUtils.degToRad(l.ouverture / 2)) : -1)) },
-    uMonde: { value: new THREE.Vector3(...st.monde) }, uSolK: { value: 1.0 }, uOmbreCle: { value: 0.7 },
+    uMonde: { value: new THREE.Vector3(...st.monde) }, uSolK: { value: 1.0 }, uOmbreCle: { value: ombres.base[1] },
   };
   m.userData.u = u;
   m.onBeforeCompile = (sh) => {
@@ -109,6 +119,7 @@ function matiereSol(st) {
 const rig = { cible: new THREE.Vector3(), th: 0, ph: 1, d: 0.5 }, cur = { cible: new THREE.Vector3(), th: 0, ph: 1, d: 0.5 };
 const LIM = { phMin: 0.06, phMax: 1.42, dMin: 0.055, dMax: 1.3 };
 function vue(nom, sc, immediat) {
+  suivi = false;
   const portrait = camera.aspect < 0.9;
   let pos, cible;
   if (nom === 'ensemble' || !sc.vues[nom]) {
@@ -150,6 +161,7 @@ function viser(cx, cy) {
   return h ? h.point : null;
 }
 function zoomer(f, cx, cy) {
+  suivi = false;
   const d0 = rig.d, d1 = THREE.MathUtils.clamp(d0 * f, LIM.dMin, LIM.dMax);
   if (cx !== undefined) { const p = viser(cx, cy); if (p) rig.cible.addScaledVector(p.clone().sub(rig.cible), 1 - d1 / d0); }
   rig.d = d1; borner(); demande();
@@ -166,7 +178,7 @@ function installerControles() {
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, sh: e.shiftKey, t: e.pointerType });
-    vitesse = 0; masquerAide();
+    vitesse = 0; suivi = false; masquerAide();
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pince = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
     if (e.pointerType !== 'mouse' && ptrs.size === 1) {
       const t = performance.now();
@@ -181,8 +193,10 @@ function installerControles() {
       const pan = p.t === 'mouse' && (p.b === 2 || p.b === 1 || p.sh);
       if (pan) deplacer(dx, dy);
       else {
-        const k = 2 * Math.PI / Math.max(600, canvas.clientWidth * 1.4);
-        rig.th -= dx * k; vitesse = -dx * k;
+        // un glisser sur toute la largeur d'un téléphone fait environ 90° ; sur ordinateur 400 px font environ 70°
+        const k = 2 * Math.PI / Math.max(1600, canvas.clientWidth * 1.6);
+        const tm = performance.now(), dtE = Math.max(8, tm - (p.tm || tm - 16)) / 1000; p.tm = tm;
+        rig.th -= dx * k; p.v = 0.5 * (p.v || 0) + 0.5 * (-dx * k / dtE);    // vitesse angulaire (rad/s) lissée
         if (p.t === 'mouse' || mode === 'libre') rig.ph -= dy * k;
         borner(); demande();
       }
@@ -194,7 +208,12 @@ function installerControles() {
       pince = { d, mx, my }; demande();
     }
   });
-  const fin = (e) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pince = null; };
+  const fin = (e) => {
+    const p = ptrs.get(e.pointerId);
+    // élan seulement si le doigt bougeait encore au lâcher, borné (un lancer rapide ajoute au plus ~70°)
+    if (p && ptrs.size === 1 && p.v && performance.now() - p.tm < 80) vitesse = THREE.MathUtils.clamp(p.v, -5, 5);
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pince = null;
+  };
   canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
   canvas.addEventListener('wheel', (e) => {
     if (mode === 'libre' || e.ctrlKey) { e.preventDefault(); zoomer(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012)), e.clientX, e.clientY); masquerAide(); }
@@ -230,7 +249,8 @@ function majChrono() {
 
 function changerMode(m) {
   mode = m; document.body.dataset.mode = m;
-  $('#mode').textContent = m === 'libre' ? 'Revenir au défilement' : 'Explorer librement';
+  $('#mode .l').textContent = m === 'libre' ? 'Revenir au défilement' : 'Explorer librement';
+  $('#mode .c').textContent = m === 'libre' ? 'Défilement' : 'Explorer';
   $('#mode').setAttribute('aria-pressed', String(m === 'libre'));
   if (m === 'libre') { changerMode.y = window.scrollY; document.documentElement.classList.add('fige'); }
   else { document.documentElement.classList.remove('fige'); window.scrollTo(0, changerMode.y || 0); lireDefilement(); }
@@ -242,16 +262,27 @@ let aRendre = true, horloge = performance.now(), dl = null, poche = null, tel = 
 const meshes = {}; const objectifLocal = new THREE.Vector3(-0.016, 0.009, -0.054);
 function demande() { aRendre = true; }
 const stats = { n: 0, t0: performance.now(), fps: 0, ms: 0, cpu: 0 };
+// vue « Objectifs » : la caméra suit le bloc photo tant que le visiteur ne reprend pas la main (le téléphone bouge pendant l'insertion)
+let suivi = false;
+function suivreObjectif() { rig.cible.copy(objectifLocal).applyQuaternion(tel.quaternion).add(tel.position); borner(); }
+// ombre de la boîte principale : très douce quand le téléphone est haut (boîte de 70 x 50 cm à 80 cm : pénombre de ~12 cm
+// pour 14 cm de hauteur dans Cycles) ; l'ombre VSM a un flou fixe, on l'atténue donc avec la hauteur du téléphone
+const ombres = { objets: null, sol: null, base: [0.35, 0.7] };
 function poseTelephone(t) {
   if (!tel) return;
   const i0 = Math.floor(t), i1 = Math.min(i0 + 1, NF - 1), a = t - i0, p0 = poses[i0], p1 = poses[i1];
   tel.position.set(p0[0] + a * (p1[0] - p0[0]), p0[1] + a * (p1[1] - p0[1]), p0[2] + a * (p1[2] - p0[2]));
   tel.quaternion.set(p0[3], p0[4], p0[5], p0[6]).slerp(new THREE.Quaternion(p1[3], p1[4], p1[5], p1[6]), a);
+  if (ombres.sol) {
+    const f = THREE.MathUtils.clamp(1 - (tel.position.y - 0.012) / 0.1, 0.2, 1);
+    ombres.objets.value = ombres.base[0] * f; ombres.sol.value = ombres.base[1] * f;
+  }
+  if (suivi) suivreObjectif();
 }
 function boucle() {
   requestAnimationFrame(boucle);
   const now = performance.now(), dt = Math.min(0.05, (now - horloge) / 1000); horloge = now;
-  if (vitesse && !ptrs.size) { rig.th += vitesse; vitesse *= Math.pow(0.02, dt); if (Math.abs(vitesse) < 1e-5) vitesse = 0; aRendre = true; }
+  if (vitesse && !ptrs.size) { rig.th += vitesse * dt; vitesse *= Math.exp(-dt * 4); if (Math.abs(vitesse) < 0.02) vitesse = 0; aRendre = true; }
   let bouge = placerCamera(dt);
   const tMax = Math.max(0, dispo - 1), tc = Math.min(tCible, tMax);
   const k = TEST ? 1 : 1 - Math.exp(-dt * 7);
@@ -283,12 +314,14 @@ async function demarrer() {
   charge.total = sc.morceaux.reduce((s, m) => s + m.octets, 0) + 260000 + 20000 + 175000 + 2200000;
   taille(); vue('ensemble', sc, true);
   const dl_ = studio(sc.studio); dl = dl_;
-  const uOmbre = { value: 0.35 };     // tricot et téléphone : part de la boîte principale dans l'éclairage reçu (recalé sur Cycles)
+  const uOmbre = { value: ombres.base[0] };     // tricot et téléphone : part de la boîte principale dans l'éclairage reçu (recalé sur Cycles)
   // sol papier crème
   const solM = matiereSol(sc.studio);
-  const sol = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), solM); sol.rotation.x = -Math.PI / 2; sol.position.y = sc.studio.sol_z_cm * 0.01;
+  ombres.objets = uOmbre; ombres.sol = solM.userData.u.uOmbreCle;
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), solM); sol.rotation.x = -Math.PI / 2; sol.position.y = sc.studio.sol_z_cm * 0.01;
   sol.receiveShadow = true; scene.add(sol); visables.push(sol);
-  const fond = new THREE.Color(+(Q_.get('fond') || 0) || 0xb9b3ab); scene.background = fond; scene.fog = new THREE.Fog(fond, 2.5, 14);
+  // au loin le sol s'assombrit (lumières à distance finie) : une brume du ton du sol près du sujet efface l'horizon
+  const fond = new THREE.Color(+(Q_.get('fond') || 0) || 0xb4b0aa); scene.background = fond; scene.fog = new THREE.Fog(fond, 0.7, 2.6);
 
   // cartes du tricot, topologie, relief écrasé, téléphone : en parallèle
   const tl = new THREE.TextureLoader();
@@ -350,13 +383,14 @@ async function demarrer() {
       if (k === 'spec') mD.specularIntensity = mC.specularIntensity = v;
       if (k === 'sheen') mD.sheen = mC.sheen = v;
       if (k === 'rough') mD.roughness = mC.roughness = v;
-      if (k === 'ombre') uOmbre.value = v;
+      if (k === 'ombre') { ombres.base[0] = v; poseTelephone(tAnim); }
       if (k === 'solk') solM.userData.u.uSolK.value = v;
-      if (k === 'ombresol') solM.userData.u.uOmbreCle.value = v;
+      if (k === 'ombresol') { ombres.base[1] = v; poseTelephone(tAnim); }
       if (k === 'env') scene.environmentIntensity = v;
       if (k === 'expo') rendu.toneMappingExposure = v;
       if (k === 'aopow') for (const m of [mD, mE, mC]) m.userData.u.uAoPow.value = v;
       if (k === 'dbgenv') { mE.color.setRGB(0, 1, 0); mE.userData.u.uMult.value.set(1, 1, 1); }
+      if (k === 'tel') tel.visible = !!v;
       if (k === 'occenv') mE.userData.u.uOccEnv.value = v;
       if (k === 'aniso') { telM.bague_polie_bleu.anisotropy = v; telM.bague_polie_bleu.needsUpdate = true; telM.reflecteur_flash.anisotropy = v; }
       if (k === 'cav') for (const m of [mD, mE, mC]) m.userData.u.uCav.value = v;
@@ -368,7 +402,9 @@ async function demarrer() {
     }
     rendu.shadowMap.needsUpdate = true; demande();
   };
-  window.__knit = { regler, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats };
+  const orbite = (th, ph, d, immediat) => { rig.th = th; rig.ph = ph; rig.d = d; borner(); if (immediat) { cur.th = rig.th; cur.ph = rig.ph; cur.d = rig.d; cur.cible.copy(rig.cible); } demande(); };
+  const cibleT = (x, y, z) => { rig.cible.set(x, y, z); cur.cible.set(x, y, z); demande(); };
+  window.__knit = { regler, orbite, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats };
   demande();
   for (const m of sc.morceaux.slice(1)) {
     const plans = (await conteneur(await telecharger(m.fichier, prog))).plans;
@@ -388,14 +424,14 @@ function installerInterface() {
   $('#mode').addEventListener('click', () => changerMode(mode === 'libre' ? 'defile' : 'libre'));
   $('#v-ensemble').addEventListener('click', () => window.__vue && window.__vue('ensemble'));
   $('#v-mailles').addEventListener('click', () => {
+    suivi = false;
     // point de la surface du tricot sous la pointe du V (rayon vertical)
     const r = new THREE.Raycaster(B(2.0, -26.5, 20), new THREE.Vector3(0, -1, 0)), h = meshes.endroit && r.intersectObject(meshes.endroit)[0];
     rig.cible.copy(h ? h.point : B(2.0, -26.5, 0.4)); rig.d = 0.085; rig.ph = 0.72; borner(); demande();
   });
   $('#v-objectifs').addEventListener('click', () => {
     if (!tel) return;
-    const p = objectifLocal.clone().applyQuaternion(tel.quaternion).add(tel.position);
-    rig.cible.copy(p); rig.d = 0.075; rig.ph = Math.min(rig.ph, 0.7); borner(); demande();
+    suivi = true; rig.d = 0.075; rig.ph = Math.min(rig.ph, 0.7); suivreObjectif(); demande();
   });
   $('#chrono').addEventListener('input', (e) => { const img = +e.target.value / 1000 * (NF - 1); if (mode === 'defile') allerA(img); else { tCible = img; demande(); } });
   for (const b of document.querySelectorAll('[data-img]')) b.addEventListener('click', () => allerA(+b.dataset.img - 1));
@@ -403,6 +439,8 @@ function installerInterface() {
   installerControles();
 }
 
-installerInterface();
-if (!TEST) requestAnimationFrame(boucle); else { requestAnimationFrame(boucle); }
-demarrer().catch((e) => { console.error(e); $('#charge-txt').textContent = 'Erreur de chargement : ' + e.message; });
+if (rendu) {
+  installerInterface();
+  requestAnimationFrame(boucle);
+  demarrer().catch((e) => { console.error(e); $('#charge-txt').textContent = 'Erreur de chargement : ' + e.message; });
+}
