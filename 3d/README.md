@@ -20,6 +20,9 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     UV dépliées en continu autour des bords (13 tuiles entières), téléphone photoréaliste sans marque,
     simulation plus fine (35 x 181 par épaisseur), studio (fond papier, boîte à lumière, réflecteur, contre-jour).
     `output/pochette_sim.blend` (forme validée de l'étape 1) n'est pas modifié ; la V2 est dans `output/pochette_v2.blend`.
+    Fente : elle traverse les deux épaisseurs **sans les relier** (comme le vrai produit : le téléphone se glisse
+    entre les épaisseurs et son bloc photo reste visible dans le V, en partie sous la bande gauche). Les bords
+    libres reçoivent au rendu une lisière roulée (cordon tricoté de 3 mm). Lumière `LUMIERE=B` (défaut) ou `A`.
   - `oidn_util.py` : débruitage Intel OIDN commun à tous les rendus.
 - `web/` (à venir, étape 4) : modèle glTF optimisé pour Three.js, produit à partir de `render/`.
 
@@ -38,12 +41,13 @@ OIDN=oidnDenoise blender -b -P yarn_swatch.py -- ../output/matiere_vue_produit.p
 blender -b -P bake_tile.py && python3 fix_maps.py      # cartes de la matière (~10 min)
 cd ..
 blender -b -P pochette_v2.py -- sim                    # simulation V2
-OIDN=oidnDenoise blender -b -P pochette_v2.py -- hero 1600 256 400000
-OIDN=oidnDenoise blender -b -P pochette_v2.py -- close 1600 256 800000
+VARIANTES=1 blender -b -P pochette_v2.py -- hero 1200 160 400000     # ~15-20 min (4 cœurs)
+VARIANTES=1 blender -b -P pochette_v2.py -- close 1200 160 800000    # VARIANTES : + versions +0,4 / +0,8 IL
 ```
 
 ## Pour l'intégration web (étape suivante, Three.js)
 - Le tissu est une grille de quads propre (2 épaisseurs + tranches), UV continues en unités de tuile :
-  exportable tel quel en glTF, animable (clés de forme / squelette) sans retopologie.
+  exportable tel quel en glTF, animable (clés de forme / squelette) sans retopologie. Les cordons de la
+  fente sont des maillages séparés (générés depuis les bords libres), à exporter avec la pochette.
 - Matière web = mêmes cartes que le rendu, réduites (2048 px) : `normalMap`, `aoMap`, couleur = teinte du
   coloris x albédo, `sheen` (MeshPhysicalMaterial). Le relief réel est remplacé par les normales cuites.
