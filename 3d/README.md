@@ -29,8 +29,20 @@ Production 3D de la pochette, séparée du site (aucun fichier du site n'est uti
     lunette noire, saphir, lentille frontale en verre, fût noir étagé, lentilles intérieures traitées), flash
     (anneau inox bombé, réflecteur étagé brossé en cercles, lentille centrale), LiDAR, micro, verre dépoli serti,
     logo, boutons, bandes d'antenne. Dans la pochette : `IPHONE=bleu|blanc|bordeaux` (défaut `bleu`).
-    Le Camera Control n'est pas modélisé (invisible sur les références). Utilisé par `pochette_v2.py`
+    Le Camera Control n'est pas modélisé en GEOM 1 (invisible sur les premières références). Utilisé par `pochette_v2.py`
     (collisionneurs : corps + plateau + bagues). Rendus de contrôle : `renders/iphone18pro-controle-*.jpg`.
+    **Deux versions** (`IPHONE_GEOM`) :
+    - `1` : modèle des rendus validés (pochette V2/V3d). `pochette_v2.py` et `export_gltf.py` le gardent par défaut,
+      car la simulation de tissu a été calculée autour de lui. Inchangé (vérifié sommet par sommet).
+    - `2` (défaut du module) : recalé sur les vues Apple détaillées (références v2, dos + profil à 4,17 px/mm) :
+      plateau 2,85 mm au congé en S, bagues 2,1 mm au-dessus, Camera Control (cadre poli + cristal), dessous
+      (USB-C 9,3 x 3,1 mm, vis, 2 x 5 trous), tiroir SIM, boutons 3,4 mm (jour sombre, chanfrein poli, dessus anodisé),
+      dalle d'écran (bord noir 1,4 mm, Dynamic Island 15,2 x 5,5 mm ; `ECRAN=allume` affiche un fond d'écran original
+      Knitly, éteint par défaut), objectifs noirs comme sur les photos (verres antireflet, sans dispersion = sans bruit
+      coloré), grain microbillé de l'aluminium et du verre.
+  - `iphone_vues.py` (Blender 5.3) : vues de contrôle du téléphone seul, sur le même fond que les photos Apple.
+    `dos|face|droit|gauche|dessous|dessus` = orthographiques à l'échelle (8 px/mm, à superposer aux références) ;
+    `tq` = vue 3/4 perspective cadrée comme la photo Apple 58, éclairage studio produit (fond clair, objectifs noirs).
   - `oidn_util.py` : débruitage Intel OIDN commun à tous les rendus.
   - **Matière V3 (candidate, à valider)** : mêmes scripts, paramètres mesurés sur les photos du produit
     (côte ~6,8 mm à 5 colonnes, maille ~1,36 x 1,36 mm, fil 0,6 mm aplati et torsadé, jour toutes les 5 rangées).
@@ -63,6 +75,8 @@ OIDN=oidnDenoise blender -b -P yarn_swatch.py -- ../output/matiere_vue_produit.p
 blender -b -P bake_tile.py && python3 fix_maps.py      # cartes de la matière (~10 min)
 cd ..
 EXPO=-0.35 blender -b -P iphone18pro.py -- dos 900 128 bleu   # contrôle de l'iPhone seul (~1 min)
+/opt/bpy53/bin/python iphone_vues.py -- droit 8 64 bleu       # GEOM 2 : profil à 8 px/mm (~5 s)
+NOM=iphone_geom2_tq_hd /opt/bpy53/bin/python iphone_vues.py -- tq 20 1024 bleu   # GEOM 2 : 3/4 HD (~10 min)
 blender -b -P iphone18pro.py -- bloc 1400 128 bleu      # gros plan du bloc photo (~1-2 min)
 blender -b -P pochette_v2.py -- sim                    # simulation V2 (~5 min)
 VARIANTES=1 blender -b -P pochette_v2.py -- hero 1200 160 400000     # ~15-20 min (4 cœurs)
@@ -78,6 +92,8 @@ cd yarn && NW=6 PX=5.0 PG=0.5 CC=1.0 ZP=0.75 KX=0.01 SORTIE=rib51_v3b python3 re
 COURSE=rib51_v3b PG=0.5 ROWS=10 JOUR=5 JOUR_K=1.0 APLAT=1.12 BRINS=3 AMP_BRINS=0.05 NA=16 GROOVE=0.5 GW=0.55 python3 gen_tile.py tile_v3d
 cd .. && MATIERE=knit_v3d TUILE=tile_v3d AO=0 STRIES=0.005 blender -b -P yarn/bake_tile.py && MATIERE=knit_v3d python3 yarn/fix_maps.py
 IPHONE=bleu MATIERE=knit_v3d COLORIS=ed3574 KNIT_ROUGH=0.6 KNIT_SPEC=0.4 FIB_ROUGH=0.35 NOM=pochette_v3d_close_bleu /opt/bpy53/bin/python pochette_v2.py -- close 1200 160 800000
+# identique, en une option : la référence officielle validée (V3d + teinte recalée), niveau minimum à venir
+PRESET=v3d NOM=pochette_v3d_close_bleu /opt/bpy53/bin/python pochette_v2.py -- close 1200 160 800000
 # web (Blender 5.3 en module Python : pip install bpy==5.3.1 dans /opt/bpy53 ; KTX-Software pour toktx)
 /opt/bpy53/bin/python export_gltf.py -- bleu && /opt/bpy53/bin/python export_gltf.py -- blanc
 cd ../web && npm install && node finir_glb.mjs bleu blanc && /opt/bpy53/bin/python cuire_tricot.py -- 2048

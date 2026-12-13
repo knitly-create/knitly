@@ -9,6 +9,11 @@ import bpy, bmesh, math, os, sys, json
 from mathutils import Vector, Matrix, noise
 
 D = os.path.dirname(os.path.abspath(__file__))
+# PRESET=v3d : référence officielle validée (tricot V3d, teinte recalée ed3574, fil satiné, iPhone bleu clair) —
+# niveau minimum pour toutes les prochaines versions. Sans PRESET : valeurs V2 (reproductibilité des rendus V2).
+# Une variable déjà définie reste prioritaire (variantes d'essai sur la base V3d).
+PRESETS = {'v3d': dict(MATIERE='knit_v3d', COLORIS='ed3574', KNIT_ROUGH='0.6', KNIT_SPEC='0.4', FIB_ROUGH='0.35', IPHONE='bleu')}
+for _k, _v in PRESETS.get(os.environ.get('PRESET', ''), {}).items(): os.environ.setdefault(_k, _v)
 # la simulation de tissu validée a été calculée autour du modèle GEOM 1 : on le garde par défaut ici
 os.environ.setdefault('IPHONE_GEOM', '1')
 sys.path.insert(0, D); import iphone18pro as IP

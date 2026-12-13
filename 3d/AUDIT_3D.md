@@ -31,9 +31,15 @@ Cet audit s'appuie sur des tests réels (rendus Blender 4.0 et 5.3, export glTF,
 ## 3. Constats
 
 ### Téléphone
-- Le dos et le bloc photo sont fidèles aux photos Apple. **Il manque la face avant** (écran, Dynamic Island), le **dessous** (USB-C, haut-parleurs) et des **boutons exacts**.
-  - Ces pièces sont indispensables dès que le téléphone pivote.
-  - Il me faut des photos Apple de face, des côtés et du dessous : je ne devine pas ce que les références permettent de voir.
+- **Mise à jour (références Apple v2 reçues) : version GEOM 2.** Mesuré sur la vue de dos + profil (4,17 px/mm) :
+  épaisseur 8,88 mm, bloc photo 5,1 mm au total (plateau 2,85 mm au congé en S, bagues 2,1 mm au-dessus),
+  bandes d'antenne à 16,1 et 132,5 mm du haut. Ajoutés : Camera Control, dessous (USB-C, vis, 2 x 5 trous),
+  tiroir SIM, boutons recalés et élargis à 3,4 mm, écran (bord noir, Dynamic Island).
+  - Superposition des contours rendu / photo Apple : profil et dos alignés à moins de 0,5 mm.
+  - Objectifs : l'intérieur était gris et bruité (dispersion + verres trop réfléchissants). Avec des verres
+    antireflet, la vue 3/4 mesure 33-36 contre 38-42 sur la photo Apple (intérieur noir, petits reflets).
+  - GEOM 1 reste intact pour les rendus validés de la pochette.
+- Avant cette mise à jour : le dos et le bloc photo étaient fidèles, mais il manquait la face avant, le dessous et des boutons exacts.
 - Les **bandes d'antenne** ne sont qu'un effet de matière. Elles ne passent pas dans l'export web et manquent de relief en gros plan : elles doivent devenir de la vraie géométrie.
 - **Profondeur des objectifs** : correcte mais encore modeste.
   - Sous 5.3, les reflets de traitement tirent sur l'orange, alors qu'Apple montre du violet et du bleu.
@@ -87,17 +93,17 @@ Mesuré sur tes photos (analyse de fréquences des côtes et des mailles) :
 ## 5. Plan (dans l'ordre)
 
 1. **Tricot sous 5.3 calibré sur les vraies photos** : macro et gros plan, comparés en 4.0, en 5.3 et sur les photos réelles. → V3d proposée (section 3), à valider.
-2. **Téléphone** :
-   - bandes d'antenne en géométrie ;
-   - traitements des objectifs calibrés et plus de profondeur ;
-   - vérification sous 4 angles × 3 lumières ;
-   - puis la géométrie complète dès réception des références.
+2. **Téléphone** : géométrie complète GEOM 2 faite (références v2), objectifs noirs comme sur les photos Apple.
+   Restent : bandes d'antenne en géométrie (export web), reflets violets des lentilles à recalibrer,
+   et la nouvelle simulation de tissu autour de GEOM 2 (le bloc photo est plus haut de 1,3 mm).
 3. **Vraie simulation d'insertion** (précalculée), sur le geste que tu valides.
 4. **Prototype web privé** (lien privé, aucun déploiement Netlify) : téléphone et pochette en temps réel avec le tricot cuit, pour juger l'écart avec Cycles sur ton téléphone.
 
-## 6. Ce dont j'ai besoin de toi
+## 6. Tes réponses (reçues)
 
-1. **Photos Apple de l'iPhone 18 Pro** de face, des deux côtés et du dessous (comme les 4 déjà fournies).
-2. **Le geste d'insertion** : le téléphone entre-t-il par la fente en V, ou par une extrémité du tube ?
-3. **Le coloris du téléphone** (bleu clair ou blanc/argenté), après le comparatif.
-4. **Ton accord sur l'approche hybride** (section 4).
+1. Photos Apple de face, des côtés, du dessus et du dessous : reçues (références v2, non versionnées).
+2. Geste : le téléphone entre **par la grande fente en V** (on écarte les bords, on glisse comme dans une chaussette,
+   le tricot se déforme puis reprend sa forme).
+3. Coloris : **bleu clair**.
+4. Approche hybride : **validée** (Blender pour les séquences au scroll, Three.js pour la manipulation libre).
+5. Référence matière : **V3d avec la couleur recalée (ed3574)** = niveau minimum ; ne pas revenir à la couleur V2.
