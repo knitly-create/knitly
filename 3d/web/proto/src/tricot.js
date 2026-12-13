@@ -7,7 +7,7 @@ export class Pochette {
   constructor(sc, topo, ecrase, Q) {
     this.sc = sc; this.Q = Q; this.NV = sc.sommets; this.NF = sc.images;
     this.tri = topo.tri; this.triSim = topo.tri_sim; this.rvSim = topo.rv_sim; this.relief = topo.relief;
-    this.ecrase = ecrase; this.nr = this.rvSim.length;
+    this.ecrase = ecrase; this.nr = this.rvSim.length; this.uvR = topo.uv;
     this.sim = new Float32Array(this.NV * 3); this.nSim = new Float32Array(this.NV * 3);
     this.dec = new Float32Array(this.NV);          // épaisseur (m) appliquée le long de la normale
     this.rel = new Float32Array(this.NV);          // relief local (0..1) : intensité de la carte de normales
@@ -40,7 +40,78 @@ export class Pochette {
     // rd : le relief Cycles (déplacement de 0,35 x la hauteur des mailles) épaissit le cordon roulé ; ici le relief n'est qu'en normales
     this.cord = { r: C.rayon_cm * 0.01, rd: T.hauteur_moy * T.relief_cm * C.relief * 0.01, na: C.segments, sub: C.sous_division, tw: T.tuile_cm[0], th: T.tuile_cm[1] };
     this.geoCordons = this.boucles.map(b => this._geoCordon(b.v.length * this.cord.sub));
+    // relief réel des mailles (comme le déplacement Cycles) : positions, normales et relief de la simulation dans deux
+    // textures relues par le processeur graphique, qui subdivise chaque triangle et le déplace selon la hauteur des fils
+    this.texW = 128; const th = Math.ceil(this.NV / this.texW);
+    const tx = () => { const t = new THREE.DataTexture(new Float32Array(this.texW * th * 4), this.texW, th, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; return t; };
+    this.tPos = tx(); this.tNrm = tx();
     this.t = -1;
+  }
+
+  // Maillage subdivisé du relief : un « carreau » de n x n petits triangles par triangle de la simulation, dessiné en
+  // instances (un niveau de détail par distance de la caméra ; seuls les triangles dans le champ sont envoyés).
+  geoRelief() {
+    const nt = this.tri.length / 3, I = new Float32Array(nt * 3), U = new Float32Array(nt * 6);
+    for (let t = 0; t < nt; t++) for (let k = 0; k < 3; k++) {
+      const r = this.tri[t * 3 + k]; I[t * 3 + k] = this.rvSim[r];
+      U[t * 6 + k * 2] = this.uvR[r * 2]; U[t * 6 + k * 2 + 1] = this.uvR[r * 2 + 1];
+    }
+    this.rel3d = { nt, I, U, cI: new Float32Array(I.length), carreaux: {}, n: 0, vis: nt };
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('aI', new THREE.InstancedBufferAttribute(this.rel3d.cI, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aU01', new THREE.InstancedBufferAttribute(new Float32Array(nt * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aU2', new THREE.InstancedBufferAttribute(new Float32Array(nt * 2), 2).setUsage(THREE.DynamicDrawUsage));
+    geo.instanceCount = 0;
+    this.geoRel = geo;
+    return geo;
+  }
+
+  _carreau(n) {
+    if (this.rel3d.carreaux[n]) return this.rel3d.carreaux[n];
+    const bary = [], idx = [], id = (i, j) => { let o = 0; for (let a = 0; a < i; a++) o += n + 1 - a; return o + j; };
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) bary.push(i / n, j / n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) {
+      idx.push(id(i, j), id(i + 1, j), id(i, j + 1));
+      if (j < n - i - 1) idx.push(id(i + 1, j), id(i + 1, j + 1), id(i, j + 1));
+    }
+    const nv = bary.length / 2;
+    return (this.rel3d.carreaux[n] = { bary: new Float32Array(bary), idx: nv > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), nv });
+  }
+
+  // n : subdivisions par arête ; frustum : THREE.Frustum de la caméra (null = tout). Renvoie le nombre de triangles dessinés.
+  majRelief(n, frustum) {
+    const R = this.rel3d, geo = this.geoRel;
+    if (n !== R.n) {
+      const c = this._carreau(n);
+      geo.setAttribute('aBary', new THREE.BufferAttribute(c.bary, 2));
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.nv * 3), 3));   // pour three.js ; la position vient des textures
+      geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(c.nv * 3), 3));
+      geo.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array(c.nv * 4), 4));    // active le repère tangent calculé
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(c.nv * 2), 2));
+      geo.setIndex(new THREE.BufferAttribute(c.idx, 1));
+      R.n = n;
+    }
+    const P = this.sim, I = R.I, U = R.U, aI = geo.attributes.aI.array, a01 = geo.attributes.aU01.array, a2 = geo.attributes.aU2.array;
+    const pl = frustum ? frustum.planes : null, rad = 0.012;
+    let k = 0;
+    for (let t = 0; t < R.nt; t++) {
+      if (pl) {
+        const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+        const x = (P[a] + P[b] + P[c]) / 3, y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3;
+        let dedans = true;
+        for (let q = 0; q < 6; q++) { const p = pl[q]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -rad) { dedans = false; break; } }
+        if (!dedans) continue;
+      }
+      aI[k * 3] = I[t * 3]; aI[k * 3 + 1] = I[t * 3 + 1]; aI[k * 3 + 2] = I[t * 3 + 2];
+      a01[k * 4] = U[t * 6]; a01[k * 4 + 1] = U[t * 6 + 1]; a01[k * 4 + 2] = U[t * 6 + 2]; a01[k * 4 + 3] = U[t * 6 + 3];
+      a2[k * 2] = U[t * 6 + 4]; a2[k * 2 + 1] = U[t * 6 + 5];
+      k++;
+    }
+    for (const nom of ['aI', 'aU01', 'aU2']) {
+      const at = geo.attributes[nom]; at.clearUpdateRanges(); at.addUpdateRange(0, k * at.itemSize); at.needsUpdate = true;
+    }
+    geo.instanceCount = k; R.vis = k;
+    return k * n * n;
   }
 
   _geoCordon(m) {
@@ -87,6 +158,14 @@ export class Pochette {
     for (let j = 0; j < NV * 3; j += 3) {
       const l = Math.hypot(N[j], N[j + 1], N[j + 2]) || 1; N[j] /= l; N[j + 1] /= l; N[j + 2] /= l;
     }
+    { // textures du relief réel : position + relief, normale
+      const tp = this.tPos.image.data, tn = this.tNrm.image.data;
+      for (let v = 0; v < NV; v++) {
+        tp[v * 4] = P[v * 3]; tp[v * 4 + 1] = P[v * 3 + 1]; tp[v * 4 + 2] = P[v * 3 + 2]; tp[v * 4 + 3] = this.rel[v];
+        tn[v * 4] = N[v * 3]; tn[v * 4 + 1] = N[v * 3 + 1]; tn[v * 4 + 2] = N[v * 3 + 2];
+      }
+      this.tPos.needsUpdate = true; this.tNrm.needsUpdate = true;
+    }
     for (const geo of [this.geoEndroit, this.geoEnvers]) {
       const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, rl = geo.attributes.aRelief.array, decal = geo.userData.decal;
       for (let i = 0; i < this.nr; i++) {
@@ -130,14 +209,20 @@ export class Pochette {
     }
     const m = Qp.length, pos = geo.attributes.position.array, nor = geo.attributes.normal.array, uv = geo.attributes.uv.array;
     const tg = new THREE.Vector3(), a1 = new THREE.Vector3(), bb = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3();
-    const reperes = []; let vote = 0, prev = null;
+    // Repère de chaque anneau : normale du tissu projetée (a1) et binormale bb = tg x a1, toujours direct. Là où la normale
+    // devient presque parallèle au bord (pli serré au pincement), a1 est repris de l'anneau précédent ; on garde a1 continu
+    // en tournant le repère d'un demi-tour (jamais en retournant bb seul : un repère miroir raccorde les anneaux à l'envers
+    // et le tube se vrille en ruban plat).
+    const reperes = []; let vote = 0, prevA = null;
     for (let k = 0; k < m; k++) {
       tg.subVectors(Qp[(k + 1) % m], Qp[(k - 1 + m) % m]).normalize();
-      a1.copy(NQ[k]).addScaledVector(tg, -NQ[k].dot(tg)).normalize();
+      a1.copy(NQ[k]).addScaledVector(tg, -NQ[k].dot(tg));
+      if (prevA && a1.lengthSq() < 0.09) a1.copy(prevA).addScaledVector(tg, -prevA.dot(tg));
+      a1.normalize();
+      if (prevA && a1.dot(prevA) < 0) a1.negate();
       bb.crossVectors(tg, a1).normalize();
-      if (prev && bb.dot(prev) < 0) bb.negate();          // binormale continue le long du bord (pas de vrille du cordon)
-      prev = bb.clone(); vote += bb.dot(IQ[k]) >= 0 ? 1 : -1;
-      reperes.push([a1.clone(), prev]);
+      prevA = a1.clone(); vote += bb.dot(IQ[k]) >= 0 ? 1 : -1;
+      reperes.push([prevA, bb.clone()]);
     }
     const sg = vote >= 0 ? 1 : -1;                          // côté intérieur du tissu, décidé sur toute la boucle
     let acc = 0; const circ = 2 * Math.PI * (r * 100) / tw;
@@ -148,21 +233,16 @@ export class Pochette {
       c.copy(Qp[kk]).addScaledVector(a2, r * 0.8 * up).addScaledVector(b2, sg * r * 0.3);
       for (let a = 0; a <= na; a++) {
         const th_ = 2 * Math.PI * a / na, i = k * (na + 1) + a;
-        d.copy(b2).multiplyScalar(sg * Math.cos(th_)).addScaledVector(a2, Math.sin(th_));
+        // sens de rotation fixe autour du bord (b2 = tg x a2) : les faces restent tournées vers l'extérieur quel que soit le côté
+        // intérieur sg, qui peut changer d'une image à l'autre (sinon on voit la paroi du fond du tube, qui passe sous le téléphone)
+        d.copy(b2).multiplyScalar(Math.cos(th_)).addScaledVector(a2, Math.sin(th_));
         pos[i * 3] = c.x + rk * d.x; pos[i * 3 + 1] = c.y + rk * d.y; pos[i * 3 + 2] = c.z + rk * d.z;
         nor[i * 3] = d.x; nor[i * 3 + 1] = d.y; nor[i * 3 + 2] = d.z;
         uv[i * 2] = a / na * circ; uv[i * 2 + 1] = acc * 100 / th;
       }
     }
-    // sens des faces : vers l'extérieur du tube (décidé une fois)
-    if (!geo.userData.sens) {
-      const v = (i) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
-      const i0 = 0, i1 = na + 1, i2 = na + 2;
-      const fn = new THREE.Vector3().crossVectors(v(i1).sub(v(i0)), v(i2).sub(v(i0)));
-      const rad = new THREE.Vector3(nor[0], nor[1], nor[2]);
-      geo.userData.sens = fn.dot(rad) >= 0 ? 1 : -1;
-      if (geo.userData.sens < 0) { const ix = geo.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } geo.index.needsUpdate = true; }
-    }
+    // sens des faces : avec d = b2 cos + a2 sin et b2 = tg x a2, le triangle (k,a) (k+1,a) (k+1,a+1) a pour normale tg x d' = d,
+    // toujours vers l'extérieur : aucun retournement d'indices (un test sur un seul triangle se trompait sur la boucle arrière)
     geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true; geo.attributes.uv.needsUpdate = true;
     geo.computeBoundingSphere();
   }
@@ -192,12 +272,21 @@ export function matiereTricot(T, tex, opts) {
     tDonnees: { value: tex.donnees }, uAlb: { value: T.albedo_echelle * (envers ? T.envers.teinte : 1) },
     uAo: { value: 1.0 }, uReliefFixe: { value: opts.relief ?? -1 }, uOmbreCle: opts.ombre, uDiffusion: { value: T.diffusion }, uSat: { value: 1.0 }, uMult: { value: new THREE.Vector3(...RECAL.mult) }, uAoPow: { value: RECAL.aoPow }, uCav: { value: RECAL.cav }, uCavBas: { value: RECAL.cavBas }, uOccEnv: { value: envers ? RECAL.occEnvers : 1.0 },
   };
+  const R3 = opts.relief3d;     // surface de l'endroit réellement déplacée (maillage subdivisé, voir Pochette.geoRelief)
+  const C3 = opts.cordon3d;     // cordon de lisière : déplacé autour du relief moyen déjà compté dans son rayon
+  if (R3) Object.assign(u, { tPos: { value: R3.poche.tPos }, tNrm: { value: R3.poche.tNrm }, uReliefM: { value: T.relief_cm * 0.01 }, uLod: { value: 6.0 }, uPhong: { value: 0.75 } });
+  if (C3) Object.assign(u, { uReliefM: { value: T.relief_cm * 0.01 * T.cordon.relief }, uHMoy: { value: T.hauteur_moy }, uLod: { value: 5.0 }, uDepl: { value: 1.0 } });
   m.userData.u = u;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aRelief;\nvarying float vRel;\nuniform float uReliefFixe;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRel = uReliefFixe >= 0.0 ? uReliefFixe : aRelief;');
+      .replace('#include <common>', '#include <common>\nattribute float aRelief;\nvarying float vRel;\nuniform float uReliefFixe;' + (R3 ? VS_RELIEF(R3.poche.texW) : '') + (C3 ? VS_CORDON : ''));
+    if (R3) sh.vertexShader = sh.vertexShader
+      .replace('#include <beginnormal_vertex>', 'kCalc();\nvec3 objectNormal = kN;\n#ifdef USE_TANGENT\nvec3 objectTangent = kT;\n#endif\n#ifdef USE_NORMALMAP\nvNormalMapUv = kUV;\n#endif')
+      .replace('#include <normal_vertex>', 'vNormal = normalize( transformedNormal );\n#ifdef USE_TANGENT\nvTangent = normalize( transformedTangent );\nvBitangent = normalize( cross( vNormal, vTangent ) * kTw );\n#endif')
+      .replace('#include <begin_vertex>', 'vec3 transformed = kP;\nvRel = kR;');
+    else sh.vertexShader = sh.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRel = uReliefFixe >= 0.0 ? uReliefFixe : aRelief;' + (C3 ? '\ntransformed += normal * ( ( textureLod( tDonnees, uv, uLod ).b - uHMoy ) * uReliefM * uDepl );' : ''));
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vRel;\nuniform sampler2D tDonnees;\nuniform float uAlb, uAo, uDiffusion, uSat;\nuniform vec3 uMult;\nuniform float uAoPow, uCav, uCavBas, uOccEnv;\nuniform float uOmbreCle;\nvec3 kDon;')
       .replace('#include <map_fragment>', `kDon = texture2D( tDonnees, vNormalMapUv ).rgb;
@@ -212,9 +301,43 @@ export function matiereTricot(T, tex, opts) {
         float kAo = mix( 1.0, mix( 1.0, pow( kDon.g, uAoPow ), max( vRel, 0.0 ) ), uAo ) * kCav * uOccEnv;
         reflectedLight.indirectDiffuse *= kAo; reflectedLight.indirectSpecular *= kAo;` + OMBRE_CLE);
   };
-  m.customProgramCacheKey = () => 'tricot' + (envers ? 'E' : 'D');
+  m.customProgramCacheKey = () => 'tricot' + (envers ? 'E' : 'D') + (R3 ? 'R' : '') + (C3 ? 'C' : '');
   return m;
 }
+
+// relief réel : chaque sommet du carreau (coordonnées barycentriques aBary) est placé dans le triangle de la simulation
+// (indices aI, positions et normales lues dans tPos/tNrm), arrondi (tessellation de Phong, proche de la subdivision lisse
+// de Cycles), puis poussé le long de la normale de hauteur(uv) x relief (même déplacement que le nœud Displacement Cycles,
+// hauteur filtrée à l'échelle des petits triangles). Le repère tangent vient des UV du triangle (carte de normales).
+const VS_RELIEF = (W) => `
+attribute vec2 aBary; attribute vec3 aI; attribute vec4 aU01; attribute vec2 aU2;
+uniform highp sampler2D tPos; uniform highp sampler2D tNrm; uniform sampler2D tDonnees;
+uniform float uReliefM, uLod, uPhong;
+vec3 kP, kN, kT; float kTw, kR; vec2 kUV;
+ivec2 kPx( float i ) { int k = int( i + 0.5 ); return ivec2( k % ${W}, k / ${W} ); }
+void kCalc() {
+  vec4 p0 = texelFetch( tPos, kPx( aI.x ), 0 ), p1 = texelFetch( tPos, kPx( aI.y ), 0 ), p2 = texelFetch( tPos, kPx( aI.z ), 0 );
+  vec3 n0 = texelFetch( tNrm, kPx( aI.x ), 0 ).xyz, n1 = texelFetch( tNrm, kPx( aI.y ), 0 ).xyz, n2 = texelFetch( tNrm, kPx( aI.z ), 0 ).xyz;
+  float b1 = aBary.x, b2 = aBary.y, b0 = 1.0 - b1 - b2;
+  vec3 p = b0 * p0.xyz + b1 * p1.xyz + b2 * p2.xyz;
+  vec3 q = b0 * ( p - dot( p - p0.xyz, n0 ) * n0 ) + b1 * ( p - dot( p - p1.xyz, n1 ) * n1 ) + b2 * ( p - dot( p - p2.xyz, n2 ) * n2 );
+  p = mix( p, q, uPhong );
+  vec3 n = normalize( b0 * n0 + b1 * n1 + b2 * n2 );
+  vec2 u0 = aU01.xy, u1 = aU01.zw, u2 = aU2;
+  kUV = b0 * u0 + b1 * u1 + b2 * u2;
+  kR = b0 * p0.w + b1 * p1.w + b2 * p2.w;
+  kP = p + n * ( textureLod( tDonnees, kUV, uLod ).b * uReliefM * kR );
+  kN = n;
+  vec3 e1 = p1.xyz - p0.xyz, e2 = p2.xyz - p0.xyz; vec2 d1 = u1 - u0, d2 = u2 - u0;
+  float det = d1.x * d2.y - d2.x * d1.y, s = abs( det ) < 1e-12 ? 1.0 : 1.0 / det;
+  vec3 Tg = ( e1 * d2.y - e2 * d1.y ) * s, Bg = ( e2 * d1.x - e1 * d2.x ) * s;
+  Tg = Tg - n * dot( n, Tg ); kT = dot( Tg, Tg ) > 1e-20 ? normalize( Tg ) : normalize( cross( n, vec3( 0.0, 0.0, 1.0 ) ) );
+  kTw = dot( cross( n, kT ), Bg ) < 0.0 ? - 1.0 : 1.0;
+}
+`;
+const VS_CORDON = `
+uniform sampler2D tDonnees; uniform float uReliefM, uHMoy, uLod, uDepl;
+`;
 
 // ombre de la boîte à lumière principale : la lumière directionnelle d'intensité nulle ne sert qu'à calculer l'ombre ;
 // on atténue la part de l'éclairage du studio qui vient de cette boîte (uOmbreCle)

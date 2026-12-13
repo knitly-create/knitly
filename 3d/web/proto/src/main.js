@@ -2,11 +2,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { telecharger, conteneur, decoderMorceau } from './donnees.js';
 import { Pochette, matiereTricot, ajouterOmbreCle } from './tricot.js';
 
 const Q_ = new URLSearchParams(location.search);
 const TEST = Q_.has('test');                      // captures automatiques : pas d'amorti, taille fixe
+const RELIEF3D = Q_.get('relief') !== '0';         // relief réel des mailles (subdivision + déplacement)
+const AO = Q_.get('ao') !== '0';                    // occlusion ambiante en espace écran (contacts téléphone / tricot / sol)
 const $ = (s) => document.querySelector(s);
 const B = (x, y, z) => new THREE.Vector3(x * 0.01, z * 0.01, -y * 0.01);   // Blender cm -> Three m
 const PHASES = [
@@ -39,7 +43,37 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.004, 40);
 function taille() {
   const w = TEST ? +(Q_.get('w') || 1600) : window.innerWidth, h = TEST ? +(Q_.get('h') || 1200) : window.innerHeight;
   rendu.setPixelRatio(TEST ? 1 : ratio); rendu.setSize(w, h, !TEST);
-  camera.aspect = w / h; regleFocale(); demande();
+  camera.aspect = w / h; regleFocale(); tailleChaine(); demande();
+}
+
+// ------------------------------------------------------------------ chaîne de rendu : scène hors écran (multiéchantillonnée),
+// occlusion ambiante GTAO tirée de la profondeur (aucun rendu supplémentaire de la scène), puis tons AgX et sRGB.
+// Dans Cycles, chaque contact (bord du tricot sur le téléphone, pochette sur le sol, plis) s'assombrit de lui-même ;
+// le temps réel n'a que l'ombre de la boîte principale et l'occlusion cuite des mailles : GTAO ajoute ces contacts.
+let chaine = null;
+function installerChaine() {
+  const w = rendu.domElement.width, h = rendu.domElement.height;
+  const dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType;
+  const rtS = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: dt });
+  const rtA = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
+  const ao = new GTAOPass(scene, camera, w, h, { depthTexture: dt });
+  ao.updateGtaoMaterial({ radius: +(Q_.get('aor') || 0.02), distanceExponent: 1, thickness: 1, scale: 1, samples: 16, screenSpaceRadius: false });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  ao.blendIntensity = +(Q_.get('aoi') || 1);
+  ao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-0.12, -0.02, -0.06), new THREE.Vector3(0.12, 0.08, 0.46)));
+  const sortie = new OutputPass(); sortie.renderToScreen = true;
+  chaine = { rtS, rtA, ao, sortie, dt };
+}
+function tailleChaine() {
+  if (!chaine) return;
+  const w = rendu.domElement.width, h = rendu.domElement.height;
+  chaine.rtS.setSize(w, h); chaine.rtA.setSize(w, h); chaine.ao.setSize(w, h);
+}
+function dessiner() {
+  if (!chaine) { rendu.setRenderTarget(null); rendu.render(scene, camera); return; }
+  rendu.setRenderTarget(chaine.rtS); rendu.render(scene, camera);
+  chaine.ao.render(rendu, chaine.rtA, chaine.rtS);
+  chaine.sortie.render(rendu, null, chaine.rtA);
 }
 let focaleMm = 52;
 function regleFocale() {
@@ -153,7 +187,7 @@ function placerCamera(dt) {
 
 const visables = [];
 const telM = {};
-const ray = new THREE.Raycaster();
+const ray = new THREE.Raycaster(); ray.layers.enableAll();
 function viser(cx, cy) {
   const r = canvas.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
@@ -291,8 +325,9 @@ function boucle() {
   else if (tPrec !== tAnim) majChrono();
   if (!(bouge || aRendre)) { stats.t0 = now; stats.n = 0; return; }
   aRendre = false;
+  majRelief();
   const c0 = performance.now();
-  rendu.render(scene, camera);
+  dessiner();
   stats.cpu += performance.now() - c0; stats.n++;
   if (now - stats.t0 > 1000) {
     stats.fps = stats.n * 1000 / (now - stats.t0); stats.ms = stats.cpu / stats.n; stats.n = 0; stats.cpu = 0; stats.t0 = now;
@@ -300,6 +335,22 @@ function boucle() {
     // résolution adaptative : on garde la fluidité sur les téléphones modestes
     if (!TEST && stats.fps < 40 && ratio > 1.25) { ratio = Math.max(1.25, ratio - 0.25); taille(); }
   }
+}
+
+// ------------------------------------------------------------------ relief réel : niveau de détail selon la distance
+// petits triangles d'environ RELIEF_PX pixels à l'écran ; seuls les triangles dans le champ sont envoyés quand le niveau monte
+const RELIEF_PX = +(Q_.get('rpx') || 7), RELIEF_NMAX = +(Q_.get('rmax') || 8), NIVEAUX = [1, 2, 3, 4, 5, 6, 8];
+const frustum = new THREE.Frustum(), mPS = new THREE.Matrix4();
+const relief = { n: 0, tris: 0 };
+function majRelief() {
+  if (!meshes.relief) return;
+  const H = rendu.domElement.height, f = H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  const px = 0.00244 / Math.max(0.025, cur.d * 0.7) * f;
+  let n = NIVEAUX.find((k) => k >= Math.min(RELIEF_NMAX, px / RELIEF_PX)) || RELIEF_NMAX;
+  camera.updateMatrixWorld(); mPS.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(mPS);
+  relief.tris = poche.majRelief(n, n >= 3 ? frustum : null); relief.n = n;
+  // hauteur filtrée à la taille des petits triangles (1024 texels par tuile de 1,36 cm, arête moyenne 0,244 cm)
+  meshes.relief.material.userData.u.uLod.value = Math.max(0, Math.log2(1024 * 0.244 / 1.36 / n) - 0.5);
 }
 
 // ------------------------------------------------------------------ aide
@@ -313,6 +364,7 @@ async function demarrer() {
   NF = sc.images; poses = sc.telephone.poses;
   charge.total = sc.morceaux.reduce((s, m) => s + m.octets, 0) + 260000 + 20000 + 175000 + 2200000;
   taille(); vue('ensemble', sc, true);
+  if (AO) installerChaine();
   const dl_ = studio(sc.studio); dl = dl_;
   const uOmbre = { value: ombres.base[0] };     // tricot et téléphone : part de la boîte principale dans l'éclairage reçu (recalé sur Cycles)
   // sol papier crème
@@ -338,12 +390,19 @@ async function demarrer() {
   poche = new Pochette(sc, topo, ecr, Q);
   const T = sc.tricot, texs = { normale: tN, donnees: tD };
   const mD = matiereTricot(T, texs, { ombre: uOmbre }), mE = matiereTricot(T, texs, { envers: true, ombre: uOmbre });
-  const mC = matiereTricot(T, texs, { ombre: uOmbre, relief: T.cordon.relief });
+  const mC = matiereTricot(T, texs, { ombre: uOmbre, relief: T.cordon.relief, cordon3d: RELIEF3D });
   meshes.endroit = new THREE.Mesh(poche.geoEndroit, mD); meshes.envers = new THREE.Mesh(poche.geoEnvers, mE);
   meshes.cordons = poche.geoCordons.map((g) => new THREE.Mesh(g, mC));
   for (const m of [meshes.endroit, meshes.envers, ...meshes.cordons]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   meshes.envers.castShadow = false;
   visables.push(meshes.endroit, ...meshes.cordons);
+  if (RELIEF3D) {
+    // relief réel : la coque moyenne ne sert plus qu'à l'ombre portée (calque 1, vu par la caméra de l'ombre seulement)
+    meshes.relief = new THREE.Mesh(poche.geoRelief(), matiereTricot(T, texs, { ombre: uOmbre, relief3d: { poche } }));
+    meshes.relief.frustumCulled = false; meshes.relief.receiveShadow = true; meshes.relief.castShadow = false; scene.add(meshes.relief);
+    meshes.endroit.layers.set(1); dl.shadow.camera.layers.enable(1);
+    meshes.relief.material.userData.u.uLod.value = 6;
+  }
   // téléphone GEOM 2 (GLB exporté de Blender)
   const g = await new Promise((ok, ko) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(glb.buffer, '', ok, ko));
   tel = new THREE.Group(); tel.add(g.scene); scene.add(tel);
@@ -397,6 +456,9 @@ async function demarrer() {
       if (k === 'cavbas') for (const m of [mD, mE, mC]) m.userData.u.uCavBas.value = v;
       if (k === 'ao') for (const m of [mD, mE, mC]) m.userData.u.uAo.value = v;
       if (k === 'nrm') mD.normalScale.set(v, v);
+      if (k === 'aoi' && chaine) chaine.ao.blendIntensity = v;
+      if (k === 'aor' && chaine) chaine.ao.updateGtaoMaterial({ radius: v });
+      if (k === 'aosortie' && chaine) chaine.ao.output = v;
       if (k === 'fond') { scene.background.setHex(v); scene.fog.color.setHex(v); }
       if (k === 'brouillard') { scene.fog.near = v[0]; scene.fog.far = v[1]; }
     }
@@ -404,7 +466,12 @@ async function demarrer() {
   };
   const orbite = (th, ph, d, immediat) => { rig.th = th; rig.ph = ph; rig.d = d; borner(); if (immediat) { cur.th = rig.th; cur.ph = rig.ph; cur.d = rig.d; cur.cible.copy(rig.cible); } demande(); };
   const cibleT = (x, y, z) => { rig.cible.set(x, y, z); cur.cible.set(x, y, z); demande(); };
-  window.__knit = { regler, orbite, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats };
+  // caméra donnée en repère Blender (cm) et focale (mm) : pour se caler sur les rendus Cycles de référence
+  const camB = (pos, cib, foc) => {
+    focaleMm = foc; regleFocale(); const c = B(...cib), sp = new THREE.Spherical().setFromVector3(B(...pos).sub(c));
+    rig.cible.copy(c); cur.cible.copy(c); rig.th = cur.th = sp.theta; rig.ph = cur.ph = sp.phi; rig.d = cur.d = sp.radius; demande();
+  };
+  window.__knit = { meshes, tel, pose: poseTelephone, relief, regler, orbite, camB, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats };
   demande();
   for (const m of sc.morceaux.slice(1)) {
     const plans = (await conteneur(await telecharger(m.fichier, prog))).plans;
