@@ -25,7 +25,7 @@ TW, TH, RELIEF = KJ['tile_w_cm'], KJ['tile_h_cm'], KJ['height_cm']
 W, L = 8.5, 40.0            # bande à plat
 ST, SB = -4.0, -22.0        # fente : de 4 à 22 cm du haut
 PH_W, PH_H, PH_T, PH_R = 7.15, 14.67, 0.78, 0.98    # téléphone nu (format 6,1")
-PHONE_X = 0.2
+PHONE_X = 0.35              # bloc photo au bord gauche du V, en partie sous la bande (photos du produit)
 PT = -15.4                  # haut du téléphone (mesuré sur la photo à plat : ~15 cm sous le bord, appareil photo dans le V)
 GAP = 0.25                  # demi-écart initial entre les deux épaisseurs
 TABLE_Z = -GAP - 0.07
@@ -44,6 +44,16 @@ def slit_open(y):           # demi-ouverture de la fente (forme en œil) — cel
     if y >= ST or y <= SB: return 0.0
     t = (ST - y) / (ST - SB)
     return 1.6 * math.sin(math.pi * t ** 1.9) ** 0.8 + SPILL * math.sin(math.pi * t) ** 0.5
+
+BOW = 0.7                   # la bande posée à plat n'est pas une règle : légère courbe (photo à plat)
+def bow(y):
+    t = -y / L
+    return -BOW * math.sin(math.pi * t) + 0.25 * BOW * math.sin(2 * math.pi * t)
+
+def slit_dist(x, y):        # distance (au repos) au bord de la fente
+    if y > ST: return math.hypot(x, y - ST)
+    if y < SB: return math.hypot(x, y - SB)
+    return abs(x)
 
 # le tricot a une épaisseur réelle (relief 2,8 mm, déplacé vers l'extérieur) : la surface simulée est la face
 # intérieure, plus petite d'un débord SPILL pour que la bande mesure bien 8,5 x 40 cm à l'extérieur
@@ -68,8 +78,9 @@ PERIM = round(2 * W / TW + 2 * S_STRIP)
 
 def build_tube(sc):
     """tube aplati (2 épaisseurs + tranches), UV dépliées en continu autour des bords longs : le relief du
-    tricot fait le tour du pli sans couture. Coutures restantes (cachées) : dos aux extrémités et dos de la fente,
-    où l'attribut 'relief' tombe à 0 pour éviter toute fissure du déplacement."""
+    tricot fait le tour du pli sans couture. Couture restante (cachée) : dos aux extrémités, où l'attribut 'relief'
+    tombe à 0. La fente traverse les deux épaisseurs SANS les relier (comme le vrai produit : le téléphone se glisse
+    entre les épaisseurs et son haut reste visible dans le V) ; ses bords libres reçoivent un cordon au rendu."""
     bm = bmesh.new()
     uvl = bm.loops.layers.uv.new('UVMap')
     rl = bm.verts.layers.float.new('relief')
@@ -82,8 +93,8 @@ def build_tube(sc):
             z = GAP * layer + 0.012 * noise.noise(Vector((x * 0.5, y * 0.3, layer * 4.0)))
             uv = (u_front(x) if layer > 0 else u_back(x), y / TH)
             v = bm.verts.new((x, y, z)); V[k] = (v, uv)
-            seam = layer < 0 and (j in (0, NY - 1) or (i == C and jt <= j <= jb))
-            v[rl] = 0.0 if seam else 1.0
+            seam = layer < 0 and j in (0, NY - 1)
+            v[rl] = 0.0 if seam else smooth(0.0, 0.3, slit_dist(x, y))   # bord libre de la fente : relief -> 0 sous le cordon
         return V[k]
     for layer in (1, -1):
         for i in range(NX - 1):
@@ -105,7 +116,7 @@ def build_tube(sc):
         if i == NX - 1 and 0 < j < NY - 1: return ua, ub                     # bord long droit : continu
         if i == 0 and 0 < j < NY - 1: return ua, (ub[0] - PERIM, ub[1])      # bord long gauche : continu (période)
         return ua, (ua[0], ua[1] + (S_STRIP if j == 0 else -S_STRIP))        # extrémités : couture côté dos
-    for loop, outward in ((outer, True), (slit, False)):
+    for loop, outward in ((outer, True),):   # fente : bords libres (on glisse le téléphone entre les 2 épaisseurs)
         n = len(loop)
         for k in range(n):
             a, b = loop[k], loop[(k + 1) % n]
@@ -146,8 +157,10 @@ def build_tube(sc):
         d = abs(abs(sk.data[v.index].co.x) - h)
         w = max(0.0, 1 - d / 1.2) * smooth(PT + 0.8, PT + 3.5, v.co.y)
         if w > 0.02: pin.add([v.index], w, 'REPLACE')
-    sk.value = 0.0; sk.keyframe_insert('value', frame=1)
-    sk.value = 1.0; sk.keyframe_insert('value', frame=22)
+    basis = me.shape_keys.key_blocks['Basis']
+    for v in me.vertices:
+        d = bow(v.co.y); v.co.x += d; basis.data[v.index].co.x += d; sk.data[v.index].co.x += d
+    sk.value = 1.0      # la fente démarre ouverte : ses bords ne s'accrochent pas au téléphone qui se glisse dessous
     return ob
 
 # ---------------------------------------------------------------- géométrie utilitaire
@@ -244,7 +257,7 @@ def build_phone(sc):
         bt.data.materials.append(M['titane']); parts.append(bt)
     root = bpy.data.objects.new('telephone', None); sc.collection.objects.link(root)
     for o in parts: o.parent = root
-    root.location = (PHONE_X, PT - PH_H / 2, -GAP + 0.08)
+    root.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, -GAP + 0.08)
     return root
 
 # ---------------------------------------------------------------- matière tricot V2
@@ -317,10 +330,87 @@ def add_fuzz(sc, pouch, count):
     p.roughness_1 = 0.004; p.roughness_1_size = 0.2; p.roughness_endpoint = 0.005; p.roughness_end_shape = 0.6
     p.kink = 'CURL'; p.kink_amplitude = 0.0012; p.kink_frequency = 2.0
     p.root_radius = 1.0; p.tip_radius = 0.25; p.radius_scale = 0.0007; p.use_close_tip = True
-    p.material = 1; p.render_step = 3; p.display_step = 2; p.use_render_emitter = False
+    p.material = 1; p.render_step = 3; p.display_step = 2
+    em.show_instancer_for_render = False      # la coque émettrice ne se rend pas, seulement les fibres
     sl = p.texture_slots.add(); sl.texture = tex; sl.texture_coords = 'UV'; sl.uv_layer = 'UVMap'
     sl.use_map_time = False; sl.use_map_density = True; sl.density_factor = 1.0
     return em
+
+def slit_cords(sc, pouch, mat, r=0.15, na=14, sub=3):
+    """bord fini de la fente (lisière roulée, ~3 mm) : un cordon tricoté suit chaque bord libre simulé (avant et dos).
+    Sa colonne de mailles court le long du bord, comme sur le vrai produit."""
+    from collections import defaultdict
+    me = pouch.data; me.update()
+    cnt = defaultdict(int)
+    for p in me.polygons:
+        for ek in p.edge_keys: cnt[ek] += 1
+    adj = defaultdict(list)
+    for (a, b), c in cnt.items():
+        if c == 1: adj[a].append(b); adj[b].append(a)
+    fc = defaultdict(lambda: Vector())
+    for p in me.polygons:
+        for vi in p.vertices:
+            if vi in adj: fc[vi] += p.center
+    loops, seen = [], set()
+    for s0 in adj:
+        if s0 in seen: continue
+        loop, prev, cur = [s0], None, s0; seen.add(s0)
+        while True:
+            nx = [w for w in adj[cur] if w != prev and w not in seen]
+            if not nx: break
+            prev, cur = cur, nx[0]; loop.append(cur); seen.add(cur)
+        if len(loop) > 8: loops.append(loop)
+    obs = []
+    for li, loop in enumerate(loops):
+        P = [me.vertices[i].co.copy() for i in loop]; Nn = [me.vertices[i].normal.copy() for i in loop]
+        In = [(fc[i] - me.vertices[i].co) for i in loop]
+        n = len(P)
+        for _ in range(2):   # lissage léger du bruit de simulation
+            P = [P[k] * 0.5 + (P[k - 1] + P[(k + 1) % n]) * 0.25 for k in range(n)]
+        # Catmull-Rom fermé
+        Q, NQ, IQ = [], [], []
+        for k in range(n):
+            p0, p1, p2, p3 = P[k - 1], P[k], P[(k + 1) % n], P[(k + 2) % n]
+            for t in [m / sub for m in range(sub)]:
+                t2, t3 = t * t, t * t * t
+                Q.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+                NQ.append((Nn[k] * (1 - t) + Nn[(k + 1) % n] * t).normalized())
+                IQ.append(In[k] * (1 - t) + In[(k + 1) % n] * t)
+        m_ = len(Q)
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); rl = bm.verts.layers.float.new('relief')
+        rings, vacc, acc = [], [], 0.0
+        for k in range(m_):
+            tg = (Q[(k + 1) % m_] - Q[k - 1]).normalized()
+            nn = (NQ[k] - NQ[k].dot(tg) * tg).normalized()
+            bb = tg.cross(nn).normalized()
+            if bb.dot(IQ[k]) < 0: bb = -bb                     # bb pointe vers le tissu
+            c = Q[k] + nn * (r * 0.8) + bb * (r * 0.3)
+            ring = []
+            for a in range(na):
+                th = 2 * math.pi * a / na
+                v = bm.verts.new(c + r * (math.cos(th) * bb + math.sin(th) * nn)); v[rl] = 0.35; ring.append(v)
+            rings.append(ring)
+            if k: acc += (Q[k] - Q[k - 1]).length
+            vacc.append(acc)
+        total = acc + (Q[0] - Q[-1]).length
+        circ = 2 * math.pi * r / TW
+        for k in range(m_):
+            k2 = (k + 1) % m_; v0, v1 = vacc[k] / TH, (vacc[k2] if k2 else total) / TH
+            for a in range(na):
+                a2 = (a + 1) % na
+                f = bm.faces.new((rings[k][a], rings[k2][a], rings[k2][a2], rings[k][a2]))
+                for lp, uv in zip(f.loops, ((a / na * circ, v0), (a / na * circ, v1), ((a + 1) / na * circ, v1), ((a + 1) / na * circ, v0))):
+                    lp[uvl].uv = uv
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        cm = bpy.data.meshes.new(f'cordon{li}'); bm.to_mesh(cm); bm.free()
+        for p in cm.polygons: p.use_smooth = True
+        ob = bpy.data.objects.new(f'cordon_fente{li}', cm); sc.collection.objects.link(ob)
+        ob.matrix_world = pouch.matrix_world.copy(); cm.materials.append(mat)
+        sub_ = ob.modifiers.new('sub', 'SUBSURF'); sub_.levels = 1
+        ob.cycles.use_adaptive_subdivision = True; ob.cycles.dicing_rate = 1.0
+        obs.append(ob)
+    print('cordons', len(obs), [len(l) for l in loops], flush=True)
+    return obs
 
 # ---------------------------------------------------------------- simulation
 def simulate():
@@ -332,10 +422,10 @@ def simulate():
     for v in bump.data.vertices: v.co.x += CAM_CX; v.co.y += CAM_CY
     for o in (col, bump):
         o.hide_render = True
-        o.location = (PHONE_X, PT - PH_H / 2, -GAP + 0.08)
+        o.location = (PHONE_X + bow(PT - PH_H / 2), PT - PH_H / 2, -GAP + 0.08)
         o.scale = (0.72, 0.97, 0.03); o.keyframe_insert('scale', frame=1)
         o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=40)
-        o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03; o.collision.cloth_friction = 6
+        o.modifiers.new('col', 'COLLISION'); o.collision.thickness_outer = 0.03; o.collision.cloth_friction = 4
     bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, TABLE_Z)); table = bpy.context.object; table.name = 'table_col'
     table.modifiers.new('col', 'COLLISION'); table.collision.thickness_outer = 0.02; table.collision.cloth_friction = 12
     cl = tube.modifiers.new('tissu', 'CLOTH'); s = cl.settings
@@ -375,15 +465,21 @@ def studio(sc):
     m = bpy.data.materials.new('papier'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (0.72, 0.68, 0.62, 1); b.inputs['Roughness'].default_value = 0.92
     b.inputs['Specular IOR Level'].default_value = 0.3
-    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 10
-    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.06; bp.inputs['Distance'].default_value = 0.01
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3; nz.inputs['Detail'].default_value = 6
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.025; bp.inputs['Distance'].default_value = 0.01
     nt.links.new(nz.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     fl.data.materials.append(m)
     # boîte à lumière principale (haut gauche), grand réflecteur (droite), bande de contre-jour (arrière), plafond diffus
-    area(sc, 'boite_principale', (-70, 35, 95), 110, 160000, (1.0, 0.975, 0.95), sy=80, target=(0, -2, 0))
-    area(sc, 'reflecteur', (85, -55, 45), 140, 20000, (0.97, 0.98, 1.0), target=(0, 0, 0))
-    area(sc, 'contre_jour', (25, 95, 30), 18, 22000, (1.0, 0.96, 0.92), sy=130, target=(0, -5, 0), spread=60)
-    area(sc, 'plafond', (0, -10, 260), 300, 30000, (1, 1, 1))
+    if os.environ.get('LUMIERE', 'B') == 'A':      # très diffus (premiers essais)
+        area(sc, 'boite_principale', (-70, 35, 95), 110, 160000, (1.0, 0.975, 0.95), sy=80, target=(0, -2, 0))
+        area(sc, 'reflecteur', (85, -55, 45), 140, 20000, (0.97, 0.98, 1.0), target=(0, 0, 0))
+        area(sc, 'contre_jour', (25, 95, 30), 18, 22000, (1.0, 0.96, 0.92), sy=130, target=(0, -5, 0), spread=60)
+        area(sc, 'plafond', (0, -10, 260), 300, 30000, (1, 1, 1))
+    else:   # B : boîte à lumière plus proche et plus rasante (modelé des côtes, ombre douce mais lisible)
+        area(sc, 'boite_principale', (-55, 25, 55), 70, 66000, (1.0, 0.972, 0.94), sy=50, target=(0, -3, 0))
+        area(sc, 'reflecteur', (80, -50, 40), 120, 14000, (0.96, 0.98, 1.0), target=(0, 0, 0))
+        area(sc, 'contre_jour', (25, 95, 30), 18, 20000, (1.0, 0.96, 0.92), sy=130, target=(0, -5, 0), spread=60)
+        area(sc, 'plafond', (0, -10, 260), 300, 20000, (1, 1, 1))
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.92, 0.9, 0.87, 1)
     w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.15
@@ -400,9 +496,10 @@ def render_scene():
     pouch.cycles.use_adaptive_subdivision = True; pouch.cycles.dicing_rate = 1.0
     phone = build_phone(sc)
     if USE_V1: phone.location.z = -GAP + 0.08 + (1.0 - PH_T) * 0.5
+    cords = [] if USE_V1 else slit_cords(sc, pouch, pouch.data.materials[0])
     studio(sc)
     root = bpy.data.objects.new('groupe', None); sc.collection.objects.link(root)
-    for o in (pouch, phone): o.parent = root
+    for o in [pouch, phone] + cords: o.parent = root
     if FIB:
         add_fuzz(sc, pouch, FIB)
     root.rotation_euler = (0, 0, math.radians(-36 if SHOT == 'hero' else -56))
@@ -416,8 +513,9 @@ def render_scene():
     if SHOT == 'hero':
         camd.lens = 85; look(Vector((8, -70, 76)), Vector((0, 0.5, 0))); camd.dof.aperture_fstop = 11
     else:
-        tgt = root.matrix_world @ Vector((-0.5, PT - PH_H / 2 + CAM_CY + 0.6, 0.8))   # bloc photo dans le V
-        camd.lens = 100; look(tgt + Vector((9, -26, 15)), tgt); camd.dof.aperture_fstop = 4.5
+        yc = PT - PH_H / 2 + CAM_CY
+        tgt = root.matrix_world @ Vector((bow(yc) - 0.3, yc + 0.3, 0.8))   # bloc photo dans le V
+        camd.lens = 100; look(tgt + Vector((8, -20, 22)), tgt); camd.dof.aperture_fstop = 5.6
     sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * 1.25)
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
     sc.cycles.feature_set = 'EXPERIMENTAL'; sc.cycles.dicing_rate = 1.0; sc.cycles.max_subdivisions = 12
