@@ -42,6 +42,8 @@ Nouvelles pages, dans la DA de la maquette : `panier.html`, `commande.html`, `co
 
 La mise en ligne remplace le site actuel. L'ancien déploiement reste dans l'historique Netlify et se republie en un clic (Deploys, choisir l'ancien, « Publish deploy »).
 
+**Mis en ligne le 14/12/2026 à 16 h 28 (heure de Paris), avec ton accord** : déploiement Netlify `6b200b04d95bbd1442ca0470`, en production sur `knitly.fr`. Les 8 fonctions ont exactement la même empreinte que dans le déploiement précédent : elles n'ont pas changé. Pour revenir à l'ancien site : déploiement `6b1d9c24ab32f7309048db26` (12/12/2026), « Publish deploy ».
+
 ## 3. Variables d'environnement Netlify
 
 Elles existent déjà sur le site en ligne : il n'y a rien à créer.
