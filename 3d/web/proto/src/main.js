@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
 import { telecharger, conteneur, decoderMorceau } from './donnees.js';
 import { Pochette, matiereTricot, ajouterOmbreCle } from './tricot.js';
 import { NIVEAUX, ORDRE, lireAppareil, choisirNiveau, Mesure } from './niveaux.js';
@@ -134,7 +135,7 @@ function studio(st) {
   for (const l of st.lumieres) {
     const [sx, sy] = l.taille, A = sx * sy, Lum = l.puissance / (Math.PI * A);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color().setRGB(l.couleur[0] * Lum, l.couleur[1] * Lum, l.couleur[2] * Lum, THREE.LinearSRGBColorSpace), side: THREE.DoubleSide }));
-    m.scale.set(sx * 0.01, sy * 0.01, 1); m.position.copy(B(...l.pos)).sub(C); m.lookAt(B(...l.cible).sub(C)); env.add(m);
+    m.scale.set(sx * 0.01, sy * 0.01, 1); m.position.copy(B(...l.pos)).sub(C); m.lookAt(B(...l.cible).sub(C)); m.userData.boite = true; env.add(m);
   }
   // sol papier éclairé par les boîtes (même calcul que la matière du sol, sans l'ombre) : les reflets des bagues polies,
   // du verre et de l'aluminium voient le sol crème clair sous eux, comme dans Cycles (sans lui, elles reflétaient le gris du fond)
@@ -159,8 +160,8 @@ function studio(st) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     env.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   }
-  const pm = new THREE.PMREMGenerator(rendu);
-  scene.environment = pm.fromScene(env, 0, 0.002, 20).texture; pm.dispose();
+  if (FLOTTANT) { const pm = new THREE.PMREMGenerator(rendu); scene.environment = pm.fromScene(env, 0, 0.002, 20).texture; pm.dispose(); }
+  else sondeRepli(env);
   // ombre de la boîte principale (lumière d'intensité nulle : elle ne sert qu'à calculer l'ombre douce)
   const k = st.lumieres[0], dl = new THREE.DirectionalLight(0xffffff, 0);
   dl.position.copy(B(...k.pos)); dl.target.position.copy(B(...k.cible)); scene.add(dl, dl.target);
@@ -168,6 +169,31 @@ function studio(st) {
   // l'ombre est recalculée à chaque image de l'animation : 1024 et 16 échantillons restent légers sur téléphone
   const c = dl.shadow.camera; c.left = -0.34; c.right = 0.34; c.top = 0.34; c.bottom = -0.34; c.near = 0.2; c.far = 1.6; c.updateProjectionMatrix();
   return dl;
+}
+
+// Repli des cartes graphiques sans rendu flottant (la carte d'environnement filtrée exige des cibles en demi-flottants) :
+// l'éclairage diffus du studio passe par une sonde en harmoniques sphériques, lue sur deux captures 8 bits du même studio
+// (les boîtes, puis le fond et le sol), chacune ramenée à sa propre plage pour garder la précision des tons sombres.
+// Sans reflets filtrés, les métaux du téléphone sont rendus moins métalliques (voir le chargement du téléphone).
+async function sondeRepli(env) {
+  const crt = new THREE.WebGLCubeRenderTarget(32, { type: THREE.UnsignedByteType, colorSpace: THREE.LinearSRGBColorSpace });
+  const cam = new THREE.CubeCamera(0.001, 50, crt), fond = env.background.clone(), sh = new THREE.SphericalHarmonics3();
+  const maxi = (c) => Math.max(c.r, c.g, c.b);
+  for (const boites of [true, false]) {
+    let m = boites ? 0 : maxi(fond); const objets = [];
+    env.traverse((o) => { if (!o.isMesh) return; o.visible = !!o.userData.boite === boites; if (!o.visible) return; objets.push(o);
+      if (o.geometry.attributes.color) { const a = o.geometry.attributes.color.array; for (let i = 0; i < a.length; i++) m = Math.max(m, a[i]); } else m = Math.max(m, maxi(o.material.color)); });
+    if (!(m > 0)) continue;
+    const orig = objets.map((o) => o.material.color.clone());
+    for (const o of objets) o.material.color.multiplyScalar(1 / m);
+    env.background = boites ? new THREE.Color(0, 0, 0) : fond.clone().multiplyScalar(1 / m);
+    cam.update(rendu, env);
+    const p = await LightProbeGenerator.fromCubeRenderTarget(rendu, crt);
+    for (let i = 0; i < 9; i++) sh.coefficients[i].addScaledVector(p.sh.coefficients[i], m);
+    objets.forEach((o, i) => o.material.color.copy(orig[i]));
+  }
+  env.background = fond; crt.dispose();
+  scene.add(new THREE.LightProbe(sh, 1)); rendu.shadowMap.needsUpdate = true; demande();
 }
 
 // ------------------------------------------------------------------ sol : éclairement exact des boîtes à lumière
@@ -603,8 +629,13 @@ async function demarrer() {
       o.castShadow = false;
     }
     if (m.transmission > 0) m.transmission = 0;
+    // repli sans carte d'environnement : un métal pur n'aurait aucun éclairage diffus et paraîtrait noir
+    if (!FLOTTANT && m.metalness > 0.5) { m.metalness = 0.3; m.roughness = Math.max(m.roughness, 0.45); }
     // logo poli posé sur le verre dépoli : toujours devant lui
     if (m.name.startsWith('logo')) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
+    // joint du verre arrière : il passe sous le bord du verre dans le même plan ; de loin les deux se disputaient les pixels
+    // (marches dans le coin du dos). Le verre l'emporte, comme dans Cycles
+    if (m.name === 'joint') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 4; }
     ajouterOmbreCle(m, uOmbre);
   });
   poche.evaluer(Math.min(tCible, dispo - 1), dispo); tAnim = poche.t; poseTelephone(tAnim);

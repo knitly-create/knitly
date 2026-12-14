@@ -33,3 +33,4 @@ render/output/insertion/
 web/tricot_v3d/*.png
 # prototype Three.js : sortie de construction (proto/construire.sh)
 web/proto/dist/
+web/proto/paquet/
