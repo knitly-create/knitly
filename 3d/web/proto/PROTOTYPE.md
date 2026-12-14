@@ -16,7 +16,7 @@ bash web/proto/construire.sh                                 # -> web/proto/dist
 `dist/local.html` sert aux essais locaux (`python3 -m http.server` dans `dist/`). Paramètres d'essai :
 `?test&w=1600&h=1200&t=95&vue=heros` (rendu fixe, sans amorti, pour comparer aux images clés Cycles).
 
-## Données (6,1 Mo au total)
+## Données (6,8 Mo avec le programme)
 
 L'hébergement privé n'accepte pas les fichiers binaires bruts : les données voyagent dans de vrais PNG
 (« conteneurs KNT1 », octets dans les pixels, somme de contrôle), décodés sans canvas.
@@ -33,35 +33,79 @@ L'animation se charge par morceaux : la première partie suffit pour commencer.
 
 ## Rendu temps réel et écarts connus avec Cycles
 
-- Tricot : deux surfaces (endroit décalé de la hauteur moyenne des mailles, envers mat et sombre) et cordons de fente
-  reconstruits à chaque image comme `insertion.cordons` (rayon épaissi du relief Cycles). Le relief n'est pas déplacé
-  (normales + occlusion + cavité) : en vue très rasante, les mailles sont moins en relief que dans Cycles.
-- Recalage mesuré sur l'image clé héros 96 (`RECAL` dans `src/tricot.js`) : creux des mailles, vert et bleu de
-  l'albédo réduits (la diffusion rouge et l'auto-ombrage du déplacement n'existent pas en temps réel), lustre et reflet
-  un peu réduits. Superposition à 50 % avec les rendus Cycles : géométrie et cadrage identiques.
-- Lumière : les 4 boîtes du studio B cuites en carte d'environnement pour la pochette et le téléphone ; pour le sol,
-  éclairement exact de chaque boîte selon la distance (dégradé du fond comme Cycles, sans facteur de réglage).
-  Ombre douce de la boîte principale (VSM), atténuée quand le téléphone est haut (la grande boîte de Cycles la dissout).
-- Téléphone : rugosités perdues à l'export glTF rétablies (verre dépoli 0,34, aluminium 0,39) ; verres plats sans
-  transmission (verre additif : intérieur noir des objectifs, comme GEOM 2) ; pas de grain microbillé ni de fibres.
+- Tricot : relief réel des mailles (déplacement calculé sur la carte graphique, par carreaux, plus fin de près), cordons
+  de fente reconstruits à chaque image comme `insertion.cordons`, envers mat et sombre. Occlusion ambiante GTAO tirée de
+  la profondeur, rendu en virgule flottante, tons AgX.
+- Recalage 2 (`RECAL` dans `src/tricot.js`) : creux cuits réduits de moitié car le relief et la GTAO assombrissent déjà
+  les trous (gros plan sous la pointe du V : 5e centile de luminance 58, Cycles 60) ; vue héros 96 : écart de couleur 42
+  sur les trois zones de tricot (46 avant). Restent : vert un peu fort au milieu de la pochette, dos du téléphone un peu
+  sombre (152 contre 167), pas de duvet (800 000 fibres dans Cycles), bague des objectifs moins brillante (Cycles y voit
+  le tricot en reflet, le temps réel seulement le studio), un très fin jour noir au bas d'une bague en gros plan extrême.
+- Lumière : les 4 boîtes du studio B et le sol éclairé cuits en carte d'environnement ; sol : éclairement exact de chaque
+  boîte ; ombre douce de la boîte principale (VSM), atténuée quand le téléphone est haut.
+- Téléphone : version web propre (`iphone18pro_geom2_bleu.web.glb`, positions 16 bits sur une grille commune à toutes les
+  pièces, normales 12 bits) ; logo et joint du verre arrière décalés en profondeur (plus de scintillement de loin).
+- Planche `comparaison_blender_navigateur_v3.jpg` : héros 228, fente 165, mailles, bloc photo, vue rasante.
+
+## Niveaux de rendu selon l'appareil (`src/niveaux.js`)
+
+| niveau | résolution max | relief réel | ombre | occlusion GTAO | anticrénelage |
+|---|---|---|---|---|---|
+| ultra | ×2 | oui, carreaux fins | 2048 | 16 échantillons | MSAA 4 |
+| haut | ×2 | oui | 1024 | 12 échantillons | MSAA 4 |
+| moyen | ×1,5 | oui, carreaux larges | 1024 | non | MSAA 4 |
+| bas | ×1 | non (normales seules) | 512 | non | non |
+
+Choix au démarrage d'après la carte graphique (Apple mobile : haut ; Adreno 640+ : haut ; Mali/Immortalis récents :
+haut ; ordinateur avec carte dédiée ou Apple M : ultra ; rendu logiciel ou ≤ 2 Go : bas). Ensuite la fluidité est
+mesurée en mouvement ; sous ~40 i/s (haut, ultra) ou ~30 i/s, on descend d'un niveau, jamais de remontée automatique.
+La qualité de référence n'est pas réduite pour les appareils capables. `?niveau=bas|moyen|haut|ultra` impose un niveau,
+`?depart=ultra` fixe seulement le départ (essai de la descente).
+
+Replis : sans `DecompressionStream` (Safari < 16.4) décompression par fflate ; sans rendu flottant (rare), éclairage du
+studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres PCF, pas de GTAO.
 
 ## Commandes
 
-- Défilement (molette, glisser vertical au doigt) : avance ou recule l'insertion, avec amorti.
-- Glisser : tourner (souris : libre ; doigt : horizontal) ; pincer ou Ctrl + molette : zoomer vers le point visé ;
-  double-clic ou double tape : rapprocher ; clic droit ou Maj + glisser : déplacer.
+- Défilement (molette, glisser vertical au doigt) : avance ou recule l'insertion, avec amorti. Tant que la caméra n'a pas
+  été touchée, le cadrage suit l'insertion (large au début, resserré quand le téléphone entre dans la fente).
+- Glisser : tourner (souris : libre ; doigt : horizontal, la page ne défile pas) ; pincer ou Ctrl + molette : zoom
+  précis vers le point visé (pas bornés) ; double-clic ou double tape : rapprocher ; clic droit ou Maj + glisser : déplacer.
+- Boutons « − » et « + » (ordinateur), clavier : ← → tourner, ↑ ↓ incliner (mode libre), + − zoom, 0 vue d'ensemble.
 - « Explorer librement » : la page ne défile plus, orbite complète, molette = zoom, réglette = temps.
-- Vues : ensemble, mailles (gros plan sous la pointe du V), objectifs (suit le bloc photo pendant l'animation).
-- « i » : images par seconde, temps de rendu, résolution. La résolution baisse d'elle-même sous 40 i/s.
+- Vues : ensemble, mailles (gros plan sous la pointe du V). Pas de vue « objectifs » : le visiteur zoome où il veut.
+- « i » : fluidité mesurée en mouvement, niveau de rendu et carte graphique, bouton « Tester cet appareil ».
+- Interface : barre du haut, légende et réglette du bas ; le produit est cadré entre les deux sur tout écran.
+
+## Banc d'essai (« Tester cet appareil »)
+
+Environ 20 s : insertion, rotation pendant l'insertion, zoom sur les mailles, zoom sur le bloc photo ; images/s,
+médiane, 95e centile, saccades, temps de chargement. Deux questions au doigt (rotation sans défilement, pincement).
+« Enregistrer le rapport » l'ajoute à la base privée de la page (collection `rapports`, seulement sur claude.ai) ;
+« Copier le rapport » le met dans le presse-papiers (partout).
+
+## Dépendances et hébergement indépendant
+
+- Aucune ressource externe : Three.js 0.187, décodeur meshopt et fflate sont inclus dans `app.js` ; polices système ;
+  aucune requête hors du dossier (vérifié en bloquant tout autre hôte). `window.claude` est facultatif (seul
+  l'enregistrement des rapports l'utilise).
+- Exigences navigateur : WebGL 2. Le reste a un repli (voir plus haut).
+- `construire.sh` produit aussi `paquet/` (6,8 Mo, non versionné, régénéré par le script) : une vraie page `index.html`
+  (non indexée) et ses 11 fichiers, à copier tel quel sur n'importe quel hébergement statique (aucun serveur
+  applicatif, aucun réglage particulier ; la compression gzip ou brotli d'`app.js` est un plus).
+- Reconstruire : `cd web && npm ci && bash proto/construire.sh`. Téléphone web seul :
+  `WEB_SEUL=1 node web/finir_glb.mjs geom2_bleu && python3 web/telephone_png.py`.
 
 ## Essais faits (navigateur sans carte graphique, rendu logiciel)
 
-- Images clés 96, 122, 165, 228, 292 en vue héros et fente, comparées aux rendus Cycles validés.
-- Défilement aller (1 → 292) puis retour (292 → 1) à la molette, rotation pendant l'insertion puis reprise du
-  défilement, vues prédéfinies, zoom, angles dessus / arrière / côté / rasant : aucune erreur de console.
-- Smartphone émulé (iPhone 13) : glisser vertical (défile et anime), horizontal (tourne sans défiler), pincer
-  (zoom sans défiler), retour en arrière, mode libre. Rotation au doigt jugée trop vive : ramenée à environ un tour
-  pour 1,6 largeur d'écran, élan calculé en radians par seconde.
-- Planche `comparaison_blender_navigateur.jpg` : Cycles validé et navigateur côte à côte, vues héros et fente.
-- Coût de la déformation : 2,4 ms par image sur ce serveur (environ 7 à 12 ms attendues sur téléphone).
-- Non mesurable ici : la fluidité réelle (le rendu logiciel tourne à 1 à 5 i/s). À vérifier sur appareils réels avec « i ».
+- Écrans : ordinateur 1440×900 et 1280×720, iPad Mini, iPhone 13, iPhone SE, Pixel 7 : aucune erreur, produit jamais
+  sous une commande (début, milieu, fin de l'insertion).
+- Gestes (événements tactiles réels via le protocole du navigateur, souris, molette, clavier) : 10 essais sur 10 —
+  glisser horizontal = rotation sans défilement ; vertical = défilement de l'insertion sans rotation ; pincer = zoom sans
+  défilement ; mode libre : vertical = inclinaison ; souris : rotation, molette = insertion, Ctrl + molette = zoom,
+  clic droit = déplacement ; clavier.
+- Niveaux : les quatre se chargent sans erreur ; descente automatique vérifiée (ultra → haut → moyen → bas sur rendu
+  logiciel). Replis sans `DecompressionStream` et sans rendu flottant : sans erreur, produit éclairé.
+- Banc d'essai complet sur iPhone émulé (rapport, questions, copie ; enregistrement indisponible hors claude.ai, message clair).
+- Non mesurable ici : la fluidité réelle (le rendu logiciel tourne à 1 à 5 i/s). À mesurer sur vrais appareils avec
+  « Tester cet appareil ».

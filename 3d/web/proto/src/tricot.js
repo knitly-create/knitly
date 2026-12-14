@@ -254,7 +254,10 @@ export class Pochette {
 // mailles (occlusion cuite accentuée + cavité tirée du relief), on retire du vert et du bleu à l'albédo, et le reflet
 // satiné / le lustre sont un peu réduits (le Fresnel de Schlick et le lustre « Charlie » de three.js sont plus forts).
 // L'envers (intérieur du tube) ne voit presque que l'autre couche : dans Cycles il reste sombre ; occEnvers l'assombrit d'autant.
-export const RECAL = { mult: [1.0, 0.5, 0.6], aoPow: 2.0, cav: 0.6, cavBas: 0.5, spec: 0.5, lustre: 0.3, occEnvers: 0.2 };
+// recalage 2 (relief réel + occlusion GTAO + sol dans la carte d'environnement) : creux cuits réduits de moitié (le relief
+// et la GTAO assombrissent déjà les trous : en gros plan sous la pointe du V, 5e centile de luminance 58 contre 60 dans
+// Cycles, au lieu de 47) ; albédo -4 %, vert et bleu réduits (vue héros 96 : écart 42 au lieu de 46 sur les trois zones)
+export const RECAL = { mult: [1.0, 0.3, 0.55], alb: 0.96, aoPow: 2.0, cav: 0.3, cavBas: 0.5, spec: 0.5, lustre: 0.3, occEnvers: 0.2 };
 // Principled Cycles -> MeshPhysicalMaterial : albédo cuit x teinte ed3574, normales des mailles, occlusion des creux,
 // lustre (sheen) du fil, reflet satiné ; l'envers est mat et un peu plus sombre (comme le rendu Cycles).
 export function matiereTricot(T, tex, opts) {
@@ -269,7 +272,7 @@ export function matiereTricot(T, tex, opts) {
     side: envers ? THREE.BackSide : THREE.FrontSide,
   });
   const u = {
-    tDonnees: { value: tex.donnees }, uAlb: { value: T.albedo_echelle * (envers ? T.envers.teinte : 1) },
+    tDonnees: { value: tex.donnees }, uAlb: { value: T.albedo_echelle * RECAL.alb * (envers ? T.envers.teinte : 1) },
     uAo: { value: 1.0 }, uReliefFixe: { value: opts.relief ?? -1 }, uOmbreCle: opts.ombre, uDiffusion: { value: T.diffusion }, uSat: { value: 1.0 }, uMult: { value: new THREE.Vector3(...RECAL.mult) }, uAoPow: { value: RECAL.aoPow }, uCav: { value: RECAL.cav }, uCavBas: { value: RECAL.cavBas }, uOccEnv: { value: envers ? RECAL.occEnvers : 1.0 },
   };
   const R3 = opts.relief3d;     // surface de l'endroit réellement déplacée (maillage subdivisé, voir Pochette.geoRelief)

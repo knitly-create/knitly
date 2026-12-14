@@ -660,6 +660,7 @@ async function demarrer() {
       if (k === 'env') scene.environmentIntensity = v;
       if (k === 'expo') rendu.toneMappingExposure = v;
       if (k === 'aopow') for (const m of [...faces(), mE]) m.userData.u.uAoPow.value = v;
+      if (k === 'cav') for (const m of faces()) m.userData.u.uCav.value = v;
       if (k === 'dbgenv') { mE.color.setRGB(0, 1, 0); mE.userData.u.uMult.value.set(1, 1, 1); }
       if (k === 'tel') tel.visible = !!v;
       if (k === 'occenv') mE.userData.u.uOccEnv.value = v;

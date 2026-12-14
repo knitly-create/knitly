@@ -1,6 +1,8 @@
 // Finition des GLB exportés par render/export_gltf.py : ajoute ce que l'exporteur Blender ne transporte pas
 // (couches minces des traitements antireflet -> KHR_materials_iridescence), puis compresse (meshopt).
 //   npm install && node finir_glb.mjs bleu blanc
+//   WEB_SEUL=1 node finir_glb.mjs geom2_bleu : refait seulement la version web à partir du GLB déjà fini (la conversion
+//   d'anisotropie ne doit être appliquée qu'une fois)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRMaterialsIridescence, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { meshopt, dedup, prune, textureCompress } from '@gltf-transform/functions';
@@ -14,6 +16,7 @@ await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 for (const col of process.argv.slice(2).length ? process.argv.slice(2) : ['bleu', 'blanc']) {
   const doc = await io.read(`iphone18pro_${col}.glb`);
+  if (!process.env.WEB_SEUL) {
   const ext = doc.createExtension(KHRMaterialsIridescence);
   for (const m of doc.getRoot().listMaterials()) {
     // anisotropie : l'exporteur recopie la valeur Blender telle quelle, mais les deux modèles ne l'interprètent pas pareil.
@@ -31,10 +34,13 @@ for (const col of process.argv.slice(2).length ? process.argv.slice(2) : ['bleu'
   }
   await doc.transform(dedup(), prune());
   await io.write(`iphone18pro_${col}.glb`, doc);
+  }
   // image de l'écran (GEOM 2) : 1024 px en WebP pour le web (l'écran est tourné vers le bas, dans la pochette)
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 88 }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true);
-  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+  // positions sur une grille commune à toutes les pièces (et 16 bits, 2,5 µm) : quantifiées pièce par pièce, deux surfaces
+  // jointives (bague et trou du bloc photo) tombaient sur des grilles différentes et s'écartaient d'un trait noir
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeNormal: 12, quantizationVolume: 'scene' }));
   await io.write(`iphone18pro_${col}.web.glb`, doc);
   console.log(col, 'ok');
 }
