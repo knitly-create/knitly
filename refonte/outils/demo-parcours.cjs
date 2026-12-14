@@ -20,6 +20,14 @@ const crypto = require('crypto');
 const SITE = path.join(__dirname, '..', process.env.KNITLY_SITE || 'site');
 const PORT = 8811, BASE = 'http://localhost:' + PORT;
 const SORTIE = path.resolve(process.argv[2] || path.join(__dirname, 'demo'));
+// les captures et l'e-mail de test ne doivent jamais atterrir dans un dossier publiable
+for (const d of ['site', 'publication', 'apercu']) {
+  const interdit = path.resolve(__dirname, '..', d);
+  if (SORTIE === interdit || SORTIE.startsWith(interdit + path.sep)) {
+    console.error(`Dossier de résultats refusé : ${SORTIE} (dossier publiable « ${d} »). Le site testé se choisit avec KNITLY_SITE.`);
+    process.exit(2);
+  }
+}
 fs.mkdirSync(SORTIE, { recursive: true });
 
 // ---------- configuration de test (valeurs factices, aucune vraie clé) ----------
