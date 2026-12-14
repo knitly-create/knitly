@@ -4,6 +4,9 @@ Reçu le 13/12/2026. **À ne pas commencer** avant que le prototype 3D soit term
 ou le fondateur. Jusque-là, ce document sert uniquement de cahier des charges. Rien n'est modifié sur le site de
 production, rien n'est supprimé, rien n'est déployé sans autorisation explicite.
 
+Complément reçu le 14/12/2026 : identité visuelle, ambassadrice virtuelle et communication, dans
+`CAHIER_AMBASSADRICE_COMMUNICATION.md` (à faire après la 3D, la maquette du site et la validation de la direction artistique).
+
 ## Objectif commercial
 
 Transformer la curiosité en intérêt réel, puis en intention d'achat. Le visiteur doit vite comprendre :
