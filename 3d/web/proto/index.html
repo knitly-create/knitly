@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid 
 
 .haut{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));pointer-events:none}
 .haut>*{pointer-events:auto}
-.marque{font-weight:700;font-size:18px;letter-spacing:-.02em;margin-right:auto;padding:8px 0}
+.marque{font-weight:700;font-size:18px;letter-spacing:-.02em;margin-right:auto;padding:0 14px;min-height:44px;display:flex;align-items:center;background:var(--carte);border-radius:999px}
 .groupe{display:flex;gap:2px;padding:3px;background:var(--carte);border-radius:999px}
 .groupe button{min-height:38px;padding:0 15px;border-radius:999px;white-space:nowrap;transition:background-color .15s,color .15s}
 .groupe button:hover{background:rgba(22,20,15,.07)}

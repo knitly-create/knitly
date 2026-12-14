@@ -116,9 +116,10 @@ function dessiner() {
 }
 let focaleMm = 52;
 function regleFocale() {
-  // la focale Blender règle le champ horizontal en 4:3 ; en portrait on garde le champ vertical du 4:3 (pas de déformation)
+  // la focale Blender règle le champ horizontal d'une image 4:3 ; on garde son champ vertical : un écran plus large voit
+  // plus de côtés (rien n'est coupé en haut ni en bas), un écran en portrait est recadré par la vue (recul)
   const hfov = 2 * Math.atan(18 / focaleMm), v43 = 2 * Math.atan(Math.tan(hfov / 2) / (4 / 3));
-  const v = camera.aspect >= 4 / 3 ? 2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) : v43;
+  const v = TEST && camera.aspect >= 4 / 3 ? 2 * Math.atan(Math.tan(hfov / 2) / camera.aspect) : v43;
   camera.fov = THREE.MathUtils.radToDeg(v); camera.updateProjectionMatrix();
   if (camera.view && camera.view.enabled) camera.updateProjectionMatrix();
 }
@@ -223,19 +224,71 @@ function vue(nom, sc, immediat) {
     const v = sc.vues.heros; pos = B(...v.pos); cible = B(...v.cible); focaleMm = v.focale;
     if (portrait) {   // téléphone en portrait : la bande dans la hauteur de l'écran, cadrée en entier
       const off = pos.clone().sub(cible), sp = new THREE.Spherical().setFromVector3(off);
-      sp.theta = THREE.MathUtils.degToRad(8); sp.radius *= 1.55; sp.phi = Math.min(sp.phi, 0.95);
-      pos = new THREE.Vector3().setFromSpherical(sp).add(cible); cible = cible.clone().add(new THREE.Vector3(0, 0, 0.02));
+      sp.theta = THREE.MathUtils.degToRad(8); sp.radius *= 1.45; sp.phi = Math.min(sp.phi, 0.95);
+      // cible vers le haut de l'écran : le téléphone, au-dessus de la fente au début, reste dans le cadre
+      pos = new THREE.Vector3().setFromSpherical(sp).add(cible); cible = cible.clone().add(new THREE.Vector3(0, 0.004, 0.004));
     }
   } else { const v = sc.vues[nom]; pos = B(...v.pos); cible = B(...v.cible); focaleMm = v.focale; }
   regleFocale();
   const sp = new THREE.Spherical().setFromVector3(pos.clone().sub(cible));
   // vue d'ensemble : on recule d'autant que la zone libre est plus basse que l'écran (le cadre Blender est plein écran)
   if (nom === 'ensemble' || nom === 'heros') sp.radius *= Math.max(1, zone.h / Math.max(1, zone.h - zone.haut - zone.bas));
+  if (nom === 'ensemble') ensemble.base = { sp: sp.clone(), cible: cible.clone() };
+  if (nom === 'ensemble' && !TEST && telBoite) { ajusterEnsemble(sp, cible, tAnim); ensemble.t = tAnim; }
   rig.cible.copy(cible); rig.th = sp.theta; rig.ph = sp.phi; rig.d = sp.radius;
+  if (nom === 'ensemble') { borner(); ensemble.copie = { th: rig.th, ph: rig.ph, d: rig.d, cible: rig.cible.clone() }; } else ensemble.copie = null;
   // tour le plus court
   while (rig.th - cur.th > Math.PI) rig.th -= 2 * Math.PI; while (cur.th - rig.th > Math.PI) rig.th += 2 * Math.PI;
   if (immediat) { cur.cible.copy(rig.cible); cur.th = rig.th; cur.ph = rig.ph; cur.d = rig.d; }
   demande();
+}
+// vue d'ensemble : le téléphone sur toute sa course (posé haut au début, glissé dans la fente à la fin) et la pointe du V
+// tiennent dans la zone libre, entre la barre du haut et la légende, quel que soit l'écran. On garde l'angle de vue validé
+// et on ne s'approche jamais plus que le cadrage Blender : on recentre et, s'il le faut, on recule.
+let telBoite = null, SC = null;
+const ensemble = { copie: null, base: null, t: 0 };
+function pointsEnsemble(t0) {
+  // le téléphone de l'image courante à la fin : au début de l'insertion il est haut et le cadre est large ; il se resserre à
+  // mesure qu'il descend, jusqu'au cadrage validé (jamais plus près)
+  const pts = [], c = new THREE.Vector3(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1);
+  const i0 = THREE.MathUtils.clamp(Math.floor(t0 || 0), 0, NF - 1);
+  for (const f of [0, 0.15, 0.33, 0.55, 1]) {
+    const i = Math.round(i0 + (NF - 1 - i0) * f);
+    const p = poses[i]; m.compose(c.set(p[0], p[1], p[2]), q.set(p[3], p[4], p[5], p[6]), un);
+    for (let k = 0; k < 8; k++) pts.push(new THREE.Vector3(k & 1 ? telBoite.max.x : telBoite.min.x, k & 2 ? telBoite.max.y : telBoite.min.y, k & 4 ? telBoite.max.z : telBoite.min.z).applyMatrix4(m));
+  }
+  pts.push(B(2.0, -27.5, 0.4), B(-1.5, -27.5, 0.4), B(5.5, -27.5, 0.4));     // pointe du V et largeur de la bande
+  return pts;
+}
+function ajusterEnsemble(sp, cible, t0) {
+  const w = rendu.domElement.clientWidth || 1, h = rendu.domElement.clientHeight || 1, marge = Math.max(10, Math.min(w, h) * 0.04);
+  const x0 = marge, x1 = w - marge, y0 = zone.haut + marge, y1 = h - zone.bas - marge;
+  if (x1 - x0 < 50 || y1 - y0 < 50) return;
+  const pts = pointsEnsemble(t0), d0 = sp.radius, cam = camera.clone(), v = new THREE.Vector3();
+  const droite = new THREE.Vector3(), haut = new THREE.Vector3();
+  for (let it = 0; it < 8; it++) {
+    cam.position.setFromSpherical(sp).add(cible); cam.lookAt(cible); cam.updateMatrixWorld(true);
+    let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+    for (const p of pts) { v.copy(p).project(cam); const X = (v.x + 1) / 2 * w, Y = (1 - v.y) / 2 * h; a = Math.min(a, X); b = Math.max(b, X); c = Math.min(c, Y); d = Math.max(d, Y); }
+    const s = Math.max((b - a) / (x1 - x0), (d - c) / (y1 - y0));
+    const parPx = 2 * sp.radius * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / h;     // mètres par pixel à la distance de la cible
+    droite.setFromMatrixColumn(cam.matrixWorld, 0); haut.setFromMatrixColumn(cam.matrixWorld, 1);
+    const dx = (a + b) / 2 - (x0 + x1) / 2, dy = (c + d) / 2 - (y0 + y1) / 2;
+    cible.addScaledVector(droite, dx * parPx).addScaledVector(haut, -dy * parPx);
+    sp.radius = Math.max(d0, sp.radius * Math.max(0.9, Math.min(1.25, s)));
+  }
+}
+// tant que le visiteur n'a pas bougé la caméra, la vue d'ensemble suit l'insertion (amortie par placerCamera)
+function suivreEnsemble() {
+  if (TEST || !telBoite || !ensemble.base || Math.abs(tAnim - ensemble.t) < 1.5 || !aLEnsemble()) return;
+  const sp = ensemble.base.sp.clone(), cible = ensemble.base.cible.clone();
+  ajusterEnsemble(sp, cible, tAnim); ensemble.t = tAnim;
+  rig.cible.copy(cible); rig.th = sp.theta; rig.ph = sp.phi; rig.d = sp.radius; borner();
+  ensemble.copie = { th: rig.th, ph: rig.ph, d: rig.d, cible: rig.cible.clone() };
+}
+function aLEnsemble() {
+  const e = ensemble.copie; if (!e) return false;
+  return Math.abs(rig.th - e.th) < 1e-4 && Math.abs(rig.ph - e.ph) < 1e-4 && Math.abs(rig.d - e.d) < 1e-5 && rig.cible.distanceTo(e.cible) < 1e-5;
 }
 function borner() {
   rig.ph = THREE.MathUtils.clamp(rig.ph, LIM.phMin, LIM.phMax); rig.d = THREE.MathUtils.clamp(rig.d, LIM.dMin, LIM.dMax);
@@ -330,7 +383,7 @@ function lireDefilement() {
   if (mode !== 'defile') return;
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const p = max > 0 ? window.scrollY / max : 0;
-  tCible = THREE.MathUtils.clamp((p - 0.02) / 0.96, 0, 1) * (NF - 1); demande();
+  tCible = THREE.MathUtils.clamp((p - 0.02) / 0.96, 0, 1) * (NF - 1); if (poche) majChrono(); demande();
 }
 function allerA(img) {
   if (mode === 'defile') {
@@ -342,8 +395,12 @@ let aideVue = false;
 function majChrono() {
   const img = Math.round(tAnim), ph = [...PHASES].reverse().find((p) => img >= p.f) || PHASES[0];
   if (img > 2 && !aideVue) masquerAide();
-  if (majChrono.ph !== ph || majChrono.aide !== aideVue) {
-    $('#phase-nom').textContent = ph.nom; $('#phase-txt').textContent = aideVue ? ph.txt : AIDE[mode]; majChrono.ph = ph; majChrono.aide = aideVue;
+  // la fin de l'animation arrive en arrière-plan : si le visiteur la devance, on le dit à la place du texte de phase
+  const attend = dispo < NF && tCible > dispo - 1;
+  if (majChrono.ph !== ph || majChrono.aide !== aideVue || majChrono.attend !== attend) {
+    $('#phase-nom').textContent = ph.nom;
+    $('#phase-txt').textContent = attend ? 'Chargement de la suite de l’animation…' : aideVue ? ph.txt : AIDE[mode];
+    majChrono.ph = ph; majChrono.aide = aideVue; majChrono.attend = attend;
   }
   const v = Math.round(tAnim / (NF - 1) * 1000), ch = $('#chrono');
   ch.value = String(v); ch.style.setProperty('--p', (v / 10).toFixed(1) + '%');
@@ -383,6 +440,7 @@ function boucle() {
   requestAnimationFrame(boucle);
   const now = performance.now(), dt = Math.min(0.05, (now - horloge) / 1000); horloge = now;
   if (vitesse && !ptrs.size) { rig.th += vitesse * dt; vitesse *= Math.exp(-dt * 4); if (Math.abs(vitesse) < 0.02) vitesse = 0; aRendre = true; }
+  suivreEnsemble();
   let bouge = placerCamera(dt);
   const tMax = Math.max(0, dispo - 1), tc = Math.min(tCible, tMax);
   const k = TEST ? 1 : 1 - Math.exp(-dt * 7);
@@ -400,7 +458,8 @@ function boucle() {
   stats.cpu += performance.now() - c0; stats.n++;
   if (now - stats.t0 > 1000) {
     stats.fps = stats.n * 1000 / (now - stats.t0); stats.ms = stats.cpu / stats.n; stats.n = 0; stats.cpu = 0; stats.t0 = now;
-    if (!$('#panneau').hidden) $('#stats').textContent = `${stats.fps.toFixed(0)} images/s · ${stats.ms.toFixed(1)} ms par image · ${rendu.domElement.width}×${rendu.domElement.height} px (×${rendu.getPixelRatio().toFixed(2)})`;
+    const ms_ = mesure.stats(60);
+    if (!$('#panneau').hidden) $('#stats').textContent = (ms_ ? `${(1000 / ms_.mediane).toFixed(0)} images/s en mouvement` : 'au repos : l’image n’est recalculée que si elle change') + ` · ${rendu.domElement.width}×${rendu.domElement.height} px (×${rendu.getPixelRatio().toFixed(2)})`;
     surveillerNiveau(now);
   }
 }
@@ -510,6 +569,7 @@ async function demarrer() {
   // téléphone GEOM 2 (GLB exporté de Blender)
   const g = await new Promise((ok, ko) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(glb.buffer, '', ok, ko));
   tel = new THREE.Group(); tel.add(g.scene); scene.add(tel);
+  tel.updateMatrixWorld(true); telBoite = new THREE.Box3().setFromObject(g.scene);
   const ALU = new THREE.Color().setRGB(160 / 255, 180 / 255, 208 / 255, THREE.SRGBColorSpace);
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
@@ -534,6 +594,8 @@ async function demarrer() {
   poche.evaluer(Math.min(tCible, dispo - 1), dispo); tAnim = poche.t; poseTelephone(tAnim);
   tel.updateMatrixWorld(true);
   rendu.shadowMap.needsUpdate = true; majChrono();
+  if (aLEnsemble()) vue('ensemble', sc, true);
+  SC = sc;
   $('#charge').hidden = true; document.body.classList.add('pret');
   chauffe = 40; afficherNiveau(); chargement.premiere_ms = Math.round(performance.now());
   const regler = (o) => {
@@ -578,9 +640,8 @@ async function demarrer() {
   demande();
   for (const m of sc.morceaux.slice(1)) {
     const plans = (await conteneur(await telecharger(m.fichier, prog))).plans;
-    decoderMorceau(Q, plans, m.debut, m.fin, sc.sommets); dispo = m.fin; demande();
+    decoderMorceau(Q, plans, m.debut, m.fin, sc.sommets); dispo = m.fin; majChrono(); demande();
   }
-  $('#charge-fin').hidden = true;
   window.__knit.complet = true; chargement.complet_ms = Math.round(performance.now()); chargement.octets = charge.recu;
   if (TEST && Q_.has('t')) { tCible = tAnim = +Q_.get('t'); poche.t = -1; }
   if (TEST && Q_.get('vue')) vue(Q_.get('vue'), sc, true);
@@ -665,7 +726,7 @@ function installerInterface() {
   // la barre d'adresse mobile change la hauteur visible sans changer la toile (grand viewport) : on ne recadre que la zone
   window.addEventListener('resize', () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (w !== taille.w || h !== taille.h) { taille.w = w; taille.h = h; taille(); } else { mesurerZone(h); decalerCadre(); demande(); }
+    if (w !== taille.w || h !== taille.h) { const e = aLEnsemble(); taille.w = w; taille.h = h; taille(); if (e && SC) vue('ensemble', SC, true); } else { mesurerZone(h); decalerCadre(); demande(); }
   });
   window.addEventListener('scroll', lireDefilement, { passive: true });
   $('#mode').addEventListener('click', () => changerMode(mode === 'libre' ? 'defile' : 'libre'));
