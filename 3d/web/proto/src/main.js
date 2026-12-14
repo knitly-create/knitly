@@ -782,7 +782,7 @@ async function demarrer() {
     focaleMm = foc; regleFocale(); const c = B(...cib), sp = new THREE.Spherical().setFromVector3(B(...pos).sub(c));
     rig.cible.copy(c); cur.cible.copy(c); rig.th = cur.th = sp.theta; rig.ph = cur.ph = sp.phi; rig.d = cur.d = sp.radius; demande();
   };
-  window.__knit = { meshes, tel, pose: poseTelephone, relief, regler, orbite, camB, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats, niveau: () => ({ nom: nomNiv, ratio, cran: ech[cran] && ech[cran].id, raison: raisonNiv, appareil, mesure: mesure.stats(120), journal: gouv.journal, interagi: gouv.interagi, plafond: gouv.plafond }), appliquerCran, appliquerConfig, memoire: memoireEstimee, echelle: ech, T3: THREE };
+  window.__knit = { meshes, tel, pose: poseTelephone, relief, regler, orbite, camB, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats, niveau: () => ({ nom: nomNiv, ratio, cran: ech[cran] && ech[cran].id, raison: raisonNiv, appareil, mesure: mesure.stats(120), journal: gouv.journal, interagi: gouv.interagi, plafond: gouv.plafond }), appliquerCran, appliquerConfig, memoire: memoireEstimee, echelle: ech };
   demande();
   for (const m of sc.morceaux.slice(1)) {
     const plans = (await conteneur(await telecharger(m.fichier, prog))).plans;

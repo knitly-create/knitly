@@ -40,7 +40,10 @@ L'animation se charge par morceaux : la première partie suffit pour commencer.
   les trous (gros plan sous la pointe du V : 5e centile de luminance 58, Cycles 60) ; vue héros 96 : écart de couleur 42
   sur les trois zones de tricot (46 avant). Restent : vert un peu fort au milieu de la pochette, dos du téléphone un peu
   sombre (152 contre 167), pas de duvet (800 000 fibres dans Cycles), bague des objectifs moins brillante (Cycles y voit
-  le tricot en reflet, le temps réel seulement le studio), un très fin jour noir au bas d'une bague en gros plan extrême.
+  le tricot en reflet, le temps réel seulement le studio).
+- Bagues d'objectif : les points noirs sur leur bord (visibles à tous les niveaux) venaient de l'anisotropie exportée de
+  Blender (intensité 0,01) sur des pièces sans UV ni tangentes ; three.js en tirait un repère indéfini. Elle est retirée au
+  chargement sur ces pièces : bord net, aspect inchangé (rendu héros 1560×1170 avant et après).
 - Lumière : les 4 boîtes du studio B et le sol éclairé cuits en carte d'environnement ; sol : éclairement exact de chaque
   boîte ; ombre douce de la boîte principale (VSM), atténuée quand le téléphone est haut.
 - Téléphone : version web propre (`iphone18pro_geom2_bleu.web.glb`, positions 16 bits sur une grille commune à toutes les
@@ -79,6 +82,10 @@ remontée « pour essayer ». Le journal des décisions figure dans les rapports
 l'animation à 30 images/s dans le navigateur de test : sans geste, le cran reste ; avec gestes, descente puis remontée.
 
 `?niveau=bas|moyen|haut|ultra` (et `&ratio=`) impose un cran, `?depart=` fixe seulement le départ.
+
+Mémoire graphique épuisée (contexte WebGL perdu) : message « Rechargement en qualité allégée » puis redémarrage un cran
+plus bas, retenu pour l'onglet ; au cran le plus bas, message sans rechargement (pas de boucle). Vérifié en provoquant la
+perte du contexte.
 
 Replis : sans `DecompressionStream` (Safari < 16.4) décompression par fflate ; sans rendu flottant (rare), éclairage du
 studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres PCF, pas de GTAO.
