@@ -1,6 +1,6 @@
 # Inès — ambassadrice virtuelle de Knitly
 
-Choix validé le 15/12/2026 : **Inès, avec une touche de Nayla** (expression solaire et magnétique, jamais froide).
+Choix validé le 14/12/2026 : **Inès, avec une touche de Nayla** (expression solaire et magnétique, jamais froide).
 Objectif : une femme élégante qu'on remarque, qu'on reconnaît et qu'on a envie de retrouver dans les prochaines campagnes.
 
 Statut : **fiche écrite, visage pas encore validé** (aucune image retenue à ce jour).
