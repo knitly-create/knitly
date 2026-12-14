@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid 
 .reperes button::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--fond);box-shadow:0 0 0 1.5px var(--encre)}
 .reperes button.passe::after{background:var(--encre)}
 
-#panneau{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 62px);background:var(--carte);border-radius:14px;padding:12px 14px;width:min(320px,calc(100vw - 32px));font-size:13px}
+#panneau{position:fixed;z-index:3;box-shadow:0 12px 32px rgba(22,20,15,.18);right:max(16px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 62px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 78px);overflow:auto;overscroll-behavior:contain;background:var(--carte);border-radius:14px;padding:12px 14px;width:min(320px,calc(100vw - 32px));font-size:13px;background:var(--fond)}
 #panneau h2{font-size:14px;margin:0 0 6px}
 #stats{font-variant-numeric:tabular-nums;color:var(--encre)}
 #panneau p{margin:6px 0 0;color:var(--doux)}
