@@ -49,18 +49,36 @@ L'animation se charge par morceaux : la première partie suffit pour commencer.
 
 ## Niveaux de rendu selon l'appareil (`src/niveaux.js`)
 
-| niveau | résolution max | relief réel | ombre | occlusion GTAO | anticrénelage |
-|---|---|---|---|---|---|
-| ultra | ×2 | oui, carreaux fins | 2048 | 16 échantillons | MSAA 4 |
-| haut | ×2 | oui | 1024 | 12 échantillons | MSAA 4 |
-| moyen | ×1,5 | oui, carreaux larges | 1024 | non | MSAA 4 |
-| bas | ×1 | non (normales seules) | 512 | non | non |
+La qualité tient en deux réglages : le **niveau** (relief, ombre, occlusion) et la **définition** (pixels calculés par
+point d'écran). Un écran ×3 rendu en ×1 affiche une image étirée trois fois dans chaque sens, donc floue, quel que soit
+le niveau : c'était le défaut vu sur iPhone 15 Pro (rapport du 14/12 : niveau bas, ×1, 393×739 px pour un écran de
+1179×2217).
 
-Choix au démarrage d'après la carte graphique (Apple mobile : haut ; Adreno 640+ : haut ; Mali/Immortalis récents :
-haut ; ordinateur avec carte dédiée ou Apple M : ultra ; rendu logiciel ou ≤ 2 Go : bas). Ensuite la fluidité est
-mesurée en mouvement ; sous ~40 i/s (haut, ultra) ou ~30 i/s, on descend d'un niveau, jamais de remontée automatique.
-La qualité de référence n'est pas réduite pour les appareils capables. `?niveau=bas|moyen|haut|ultra` impose un niveau,
-`?depart=ultra` fixe seulement le départ (essai de la descente).
+| niveau | relief réel | ombre | occlusion GTAO | anticrénelage |
+|---|---|---|---|---|
+| ultra | oui, carreaux fins | 2048 | 16 échantillons | MSAA 4 (cible hors écran) |
+| haut | oui | 1024 | 12 échantillons | MSAA 4 |
+| moyen | oui, carreaux larges | 1024 | non | MSAA 4 |
+| bas | non (normales seules) | 512 | non | MSAA 4 |
+
+Échelle des crans, du plus léger au plus beau, définition plafonnée par celle de l'écran (les crans identiques sont
+fusionnés) : bas ×1, moyen ×1,5, haut ×2, ultra ×2, ultra ×2,5, ultra ×3. Sur un écran ×1 : bas, moyen, haut, ultra en
+×1. Toute l'image passe par une cible hors écran multiéchantillonnée (mêmes tons et même fond à tous les niveaux) ; la
+toile elle-même n'a plus d'antialiasing (sur un écran ×3, son tampon inutile coûtait environ 80 Mo).
+
+Départ (`choisirDepart`) : iPhone à écran ×3 de 393 points et plus (14 Pro et suivants) : ultra ×3 ; autres iPhone :
+haut ×2 ; iPad : ultra ×2 ; Adreno 730+ : ultra ×2 ; Adreno 640+ et Mali/Immortalis récents : haut ×2 ; ordinateur
+avec carte dédiée ou puce Apple M : ultra ; graphique intégré : haut ; rendu logiciel ou ≤ 2 Go : bas.
+
+Descente (`Gouverneur`) : Safari limite volontairement l'animation à 30 images/s dans un cadre intégré d'une autre
+origine tant qu'on ne l'a pas touché (la page dans claude.ai), en mode économie d'énergie et quand le téléphone chauffe.
+C'est ce qui avait fait descendre l'iPhone de haut à bas (29 images/s mesurées au démarrage, 60 ensuite). Désormais :
+avant le premier geste, on ne descend que sous 20 images/s ; après, sous 40 images/s on descend d'un cran, et si la
+descente ne rend pas l'animation plus rapide (limite du navigateur), on remonte et on garde la qualité. Jamais de
+remontée « pour essayer ». Le journal des décisions figure dans les rapports. Reproduit et vérifié en limitant
+l'animation à 30 images/s dans le navigateur de test : sans geste, le cran reste ; avec gestes, descente puis remontée.
+
+`?niveau=bas|moyen|haut|ultra` (et `&ratio=`) impose un cran, `?depart=` fixe seulement le départ.
 
 Replis : sans `DecompressionStream` (Safari < 16.4) décompression par fflate ; sans rendu flottant (rare), éclairage du
 studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres PCF, pas de GTAO.
@@ -77,18 +95,29 @@ studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres
 - « i » : fluidité mesurée en mouvement, niveau de rendu et carte graphique, bouton « Tester cet appareil ».
 - Interface : barre du haut, légende et réglette du bas ; le produit est cadré entre les deux sur tout écran.
 
-## Banc d'essai (« Tester cet appareil »)
+## Bancs d'essai (bouton « i »)
 
-Environ 20 s : insertion, rotation pendant l'insertion, zoom sur les mailles, zoom sur le bloc photo ; images/s,
-médiane, 95e centile, saccades, temps de chargement. Deux questions au doigt (rotation sans défilement, pincement).
-« Enregistrer le rapport » l'ajoute à la base privée de la page (collection `rapports`, seulement sur claude.ai) ;
-« Copier le rapport » le met dans le presse-papiers (partout).
+- **Test rapide** (environ 20 s) au cran en cours : insertion, rotation pendant l'insertion, zoom sur les mailles, zoom
+  sur le bloc photo ; images/s, médiane, 95e centile, saccades, chargement. « Enregistrer le rapport » (claude.ai) ou
+  « Copier le rapport ».
+- **Banc complet** (environ 7 min, sans intervention) : chaque cran de l'appareil est mesuré sur le même parcours
+  (insertion, rotation pendant l'insertion, zoom mailles) ; sur un écran ×1, ultra en ×2 (suréchantillonné) en plus ;
+  sur un écran ×3, ultra ×3 avec antialiasing ×2 en plus. Une capture est prise à chaque cran à une vue fixe (caméra
+  héros Blender, image 228, cadre 4:3 de 520×390 points, définition du cran), plus les gros plans mailles et
+  objectifs (image 292, caméras de la planche Cycles v3) au cran le plus léger et au cran retenu. Cran retenu : le plus
+  beau qui tient 60 images/s (médiane ≤ 17,6 ms, 95 % sous 25 ms, au plus 2 à-coups par séquence). Puis 5 minutes
+  d'affilée à ce cran (insertion aller-retour, rotation continue, rapprochements) par tranches de 15 s : stabilité,
+  échauffement, limite à 30 images/s éventuelle. Mémoire graphique estimée, étapes et fichiers du chargement. Le
+  rapport (collection `rapports`) puis les captures (stockage de fichiers de l'artefact) s'enregistrent seuls à la fin ;
+  une question sur la chaleur de l'appareil complète le rapport. `?banc=court` : version raccourcie pour les essais.
+- `planche_appareils.py` assemble les captures de plusieurs appareils en une planche côte à côte (vues entières à la
+  même taille, détails agrandis au même endroit).
 
 ## Dépendances et hébergement indépendant
 
 - Aucune ressource externe : Three.js 0.187, décodeur meshopt et fflate sont inclus dans `app.js` ; polices système ;
   aucune requête hors du dossier (vérifié en bloquant tout autre hôte). `window.claude` est facultatif (seul
-  l'enregistrement des rapports l'utilise).
+  l'enregistrement des rapports et des captures du banc l'utilise).
 - Exigences navigateur : WebGL 2. Le reste a un repli (voir plus haut).
 - `construire.sh` produit aussi `paquet/` (6,8 Mo, non versionné, régénéré par le script) : une vraie page `index.html`
   (non indexée) et ses 11 fichiers, à copier tel quel sur n'importe quel hébergement statique (aucun serveur

@@ -63,6 +63,17 @@ button:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid 
 #banc-res .choix{min-height:36px;padding:0 14px;margin:4px 6px 0 0;border-radius:999px;box-shadow:inset 0 0 0 1px var(--ligne)}
 #banc-res .choix[aria-pressed=true]{background:var(--encre);color:var(--fond)}
 #banc-res .action{min-height:38px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--encre)}
+#banc-res .actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+#banc-complet{margin-top:8px;min-height:40px;padding:0 14px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--encre)}
+#banc-complet[disabled]{opacity:.5;cursor:default}
+.note{font-size:12px}
+/* banc complet : un voile transparent absorbe les gestes (le parcours est automatique) ; une carte en haut dit où on en est */
+#banc-voile{position:fixed;inset:0;z-index:5;touch-action:none}
+#banc-voile .carte{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);width:min(360px,calc(100vw - 32px));background:var(--fond);border-radius:14px;padding:12px 14px;box-shadow:0 12px 32px rgba(22,20,15,.18);font-size:13px}
+#banc-voile h2{font-size:14px;margin:0 0 4px}
+#banc-voile .jauge{height:3px;background:var(--ligne);border-radius:2px;margin:8px 0 6px;overflow:hidden}
+#voile-barre{height:100%;width:0;background:var(--encre)}
+#banc-voile p{margin:2px 0 0;color:var(--doux)}
 
 #charge{position:fixed;inset:0;display:grid;place-items:center;background:#bdb9b3;padding:0 max(5vw,16px)}
 #charge .boite{width:min(420px,100%)}
@@ -107,7 +118,9 @@ button:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid 
   <h2>Fluidité</h2>
   <div id="stats">mesure en cours…</div>
   <p id="niveau"></p>
-  <button id="banc" type="button">Tester cet appareil</button>
+  <button id="banc" type="button">Test rapide (20 s)</button>
+  <button id="banc-complet" type="button">Banc complet (environ 7 min)</button>
+  <p class="note">Le banc complet essaie chaque qualité d’image, prend des captures et tient 5 minutes. Laissez l’appareil posé, écran allumé ; le rapport et les captures s’enregistrent à la fin.</p>
   <div id="banc-res" hidden></div>
 </section>
 
@@ -129,6 +142,16 @@ button:focus-visible,input:focus-visible,#scene:focus-visible{outline:2px solid 
 </footer>
 
 <main id="piste" aria-hidden="true"></main>
+
+<div id="banc-voile" hidden>
+  <div class="carte" role="status" aria-live="polite">
+    <h2>Banc d’essai en cours · ne touchez pas</h2>
+    <div id="voile-etape">Préparation…</div>
+    <div class="jauge"><div id="voile-barre"></div></div>
+    <p id="voile-reste"></p>
+    <p id="voile-ecran"></p>
+  </div>
+</div>
 
 <div id="charge">
   <div class="boite">

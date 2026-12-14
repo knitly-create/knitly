@@ -7,8 +7,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { LightProbeGenerator } from 'three/addons/lights/LightProbeGenerator.js';
 import { telecharger, conteneur, decoderMorceau } from './donnees.js';
 import { Pochette, matiereTricot, ajouterOmbreCle } from './tricot.js';
-import { NIVEAUX, ORDRE, lireAppareil, choisirNiveau, Mesure } from './niveaux.js';
-import { lancerBanc, rapport, texteRapport } from './banc.js';
+import { NIVEAUX, echelle, indiceCran, lireAppareil, choisirDepart, Mesure, Gouverneur } from './niveaux.js';
+import { lancerBanc, lancerBancComplet, rapport, rapportComplet, texteRapport, texteComplet } from './banc.js';
 
 const Q_ = new URLSearchParams(location.search);
 const TEST = Q_.has('test');                      // captures automatiques : pas d'amorti, taille fixe
@@ -36,24 +36,59 @@ const AIDE = {
 const canvas = $('#scene');
 // sans WebGL (navigateur ancien, accélération graphique coupée) : un message clair plutôt qu'un chargement bloqué
 let rendu = null;
-try { rendu = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: TEST }); }
+// rendu en virgule flottante (ombre VSM, chaîne HDR) : WebGL2 + EXT_color_buffer_half_float ou _float. Quand il est là,
+// toute l'image passe par une cible hors écran multiéchantillonnée : la toile elle-même n'a pas besoin d'antialiasing
+// (sur un écran ×3, son tampon multiéchantillonné inutile coûterait ~80 Mo et une résolution par image)
+const SONDE_FLOTTANT = (() => {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return false;
+    const ok = !!(gl.getExtension('EXT_color_buffer_half_float') || gl.getExtension('EXT_color_buffer_float'));
+    const p = gl.getExtension('WEBGL_lose_context'); if (p) p.loseContext();
+    return ok;
+  } catch (e) { return false; }
+})();
+try { rendu = new THREE.WebGLRenderer({ canvas, antialias: !SONDE_FLOTTANT, powerPreference: 'high-performance', preserveDrawingBuffer: TEST }); }
 catch (e) {
   $('#charge h1').textContent = 'La 3D ne peut pas démarrer ici';
   $('#charge p').textContent = 'Ce navigateur n’a pas accès à WebGL (accélération graphique désactivée ou non prise en charge). Essayez avec Safari ou Chrome à jour, ou réactivez l’accélération matérielle.';
   $('#charge .jauge').hidden = true; $('#charge-txt').hidden = true;
 }
-// niveau de rendu : forcé par ?niveau=, sinon choisi d'après l'appareil (captures automatiques : ultra)
-let appareil = null, NIV = NIVEAUX.haut, nomNiv = 'haut', raisonNiv = '';
+// cran de rendu (niveau + définition) : forcé par ?niveau= (et ?ratio=), sinon choisi d'après l'appareil (captures : ultra)
+let appareil = null, NIV = NIVEAUX.haut, nomNiv = 'haut', raisonNiv = '', ech = [], cran = 0, ratio = 1;
 const NIV_FORCE = NIVEAUX[Q_.get('niveau')] ? Q_.get('niveau') : (TEST ? 'ultra' : null);
+const gouv = new Gouverneur();
 if (rendu) {
   appareil = lireAppareil(rendu.getContext());
+  ech = echelle(appareil.dpr);
   // ?niveau= impose un niveau (pas de descente) ; ?depart= fixe seulement le niveau de départ (essai de la descente automatique)
-  const dep = NIVEAUX[Q_.get('depart')] ? Q_.get('depart') : null;
-  const c = NIV_FORCE ? { niveau: NIV_FORCE, raison: 'imposé' } : dep ? { niveau: dep, raison: 'départ imposé' } : choisirNiveau(appareil);
+  const dep = NIVEAUX[Q_.get('depart')] ? Q_.get('depart') : null, rq = +Q_.get('ratio') || 0;
+  const c = NIV_FORCE ? { niveau: NIV_FORCE, ratio: rq || 3, raison: 'imposé' } : dep ? { niveau: dep, ratio: rq || 3, raison: 'départ imposé' } : choisirDepart(appareil);
+  cran = indiceCran(ech, c.niveau, c.ratio);
   nomNiv = c.niveau; raisonNiv = c.raison; NIV = NIVEAUX[nomNiv];
+  ratio = Math.min(Math.max(1, appareil.dpr), c.ratio);
+  if (NIV_FORCE && rq) ratio = rq;                      // ?niveau=ultra&ratio=2 : définition imposée (même au-delà de l'écran)
+  gouv.noter(0, `départ ${nomNiv} ×${+ratio.toFixed(2)} (${raisonNiv})`);
 }
-// rendu en virgule flottante (ombre VSM, chaîne HDR de l'occlusion) : WebGL2 + EXT_color_buffer_half_float ou _float ;
-// sans eux (rare), ombre PCF douce et rendu direct
+// mémoire graphique épuisée : le navigateur retire le contexte WebGL et la toile devient vide. On repart alors un cran plus
+// bas (retenu pour la session de l'onglet) plutôt que de laisser une page blanche.
+const CLE_PLAFOND = 'knitly-3d-cran-max';
+if (rendu && !NIV_FORCE) {
+  let p = null; try { p = sessionStorage.getItem(CLE_PLAFOND); } catch (e) { p = null; }
+  const i = p ? ech.findIndex((c) => c.id === p) : -1;
+  if (i >= 0 && i < cran) {
+    cran = i; nomNiv = ech[i].niveau; NIV = NIVEAUX[nomNiv]; ratio = ech[i].ratio;
+    raisonNiv = 'mémoire graphique dépassée au cran supérieur'; gouv.noter(0, `départ abaissé à ${ech[i].id} : contexte graphique perdu au cran supérieur`);
+  }
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    const c = $('#charge'); if (c) { $('#charge .jauge').hidden = true; $('#charge-txt').hidden = true; }
+    // déjà au cran le plus bas : pas de rechargement en boucle
+    if (cran <= 0) { if (c) { c.hidden = false; $('#charge h1').textContent = 'Affichage 3D interrompu'; $('#charge p').textContent = 'La mémoire graphique de cet appareil est pleine. Fermez d’autres onglets puis rechargez la page.'; } return; }
+    try { sessionStorage.setItem(CLE_PLAFOND, ech[cran - 1].id); } catch (x) { /* stockage indisponible */ }
+    if (c) { c.hidden = false; $('#charge h1').textContent = 'Rechargement en qualité allégée'; $('#charge p').textContent = 'La mémoire graphique de cet appareil est pleine ; la 3D redémarre un cran plus bas.'; }
+    setTimeout(() => location.reload(), 1200);
+  });
+}
 const FLOTTANT = !!rendu && (rendu.extensions.has('EXT_color_buffer_half_float') || rendu.extensions.has('EXT_color_buffer_float'));
 if (!FLOTTANT) AO_OK = false;
 let RELIEF3D = RELIEF_OK && NIV.relief, AO = AO_OK && NIV.ao;
@@ -61,7 +96,6 @@ if (rendu) {
   rendu.toneMapping = THREE.AgXToneMapping; rendu.toneMappingExposure = +(Q_.get('expo') || 1.0);
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = FLOTTANT ? THREE.VSMShadowMap : THREE.PCFSoftShadowMap; rendu.shadowMap.autoUpdate = false;
 }
-let ratio = Math.min(window.devicePixelRatio || 1, NIV.ratioMax);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.004, 40);
 
@@ -84,7 +118,7 @@ function decalerCadre() {
 function taille() {
   const w = TEST ? +(Q_.get('w') || 1600) : canvas.clientWidth, h = TEST ? +(Q_.get('h') || 1200) : canvas.clientHeight;
   if (TEST) { canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
-  rendu.setPixelRatio(TEST ? 1 : ratio); rendu.setSize(w, h, false);
+  rendu.setPixelRatio(TEST ? (+Q_.get('ratio') || 1) : ratio); rendu.setSize(w, h, false);
   camera.aspect = w / h; mesurerZone(h); regleFocale(); decalerCadre(); tailleChaine(); demande();
 }
 
@@ -92,30 +126,41 @@ function taille() {
 // occlusion ambiante GTAO tirée de la profondeur (aucun rendu supplémentaire de la scène), puis tons AgX et sRGB.
 // Dans Cycles, chaque contact (bord du tricot sur le téléphone, pochette sur le sol, plis) s'assombrit de lui-même ;
 // le temps réel n'a que l'ombre de la boîte principale et l'occlusion cuite des mailles : GTAO ajoute ces contacts.
+// Tous les niveaux passent par la même cible (mêmes tons, même fond) ; seul l'occlusion est optionnelle.
 let chaine = null;
 function installerChaine() {
   const w = rendu.domElement.width, h = rendu.domElement.height;
   const dt = new THREE.DepthTexture(w, h); dt.type = THREE.UnsignedIntType;
-  const rtS = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: NIV.msaa, depthTexture: dt });
-  const rtA = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
-  const ao = new GTAOPass(scene, camera, w, h, { depthTexture: dt });
-  ao.updateGtaoMaterial({ radius: +(Q_.get('aor') || 0.02), distanceExponent: 1, thickness: 1, scale: 1, samples: NIV.aoEch || 16, screenSpaceRadius: false });
-  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-  ao.blendIntensity = +(Q_.get('aoi') || 1);
-  ao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-0.12, -0.02, -0.06), new THREE.Vector3(0.12, 0.08, 0.46)));
+  const rtS = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: dt });
   const sortie = new OutputPass(); sortie.renderToScreen = true;
-  chaine = { rtS, rtA, ao, sortie, dt };
+  chaine = { rtS, rtA: null, ao: null, sortie, dt };
+  majOcclusion();
+}
+function majOcclusion() {           // crée, règle ou retire l'occlusion selon le niveau
+  if (!chaine) return;
+  const w = rendu.domElement.width, h = rendu.domElement.height;
+  if (AO && !chaine.ao) {
+    chaine.rtA = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType });
+    const ao = new GTAOPass(scene, camera, w, h, { depthTexture: chaine.dt });
+    ao.updateGtaoMaterial({ radius: +(Q_.get('aor') || 0.02), distanceExponent: 1, thickness: 1, scale: 1, samples: NIV.aoEch || 16, screenSpaceRadius: false });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+    ao.blendIntensity = +(Q_.get('aoi') || 1);
+    ao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-0.12, -0.02, -0.06), new THREE.Vector3(0.12, 0.08, 0.46)));
+    chaine.ao = ao;
+  } else if (!AO && chaine.ao) {
+    chaine.ao.dispose(); chaine.rtA.dispose(); chaine.ao = null; chaine.rtA = null;
+  } else if (AO && chaine.ao.gtaoMaterial.defines.SAMPLES !== NIV.aoEch) chaine.ao.updateGtaoMaterial({ samples: NIV.aoEch });
 }
 function tailleChaine() {
   if (!chaine) return;
   const w = rendu.domElement.width, h = rendu.domElement.height;
-  chaine.rtS.setSize(w, h); chaine.rtA.setSize(w, h); chaine.ao.setSize(w, h);
+  chaine.rtS.setSize(w, h); if (chaine.ao) { chaine.rtA.setSize(w, h); chaine.ao.setSize(w, h); }
 }
 function dessiner() {
   if (!chaine) { rendu.setRenderTarget(null); rendu.render(scene, camera); return; }
   rendu.setRenderTarget(chaine.rtS); rendu.render(scene, camera);
-  chaine.ao.render(rendu, chaine.rtA, chaine.rtS);
-  chaine.sortie.render(rendu, null, chaine.rtA);
+  if (chaine.ao) { chaine.ao.render(rendu, chaine.rtA, chaine.rtS); chaine.sortie.render(rendu, null, chaine.rtA); }
+  else chaine.sortie.render(rendu, null, chaine.rtS);
 }
 let focaleMm = 52;
 function regleFocale() {
@@ -503,22 +548,49 @@ function boucle() {
   }
 }
 
-// ------------------------------------------------------------------ niveau de rendu : mesure et descente
-// au démarrage on rend une quarantaine d'images identiques (invisible) pour mesurer ; ensuite la mesure continue pendant
-// le défilement et la rotation. Sous ~40 images/s (médiane), on descend d'un niveau ; jamais de remontée automatique.
+// ------------------------------------------------------------------ cran de rendu : mesure et descente
+// au démarrage on rend une quarantaine d'images ; ensuite la mesure continue pendant le défilement et la rotation.
+// Avant le premier geste, Safari peut limiter l'animation à 30 images/s (cadre intégré non touché) : on ne descend alors
+// que sous 20 images/s. Après : sous 40 images/s on descend d'un cran ; si la descente ne gagne rien, c'était une limite
+// du navigateur (économie d'énergie, chaleur) et on remonte. Jamais de remontée « pour essayer ».
 const mesure = new Mesure(); let chauffe = 0, attenteNiv = 0;
 document.addEventListener('visibilitychange', () => mesure.vider());
+for (const ev of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+  window.addEventListener(ev, () => {
+    if (gouv.interagi) return;
+    // le premier geste lève la limite du cadre non touché : les images d'avant ne disent rien de la puce
+    gouv.interagi = true; mesure.vider(); gouv.noter(performance.now(), 'premier geste');
+  }, { capture: true, passive: true });
+}
 const banc = { continu: false, prec: 0, intervalles: [], actif: false };
-const chargement = { premiere_ms: null, complet_ms: null, octets: 0 };
+const chargement = { premiere_ms: null, complet_ms: null, octets: 0, etapes: [] };
+const etape = (n) => chargement.etapes.push([n, Math.round(performance.now())]);
 function surveillerNiveau(now) {
   if (TEST || NIV_FORCE || banc.actif || now < attenteNiv) return;
-  const s = mesure.stats(60); if (!s) return;
-  const seuil = NIV.ordre >= 2 ? 25 : 33;
-  if (s.mediane > seuil && NIV.ordre > 0) { appliquerNiveau(ORDRE[NIV.ordre - 1], `mesuré : ${(1000 / s.mediane).toFixed(0)} images/s`); attenteNiv = now + 2500; }
+  const s = mesure.stats(60);
+  const d = gouv.decider(s, cran); if (!d) return;
+  const ips = (1000 / s.mediane).toFixed(0);
+  if (d === 'descendre') {
+    gouv.de = cran;
+    appliquerCran(cran - 1, `mesuré : ${ips} images/s`);
+    gouv.noter(now, `descente vers ${ech[cran].id} : ${ips} images/s mesurées`);
+  } else {
+    appliquerCran(gouv.de, `limite du navigateur à ${ips} images/s : qualité conservée`);
+    gouv.noter(now, `remontée vers ${ech[cran].id} : la descente n'a rien gagné (${ips} images/s), limite du navigateur`);
+  }
+  attenteNiv = now + 2500;
 }
-function appliquerNiveau(nom, raison) {
+function appliquerCran(i, raison) {
+  cran = Math.max(0, Math.min(ech.length - 1, i));
+  appliquerConfig(ech[cran].niveau, ech[cran].ratio, raison);
+}
+// niveau + définition, hors échelle possible (banc d'essai : suréchantillonnage sur un écran ×1)
+function appliquerConfig(nom, r, raison, aa = 4) {
   nomNiv = nom; raisonNiv = raison; NIV = NIVEAUX[nom]; mesure.vider();
-  ratio = Math.min(window.devicePixelRatio || 1, NIV.ratioMax);
+  ratio = r;
+  // multiéchantillonnage de la cible : 4 par défaut ; le banc essaie 2 sur les écrans ×3 (deux fois moins de mémoire)
+  if (chaine && chaine.rtS.samples !== aa) { chaine.rtS.samples = aa; chaine.rtS.dispose(); }
+  if (RELIEF_OK && NIV.relief && !meshes.relief && creerRelief) creerRelief();
   RELIEF3D = RELIEF_OK && NIV.relief && !!meshes.relief;
   if (meshes.relief) {
     meshes.relief.visible = RELIEF3D;
@@ -526,13 +598,25 @@ function appliquerNiveau(nom, raison) {
   }
   if (dl && dl.shadow.mapSize.x !== NIV.ombre) { dl.shadow.mapSize.set(NIV.ombre, NIV.ombre); dl.shadow.blurSamples = NIV.ombreEch; if (dl.shadow.map) { dl.shadow.map.dispose(); dl.shadow.map = null; } }
   AO = AO_OK && NIV.ao;
-  if (!AO && chaine) { chaine.rtS.dispose(); chaine.rtA.dispose(); chaine.ao.dispose(); chaine.dt.dispose(); chaine = null; }
-  else if (AO && !chaine) installerChaine();
+  majOcclusion();
   taille(); rendu.shadowMap.needsUpdate = true; afficherNiveau(); demande();
 }
+let creerRelief = null;
+const reglages = {};            // réglages de calibrage appliqués (rejoués sur le relief s'il est créé plus tard)
 function afficherNiveau() {
   const el = $('#niveau'); if (!el) return;
-  el.textContent = `Niveau de rendu : ${nomNiv} (${raisonNiv})${appareil && appareil.gpu ? ' · ' + appareil.gpu : ''}`;
+  el.textContent = `Niveau de rendu : ${nomNiv}, définition ×${+ratio.toFixed(2)} (${raisonNiv})${appareil && appareil.gpu ? ' · ' + appareil.gpu : ''}`;
+}
+// mémoire graphique occupée par l'image (estimation : la toile et les cibles de rendu, les ombres, les textures du tricot)
+function memoireEstimee() {
+  const w = rendu.domElement.width, h = rendu.domElement.height, px = w * h;
+  const toile = px * 4 * 2 + px * 4 * (SONDE_FLOTTANT ? 0 : 4 * 2);       // tampons affiché et en cours (+ multiéchantillonnage sans chaîne)
+  const cibles = chaine ? px * (4 * (8 + 4) + 8 + 4) + (chaine.ao ? px * (8 + 4 + 4) : 0) : 0;
+  const ombre = dl ? NIV.ombre * NIV.ombre * 8 * (FLOTTANT ? 2 : 0.5) : 0;
+  const textures = 2 * 1024 * 1024 * 4 * 4 / 3;                            // tricot : normales + données, mipmaps compris
+  const total = toile + cibles + ombre + textures;
+  const mo = (x) => +(x / 1048576).toFixed(1);
+  return { total_mo: mo(total), toile_mo: mo(toile), cibles_mo: mo(cibles), ombre_mo: mo(ombre), textures_mo: mo(textures), geometries: rendu.info.memory.geometries, textures_n: rendu.info.memory.textures };
 }
 
 // ------------------------------------------------------------------ relief réel : niveau de détail selon la distance
@@ -560,11 +644,13 @@ function masquerAide() { if (!aideVue) { aideVue = true; majChrono.ph = null; if
 async function demarrer() {
   const charge = { recu: 0, total: 0 };
   const prog = (n) => { charge.recu += n; const p = charge.total ? Math.min(99, charge.recu / charge.total * 100) : 0; $('#charge-barre').style.width = p.toFixed(1) + '%'; $('#charge-txt').textContent = `${(charge.recu / 1048576).toFixed(1)} Mo sur ${(charge.total / 1048576).toFixed(1)} Mo`; };
+  etape('programme prêt');
   const sc = await (await fetch('scene.json')).json();
+  etape('scene.json');
   NF = sc.images; poses = sc.telephone.poses;
   charge.total = sc.morceaux.reduce((s, m) => s + m.octets, 0) + 260000 + 20000 + 175000 + 2200000;
   taille(); vue('ensemble', sc, true);
-  if (AO) installerChaine();
+  if (FLOTTANT) installerChaine();
   const dl_ = studio(sc.studio); dl = dl_;
   const uOmbre = { value: ombres.base[0] };     // tricot et téléphone : part de la boîte principale dans l'éclairage reçu (recalé sur Cycles)
   // sol papier crème
@@ -578,15 +664,18 @@ async function demarrer() {
   // cartes du tricot, topologie, relief écrasé, téléphone : en parallèle
   const tl = new THREE.TextureLoader();
   const tex = (u) => new Promise((ok, ko) => tl.load(u, (t) => { prog(1100000); ok(t); }, undefined, ko));
+  // premier morceau de l'animation demandé en même temps (il faut aussi pour la première image)
+  const m0 = sc.morceaux[0], p0 = telecharger(m0.fichier, prog);
   const [tN, tD, topoB, ecrB, telB] = await Promise.all([
     tex('tricot_normale.webp'), tex('tricot_donnees.webp'),
     telecharger('topo.png', prog), telecharger('ecrase.png', prog), telecharger('telephone.png', prog)]);
+  etape('textures et téléphone reçus');
   for (const t of [tN, tD]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = rendu.capabilities.getMaxAnisotropy(); }
   const topo = await conteneur(topoB), ecr = (await conteneur(ecrB)).ecrase, glb = (await conteneur(telB)).glb;
   const Q = new Uint16Array(sc.images * sc.sommets * 3);
   // premier morceau (l'animation peut commencer), les suivants en arrière-plan
-  const m0 = sc.morceaux[0];
-  decoderMorceau(Q, (await conteneur(await telecharger(m0.fichier, prog))).plans, m0.debut, m0.fin, sc.sommets); dispo = m0.fin;
+  const b0 = await p0; etape('animation 1/4 reçue');
+  decoderMorceau(Q, (await conteneur(b0)).plans, m0.debut, m0.fin, sc.sommets); dispo = m0.fin; etape('animation 1/4 décodée');
   poche = new Pochette(sc, topo, ecr, Q);
   const T = sc.tricot, texs = { normale: tN, donnees: tD };
   const mD = matiereTricot(T, texs, { ombre: uOmbre }), mE = matiereTricot(T, texs, { envers: true, ombre: uOmbre });
@@ -598,15 +687,20 @@ async function demarrer() {
   for (const m of [meshes.endroit, meshes.envers, ...meshes.cordons]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   meshes.envers.castShadow = false;
   visables.push(meshes.endroit, ...meshes.cordons);
-  if (RELIEF3D) {
-    // relief réel : la coque moyenne ne sert plus qu'à l'ombre portée (calque 1, vu par la caméra de l'ombre seulement)
+  // relief réel : la coque moyenne ne sert plus qu'à l'ombre portée (calque 1, vu par la caméra de l'ombre seulement).
+  // Créé au démarrage si le niveau le prévoit, sinon à la première montée vers un niveau qui l'utilise (banc d'essai)
+  creerRelief = () => {
+    if (meshes.relief) return;
     mR = matiereTricot(T, texs, { ombre: uOmbre, relief3d: { poche } });
     meshes.relief = new THREE.Mesh(poche.geoRelief(), mR);
     meshes.relief.frustumCulled = false; meshes.relief.receiveShadow = true; meshes.relief.castShadow = false; scene.add(meshes.relief);
-    meshes.endroit.layers.set(1); dl.shadow.camera.layers.enable(1);
+    dl.shadow.camera.layers.enable(1);
     meshes.relief.material.userData.u.uLod.value = 6;
-  }
+    for (const [k, v] of Object.entries(reglages)) if (['mult', 'sat', 'alb', 'spec', 'sheen', 'rough', 'aopow', 'cav', 'cavbas', 'ao', 'nrm'].includes(k)) regler({ [k]: v });
+  };
+  if (RELIEF3D) { creerRelief(); meshes.endroit.layers.set(1); }
   // téléphone GEOM 2 (GLB exporté de Blender)
+  etape('tricot prêt');
   const g = await new Promise((ok, ko) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(glb.buffer, '', ok, ko));
   tel = new THREE.Group(); tel.add(g.scene); scene.add(tel);
   tel.updateMatrixWorld(true); telBoite = new THREE.Box3().setFromObject(g.scene);
@@ -616,6 +710,9 @@ async function demarrer() {
     o.castShadow = true; o.receiveShadow = true; visables.push(o);
     const m = o.material;
     telM[m.name] = m;
+    // anisotropie exportée de Blender (intensité ≈ 0,01, invisible) sur des maillages sans UV ni tangentes :
+    // three.js déduit alors un repère tangent indéfini et produit des pixels noirs sur le bord des bagues d'objectif
+    if (m.anisotropy > 0 && !o.geometry.attributes.uv && !o.geometry.attributes.tangent) m.anisotropy = 0;
     if (m.name.startsWith('alu_anodise')) { m.color.copy(ALU); m.metalness = 1; m.roughness = 0.39; }
     // le grain procédural de Blender (rugosité 0,30-0,38) n'est pas exporté : glTF écrit 1,0
     if (m.name.startsWith('verre_depoli')) { m.roughness = 0.34; m.specularIntensity = 1.0; m.ior = 1.52; }
@@ -647,6 +744,7 @@ async function demarrer() {
   chauffe = 40; afficherNiveau(); chargement.premiere_ms = Math.round(performance.now());
   const regler = (o) => {
     for (const [k, v] of Object.entries(o)) {
+      reglages[k] = v;
       if (k === 'mult') for (const m of [...faces(), mE]) m.userData.u.uMult.value.set(...v);
       if (k === 'verre') { const m = telM.verre_depoli_bleu; Object.assign(m, v); m.needsUpdate = true; }
       if (k === 'sat') for (const m of [...faces(), mE]) m.userData.u.uSat.value = v;
@@ -684,11 +782,11 @@ async function demarrer() {
     focaleMm = foc; regleFocale(); const c = B(...cib), sp = new THREE.Spherical().setFromVector3(B(...pos).sub(c));
     rig.cible.copy(c); cur.cible.copy(c); rig.th = cur.th = sp.theta; rig.ph = cur.ph = sp.phi; rig.d = cur.d = sp.radius; demande();
   };
-  window.__knit = { meshes, tel, pose: poseTelephone, relief, regler, orbite, camB, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats, niveau: () => ({ nom: nomNiv, raison: raisonNiv, appareil, mesure: mesure.stats(120) }), appliquerNiveau };
+  window.__knit = { meshes, tel, pose: poseTelephone, relief, regler, orbite, camB, cible: cibleT, etat: () => ({ tAnim, tCible, dispo, mode, th: cur.th, ph: cur.ph, d: cur.d, fps: stats.fps, ms: stats.ms, ratio: rendu.getPixelRatio() }), pret: true, poche, scene, camera, rendu, vue: (n) => vue(n, sc, true), t: (x) => { tCible = x; tAnim = x; }, dispo: () => dispo, stats, niveau: () => ({ nom: nomNiv, ratio, cran: ech[cran] && ech[cran].id, raison: raisonNiv, appareil, mesure: mesure.stats(120), journal: gouv.journal, interagi: gouv.interagi, plafond: gouv.plafond }), appliquerCran, appliquerConfig, memoire: memoireEstimee, echelle: ech, T3: THREE };
   demande();
   for (const m of sc.morceaux.slice(1)) {
     const plans = (await conteneur(await telecharger(m.fichier, prog))).plans;
-    decoderMorceau(Q, plans, m.debut, m.fin, sc.sommets); dispo = m.fin; majChrono(); demande();
+    decoderMorceau(Q, plans, m.debut, m.fin, sc.sommets); dispo = m.fin; majChrono(); demande(); etape(`animation jusqu'à l'image ${m.fin}`);
   }
   window.__knit.complet = true; chargement.complet_ms = Math.round(performance.now()); chargement.octets = charge.recu;
   if (TEST && Q_.has('t')) { tCible = tAnim = +Q_.get('t'); poche.t = -1; }
@@ -706,12 +804,69 @@ function allerObjectifs() {      // banc d'essai seulement : bloc photo du tél�
   rig.cible.copy(new THREE.Box3().setFromObject(pl).getCenter(new THREE.Vector3())); rig.d = 0.075; rig.ph = 0.7; borner(); demande();
 }
 
+// ------------------------------------------------------------------ captures à vue fixe (banc d'essai)
+// Même caméra (repère Blender), même image de l'animation, même lumière, même cadre 4:3 que les rendus Cycles de
+// référence, quel que soit l'écran : seule la définition (pixels par point) dépend du cran essayé.
+const VUES_FIXES = {
+  heros: { t: 227, cam: null },
+  mailles: { t: 291, cam: [[5.763, -31.87412, 8.573093], [2.0, -26.5, 1.025997], 70] },
+  objectifs: { t: 291, cam: [[1.805332, -22.018618, 7.162368], [-1.155577, -17.79, -0.21], 85] },
+};
+const CAPTURE_CSS = [520, 390];
+function capturerVue(nom) {
+  const v = VUES_FIXES[nom], h = SC.vues.heros, cam = v.cam || [h.pos, h.cible, h.focale];
+  const avant = { focale: focaleMm, rig: { th: rig.th, ph: rig.ph, d: rig.d, cible: rig.cible.clone() }, cur: { th: cur.th, ph: cur.ph, d: cur.d, cible: cur.cible.clone() }, tC: tCible, tA: tAnim, ens: ensemble.copie };
+  // image fixe : toile à la taille de capture, sans décalage pour l'interface
+  rendu.setPixelRatio(ratio); rendu.setSize(CAPTURE_CSS[0], CAPTURE_CSS[1], false); tailleChaine();
+  camera.aspect = CAPTURE_CSS[0] / CAPTURE_CSS[1]; camera.clearViewOffset();
+  focaleMm = cam[2]; regleFocale();
+  const c = B(...cam[1]), sp = new THREE.Spherical().setFromVector3(B(...cam[0]).sub(c));
+  rig.cible.copy(c); cur.cible.copy(c); rig.th = cur.th = sp.theta; rig.ph = cur.ph = sp.phi; rig.d = cur.d = sp.radius;
+  placerCamera(0); camera.updateMatrixWorld();
+  tCible = tAnim = v.t; poche.evaluer(v.t, dispo); poseTelephone(v.t); tel.updateMatrixWorld(true);
+  rendu.shadowMap.needsUpdate = true; majRelief();
+  dessiner(); rendu.shadowMap.needsUpdate = true; dessiner();
+  const w = rendu.domElement.width, hh = rendu.domElement.height;
+  const url = rendu.domElement.toDataURL('image/jpeg', 0.92);
+  // retour à l'état d'avant
+  focaleMm = avant.focale; Object.assign(rig, avant.rig); Object.assign(cur, avant.cur); rig.cible = avant.rig.cible; cur.cible = avant.cur.cible;
+  tCible = avant.tC; tAnim = avant.tA; poche.t = -1; ensemble.copie = avant.ens;
+  taille(); poche.evaluer(tAnim, dispo); poseTelephone(tAnim); rendu.shadowMap.needsUpdate = true; demande();
+  const bin = atob(url.slice(url.indexOf(',') + 1)), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return { blob: new Blob([u8], { type: 'image/jpeg' }), w, h: hh };
+}
+// crans essayés par le banc : toute l'échelle de l'appareil ; sur un écran ×1, en plus, ultra calculé en ×2
+// (suréchantillonnage : plus de détail dans les mailles lointaines, si la carte graphique le permet)
+function balayage() {
+  const l = ech.map((c) => ({ ...c }));
+  if (Math.max(1, appareil.dpr) < 2) l.push({ niveau: 'ultra', ratio: 2, id: 'ultra ×2 (suréchantillonné)' });
+  // juste avant ultra ×3 (même définition, bords un peu moins lissés) : le choix du « plus beau cran fluide » reste juste
+  if (appareil.dpr >= 2.9 && l[l.length - 1].id === 'ultra ×3') l.splice(l.length - 1, 0, { niveau: 'ultra', ratio: 3, aa: 2, id: 'ultra ×3, antialiasing ×2' });
+  return l;
+}
+// services de claude.ai (base, stockage de fichiers) : absents hors de la visionneuse
+async function service(nom) {
+  try {
+    const use = window.claude && typeof window.claude.use === 'function' ? window.claude.use(nom) : null;
+    return use ? await Promise.race([use, new Promise((ok) => setTimeout(() => ok(null), 10000))]) : null;
+  } catch (e) { return null; }
+}
+const ressources = () => {
+  try {
+    return performance.getEntriesByType('resource').filter((e) => !/^data:|^blob:/.test(e.name)).map((e) => ({
+      fichier: decodeURIComponent(e.name.split('?')[0].split('/').pop() || e.name).slice(0, 60),
+      debut_ms: Math.round(e.startTime), fin_ms: Math.round(e.responseEnd), octets: e.encodedBodySize || e.transferSize || 0,
+    })).slice(0, 40);
+  } catch (e) { return []; }
+};
+
 // ------------------------------------------------------------------ banc d'essai
 function installerBanc() {
-  const res = $('#banc-res'), bt = $('#banc');
+  const res = $('#banc-res'), bt = $('#banc'), btC = $('#banc-complet'), voile = $('#banc-voile');
   const k = {
-    intervalles: banc.intervalles, nf: NF, rig, rendu, appareil, chargement,
-    niveau: () => ({ nom: nomNiv, raison: raisonNiv }),
+    intervalles: banc.intervalles, nf: NF, rig, rendu, appareil, chargement, court: Q_.get('banc') === 'court',
+    niveau: () => ({ nom: nomNiv, ratio: +ratio.toFixed(2), raison: raisonNiv, journal: gouv.journal.slice() }),
     continu: (b) => { banc.continu = b; banc.prec = 0; },
     sauver: () => ({ mode, tCible, th: rig.th, ph: rig.ph, d: rig.d, cible: rig.cible.clone(), y: window.scrollY }),
     preparer: () => { banc.actif = true; if (mode !== 'libre') changerMode('libre'); },
@@ -719,53 +874,106 @@ function installerBanc() {
       banc.actif = false; rig.th = e.th; rig.ph = e.ph; rig.d = e.d; rig.cible.copy(e.cible); tCible = e.tCible;
       if (e.mode !== mode) { changerMode.y = e.y; changerMode(e.mode); } demande();
     },
-    vue: (n) => window.__vue && window.__vue(n), t: (x) => { k.nf = NF; tCible = x; demande(); },
+    vue: (n) => window.__vue && window.__vue(n), t: (x, immediat) => { k.nf = NF; tCible = x; if (immediat) tAnim = x; demande(); },
     mailles: allerMailles, objectifs: allerObjectifs,
+    appliquer: (c) => appliquerConfig(c.niveau, c.ratio, 'banc d’essai', c.aa || 4),
+    balayage, capturer: async (v) => capturerVue(v), memoire: memoireEstimee, ressources,
+    toile: () => [rendu.domElement.width, rendu.domElement.height],
   };
+  const bouton = (txt, cls, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.addEventListener('click', f); return b; };
+  const question = (cle, txt, choix, ressenti, surChoix) => {
+    const d = document.createElement('div'); d.style.marginTop = '8px';
+    const q = document.createElement('div'); q.textContent = txt; d.append(q);
+    for (const [v, l] of choix) {
+      const b = bouton(l, 'choix', () => { ressenti[cle] = v; for (const x of d.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); if (surChoix) surChoix(); });
+      b.setAttribute('aria-pressed', 'false'); d.append(b);
+    }
+    res.append(d);
+  };
+  const OUINON = [['ok', 'Oui'], ['probleme', 'Non']];
+
+  // test rapide : au cran en cours
   bt.addEventListener('click', async () => {
     if (!poche || banc.actif) return;
-    bt.disabled = true; res.hidden = false; res.replaceChildren();
-    const ligne = (t) => { res.textContent = t; };
-    const segs = await lancerBanc(k, ligne);
-    // ressenti : ce que la machine ne peut pas mesurer (gestes au doigt)
+    bt.disabled = true; btC.disabled = true; res.hidden = false; res.replaceChildren();
+    const segs = await lancerBanc(k, (t) => { res.textContent = t; });
     const ressenti = { rotation_sans_defilement: null, pincement_zoom: null };
-    const r0 = rapport(k, segs, ressenti);
     res.replaceChildren();
-    const pre = document.createElement('div'); pre.textContent = texteRapport(r0); res.append(pre);
-    const question = (cle, txt) => {
-      const d = document.createElement('div'); d.style.marginTop = '8px';
-      const q = document.createElement('div'); q.textContent = txt; d.append(q);
-      for (const [v, l] of [['ok', 'Oui'], ['probleme', 'Non']]) {
-        const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.className = 'choix'; b.setAttribute('aria-pressed', 'false');
-        b.addEventListener('click', () => { ressenti[cle] = v; for (const x of d.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); });
-        d.append(b);
-      }
-      res.append(d);
-    };
+    const pre = document.createElement('div'); pre.textContent = texteRapport(rapport(k, segs, ressenti)); res.append(pre);
     if (appareil && appareil.tactile) {
-      question('rotation_sans_defilement', 'En glissant sur le côté, le produit tourne sans faire défiler la page ?');
-      question('pincement_zoom', 'Le pincement à deux doigts zoome correctement ?');
+      question('rotation_sans_defilement', 'En glissant sur le côté, le produit tourne sans faire défiler la page ?', OUINON, ressenti);
+      question('pincement_zoom', 'Le pincement à deux doigts zoome correctement ?', OUINON, ressenti);
     }
-    const act = document.createElement('div'); act.style.marginTop = '10px'; act.style.display = 'flex'; act.style.gap = '8px'; act.style.flexWrap = 'wrap';
+    const act = document.createElement('div'); act.className = 'actions';
     const etat = document.createElement('div'); etat.style.marginTop = '6px';
-    const envoyer = document.createElement('button'); envoyer.type = 'button'; envoyer.className = 'action'; envoyer.textContent = 'Enregistrer le rapport';
-    const copier = document.createElement('button'); copier.type = 'button'; copier.className = 'action'; copier.textContent = 'Copier le rapport';
-    envoyer.addEventListener('click', async () => {
+    const envoyer = bouton('Enregistrer le rapport', 'action', async () => {
       envoyer.disabled = true; etat.textContent = 'Enregistrement…';
-      try {
-        const use = window.claude && typeof window.claude.use === 'function' ? window.claude.use('db') : null;
-        const db = use ? await Promise.race([use, new Promise((ok) => setTimeout(() => ok(null), 10000))]) : null;
-        if (!db) { etat.textContent = 'Enregistrement indisponible ici (page ouverte hors de claude.ai) : utilisez « Copier le rapport ».'; envoyer.disabled = false; return; }
-        await db.collection('rapports').add(rapport(k, segs, ressenti));
-        etat.textContent = 'Rapport enregistré. Merci.';
-      } catch (e) { etat.textContent = 'Enregistrement refusé : ' + (e && (e.code || e.message) || 'erreur'); envoyer.disabled = false; }
+      const db = await service('db');
+      if (!db) { etat.textContent = 'Enregistrement indisponible ici (page ouverte hors de claude.ai) : utilisez « Copier le rapport ».'; envoyer.disabled = false; return; }
+      try { await db.collection('rapports').add(rapport(k, segs, ressenti)); etat.textContent = 'Rapport enregistré. Merci.'; }
+      catch (e) { etat.textContent = 'Enregistrement refusé : ' + (e && (e.code || e.message) || 'erreur'); envoyer.disabled = false; }
     });
-    copier.addEventListener('click', async () => {
+    const copier = bouton('Copier le rapport', 'action', async () => {
       try { await navigator.clipboard.writeText(JSON.stringify(rapport(k, segs, ressenti), null, 1)); etat.textContent = 'Rapport copié.'; }
       catch (e) { etat.textContent = 'Copie impossible dans ce navigateur.'; }
     });
     act.append(envoyer, copier); res.append(act, etat);
-    bt.disabled = false; bt.textContent = 'Refaire le test';
+    bt.disabled = false; btC.disabled = false; bt.textContent = 'Refaire le test rapide';
+  });
+
+  // banc complet : tous les crans, captures, 5 minutes au cran retenu ; enregistré tout seul à la fin
+  btC.addEventListener('click', async () => {
+    if (!poche || banc.actif || dispo < NF) return;
+    bt.disabled = true; btC.disabled = true; res.hidden = false; res.replaceChildren();
+    $('#panneau').hidden = true; $('#infos').setAttribute('aria-expanded', 'false');
+    voile.hidden = false;
+    let verrou = null;
+    try { if (navigator.wakeLock) verrou = await navigator.wakeLock.request('screen'); } catch (e) { verrou = null; }
+    $('#voile-ecran').textContent = verrou ? 'L’écran reste allumé pendant le test.' : 'Si l’écran s’assombrit, touchez-le : le test continue.';
+    const fmt = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}` : `${s} s`; };
+    const r = await lancerBancComplet(k, (texte, f, reste) => {
+      $('#voile-etape').textContent = texte; $('#voile-barre').style.width = (f * 100).toFixed(1) + '%';
+      $('#voile-reste').textContent = reste > 0 ? `environ ${fmt(reste)} restantes` : '';
+    });
+    try { if (verrou) await verrou.release(); } catch (e) { /* déjà relâché */ }
+    window.__banc = r;            // essais automatiques : lecture du résultat et des captures
+    voile.hidden = true;
+    // la page continue au cran retenu
+    const c = balayage().find((x) => x.id === r.choix);
+    if (c) { const i = ech.findIndex((x) => x.id === c.id); if (i >= 0) appliquerCran(i, 'retenu par le banc d’essai'); else appliquerConfig(c.niveau, c.ratio, 'retenu par le banc d’essai', c.aa || 4); }
+    gouv.noter(performance.now(), `banc complet : cran retenu ${r.choix}`);
+    $('#panneau').hidden = false; $('#infos').setAttribute('aria-expanded', 'true');
+    const ressenti = { chaleur: null };
+    res.replaceChildren();
+    const pre = document.createElement('div'); pre.textContent = texteComplet(rapportComplet(k, r, ressenti)); res.append(pre);
+    const etat = document.createElement('div'); etat.style.marginTop = '6px';
+    let ref = null;
+    question('chaleur', 'Après le test, l’appareil est :', [['froid', 'Froid'], ['tiede', 'Tiède'], ['chaud', 'Chaud']], ressenti, async () => {
+      if (ref) { try { await ref.update({ ressenti }); etat.textContent = 'Réponse enregistrée. Merci.'; } catch (e) { /* le rapport reste enregistré */ } }
+    });
+    const act = document.createElement('div'); act.className = 'actions';
+    act.append(bouton('Copier le rapport', 'action', async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(rapportComplet(k, r, ressenti), null, 1)); etat.textContent = 'Rapport copié.'; }
+      catch (e) { etat.textContent = 'Copie impossible dans ce navigateur.'; }
+    }));
+    res.append(act, etat);
+    bt.disabled = false; btC.disabled = false; btC.textContent = 'Refaire le banc complet';
+    // enregistrement : le rapport d'abord (petit), puis les captures une à une
+    etat.textContent = 'Enregistrement du rapport…';
+    const db = await service('db');
+    if (!db) { etat.textContent = 'Enregistrement indisponible ici (page ouverte hors de claude.ai) : utilisez « Copier le rapport ».'; return; }
+    try { ref = await db.collection('rapports').add(rapportComplet(k, r, ressenti)); }
+    catch (e) { etat.textContent = 'Enregistrement refusé : ' + (e && (e.code || e.message) || 'erreur'); return; }
+    const sto = await service('assets'), caps = r.captures.filter((x) => x.blob), ids = [];
+    if (!sto) { etat.textContent = 'Rapport enregistré. Les captures n’ont pas pu être stockées ici.'; return; }
+    for (const [i, x] of caps.entries()) {
+      etat.textContent = `Rapport enregistré. Envoi des captures ${i + 1} sur ${caps.length}…`;
+      try { const u = await sto.upload(x.blob, { type: 'image/jpeg' }); ids.push({ vue: x.vue, cran: x.cran, w: x.w, h: x.h, id: u.id, octets: u.sizeBytes }); }
+      catch (e) { ids.push({ vue: x.vue, cran: x.cran, erreur: String(e && (e.code || e.message) || 'erreur') }); }
+    }
+    try { await ref.update({ fichiers_captures: ids }); } catch (e) { /* les captures restent dans le stockage */ }
+    const ok = ids.filter((x) => x.id).length;
+    etat.textContent = `Rapport et ${ok} capture${ok > 1 ? 's' : ''} sur ${caps.length} enregistrés. Merci.`;
   });
 }
 
