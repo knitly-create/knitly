@@ -1,60 +1,74 @@
-# Lina — ambassadrice virtuelle de Knitly
+# Lina — ambassadrice virtuelle officielle de Knitly
 
-Visage choisi officiellement le 14/12/2026 par la fondatrice (direction n° 2 sur 3).
-Ce qui plaît : son **naturel**. Elle ressemble à une vraie personne. On ne l'embellit pas et on ne retouche pas ses traits.
+**Statut : validée et verrouillée le 14/12/2026 par la fondatrice.**
+Son apparence ne change pas sans l'autorisation écrite de la fondatrice : visage, cheveux, couleur, coupe, maquillage plus marqué, lunettes, silhouette, âge.
 
-Statut : **visage validé**. Fiche personnage générée le 14/12/2026 (dossier `fiche-personnage/`), **en attente de validation** avant toute campagne ou photo du site.
+Ce qui a été choisi chez elle : son **naturel**. Elle ressemble à une vraie personne. On ne l'embellit pas et on ne retouche pas ses traits.
 
-## 1. Image de référence (à ne jamais modifier)
+## 1. Références définitives
 
-`lina-reference-visage.jpg` : 1856 × 2304, générée le 14/12/2026 avec Nano Banana Pro (Gemini, modèle `gemini-3-pro-image`). Empreinte sha256 : `d076236b4260c9af…`.
-Description d'origine : `prompt-0-portrait-origine.txt`.
+Dossier `references/`. Ces fichiers ne sont jamais modifiés, recadrés ni remplacés. Les empreintes sont dans `references/SHA256SUMS` (vérification : `sha256sum -c SHA256SUMS`).
 
-**Chaque nouvelle image de Lina est générée avec cette photo jointe comme référence**, jamais à partir du texte seul.
+| Fichier | Rôle |
+|---|---|
+| `01-lina-reference-visage.jpg` | **Référence maîtresse** : portrait en rue, trench beige |
+| `02-lina-face.jpg` | Vue de face, studio |
+| `03-lina-trois-quarts.jpg` | Vue de trois-quarts, studio |
+| `04-lina-profil.jpg` | Profil, studio |
+| `05-lina-en-pied.jpg` | Silhouette en pied, studio |
+| `00-lina-planche.jpg` | Planche récapitulative des 5 images |
 
-## 2. Ce qui ne change jamais
+Toutes ont été générées avec Nano Banana Pro (Gemini, modèle `gemini-3-pro-image`), en 2K.
 
-| Élément | Valeur fixe |
+## 2. Visage
+
+| Trait | Description fixe |
 |---|---|
 | Âge apparent | 29 ans |
 | Origine | Métisse |
-| Teint | Olive doré clair, rougeur rosée naturelle sur les joues, légères taches de rousseur |
-| Yeux | En amande, **vert-noisette clair** |
-| Sourcils | Naturels, doux, légèrement arqués |
-| Nez | Droit, pointe légèrement arrondie |
-| Lèvres | Pleines, arc de Cupidon bien dessiné, nude rosé |
-| Visage | Ovale, pommettes hautes, mâchoire nette, asymétrie naturelle |
-| Cheveux | **Carré long brun chocolat**, lisse, aux clavicules, raie sur le côté (à sa gauche), pointes avec un léger mouvement |
-| Bijoux | Anneaux dorés moyens |
-| Lunettes | Aucune pour le moment |
+| Forme | Ovale, pommettes hautes, mâchoire nette, menton fin, asymétrie naturelle |
+| Yeux | En amande, **vert-noisette clair**, regard calme, paupière légèrement couvrante |
+| Sourcils | Naturels, brun foncé, moyennement épais, légèrement arqués |
+| Nez | Droit et fin, pointe légèrement arrondie |
+| Lèvres | Pleines, arc de Cupidon bien dessiné, lèvre inférieure un peu plus pleine, teinte nude rosé |
+| Peau | Olive doré clair, rougeur rosée sur les pommettes, **légères taches de rousseur** sur le nez et les joues, grain de peau visible, pas de grain de beauté marqué |
 
-## 3. Maquillage
+## 3. Cheveux
 
-Légèrement travaillé mais naturel : un peu de mascara, sourcils brossés, lèvres nude rosé avec un léger brillant, peau lumineuse. Jamais d'effet « lissé IA ».
+Carré long lisse qui tombe aux clavicules. Brun chocolat avec de discrets reflets chauds. **Raie sur le côté gauche** (sa gauche). Les pointes ont un léger mouvement, avec quelques mèches folles naturelles.
 
-## 4. Style
+## 4. Morphologie
 
-Chic parisien moderne : trench beige, maille noire fine, pantalon large encre, mocassins noirs. Palette : encre, crème, beige, camel. La pochette sera le point de couleur, mais seulement une fois les photos de référence des vraies pochettes reçues.
+Environ 1,70 m. Silhouette fine et naturelle, épaules droites. Posture droite et détendue. Mains fines, ongles courts nude.
 
-## 5. Règles de production
+## 5. Signes constants
 
-1. La photo de référence est jointe à chaque génération.
-2. Chaque image est comparée à la référence (forme du visage, yeux, nez, lèvres, teint, cheveux, raie). Toute image où elle a changé est écartée.
-3. On ne l'embellit pas, on ne l'amincit pas, on ne la rajeunit pas.
-4. Aucune image avec une pochette avant réception des photos de référence des vraies pochettes. Rien d'inventé sur le produit.
-5. Elle est présentée comme ambassadrice virtuelle (transparence).
+- Anneaux dorés moyens : c'est son bijou signature.
+- Pas de lunettes.
+- Pas de tatouage visible, pas d'autre piercing que les oreilles.
 
-## 6. Fiche personnage (générée le 14/12/2026, à valider)
+## 6. Maquillage
 
-| Vue | Description | Format |
-|---|---|---|
-| Face | `prompt-1-face.txt` | 4:5 |
-| Trois-quarts | `prompt-2-trois-quarts.txt` | 4:5 |
-| Profil | `prompt-3-profil.txt` | 4:5 |
-| En pied | `prompt-4-en-pied.txt` | 2:3 |
+Légèrement travaillé mais naturel : un peu de mascara, sourcils brossés, lèvres nude rosé avec un léger brillant, peau lumineuse mais réelle. Jamais d'effet « peau lissée » ni de faux cils marqués.
 
-Fond de studio gris chaud uni, lumière du jour douce, maille noire fine (en pied : trench beige ouvert, pantalon large encre, mocassins).
-Coût estimé avec Nano Banana Pro : environ 0,14 $ par vue, soit environ 0,55 $ pour les quatre.
+## 7. Style
 
-Images produites (Nano Banana Pro, photo de référence jointe à chaque fois) : `fiche-personnage/lina-1-face.jpg`, `lina-2-trois-quarts.jpg`, `lina-3-profil.jpg`, `lina-4-en-pied.jpg`, et la planche `lina-fiche-personnage-planche.jpg`.
-La vue en pied a été refaite une fois (premier essai écarté : teint plus foncé et visage plus lissé que la référence). Le second essai joint aussi la vue de face comme deuxième référence.
+Chic parisien naturel et moderne : trench beige, maille fine noire, chemise blanche, pull torsadé crème, pantalon large encre, jean droit, mocassins et ballerines noirs. Le détail est dans `lina-direction-artistique.md`.
+
+## 8. Protocole de génération (obligatoire)
+
+1. **Outil** : Nano Banana Pro via l'API Gemini, en 2K.
+2. **Références jointes à chaque image**, dans cet ordre : `01` (maîtresse), `02` (face), `03` (trois-quarts), `05` (en pied). Ajouter `04` (profil) pour un plan de profil.
+3. **Texte** : le bloc d'identité `prompts/bloc-identite-lina.txt`, puis la scène, puis le bloc de réalisme `prompts/bloc-realisme-photo.txt`.
+4. **Contrôle de chaque image**, visage zoomé à côté de la référence : forme du visage, couleur des yeux, nez, lèvres, taches de rousseur, teint, cheveux et raie, âge. **Toute image où elle a changé est écartée**, sans la retoucher.
+5. **Points de vigilance** observés lors des tests du 14/12 :
+   - une lumière chaude fonce son teint et rend ses yeux plus noisette que verts ;
+   - un grand sourire en gros plan transforme le plus son visage : préférer les sourires légers ou les rires vus de plus loin ;
+   - sur les plans larges, le visage est petit : toujours le vérifier en zoom.
+6. **Pochettes** : aucune image avec une pochette Knitly avant réception des photos de référence des vraies pochettes. Rien d'inventé sur le produit.
+7. **Transparence** : elle est présentée comme ambassadrice virtuelle.
+
+## 9. Historique
+
+- 14/12/2026 : visage choisi parmi 3 directions (n° 2). Fiche personnage générée ; la vue en pied a été refaite une fois.
+- 14/12/2026 : références validées et verrouillées. 3 tests de cohérence générés (`tests-coherence/`), en attente de validation.
