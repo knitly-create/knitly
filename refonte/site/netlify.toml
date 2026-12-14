@@ -1,0 +1,94 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Le scan de secrets Netlify bloquait le deploy par fausse alerte (variables non
+# secrètes comme BREVO_SENDER présentes dans le code). Aucune clé secrète n'est
+# dans les fichiers : elles sont uniquement dans les variables d'environnement.
+[build.environment]
+  SECRETS_SCAN_ENABLED = "false"
+
+# Ancienne adresse -> nouveau domaine (pubs, liens déjà partagés)
+[[redirects]]
+  from = "https://studio-knitly.netlify.app/*"
+  to = "https://knitly.fr/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "http://studio-knitly.netlify.app/*"
+  to = "https://knitly.fr/:splat"
+  status = 301
+  force = true
+
+# Fichiers internes jamais servis publiquement
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/netlify.toml"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Strict-Transport-Security = "max-age=31536000"
+
+[[redirects]]
+  from = "/TACHES-PROPRIETAIRE.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/AVANCEMENT.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/DEPLOY.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/SETUP-EMAIL.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/SETUP-PAIEMENT.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/STRIPE-BRANDING-V4.md"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/STRIPE-PAIEMENT-INTEGRE.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/diagnostic.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/expedier.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"

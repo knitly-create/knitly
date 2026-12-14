@@ -1,0 +1,33 @@
+body{min-height:100vh;display:flex;flex-direction:column;}
+.lg-main{flex:1;padding:64px 0 110px;}
+.lg-wrap{max-width:780px;}
+.lg-head h1{font-family:var(--f-head);font-weight:600;font-size:clamp(36px,5vw,56px);line-height:1;letter-spacing:-.04em;margin:14px 0 14px;}
+.lg-head h1 em{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:-.02em;}
+.lg-meta{color:var(--ink-soft);font-size:14px;margin:0 0 36px;}
+.lg-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px;padding:0;list-style:none;}
+.lg-toc a{display:inline-block;font-size:13px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:100px;padding:7px 14px;}
+.lg-toc a:hover{border-color:var(--ink);}
+.lg-body h2{font-family:var(--f-head);font-size:21px;font-weight:600;letter-spacing:-.01em;margin:44px 0 12px;scroll-margin-top:90px;}
+.lg-body h3{font-size:16px;font-weight:600;margin:24px 0 8px;}
+.lg-body p,.lg-body li{font-size:15.5px;line-height:1.7;color:var(--ink);text-wrap:pretty;}
+.lg-body p{margin:0 0 12px;}
+.lg-body ul{padding-left:20px;margin:0 0 14px;}
+.lg-body li{margin:0 0 6px;}
+.lg-body a{color:var(--accent);}
+.lg-body a:hover{color:var(--ink);}
+.lg-box{border:1px solid var(--line);border-radius:16px;padding:18px 22px;background:#fff;margin:0 0 16px;}
+.lg-box p:last-child{margin:0;}
+.lg-dl{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:8px 20px;margin:0 0 16px;font-size:15px;}
+.lg-dl dt{color:var(--ink-soft);}
+.lg-dl dd{margin:0;}
+@media(max-width:640px){.lg-dl{grid-template-columns:1fr;gap:2px 0;}.lg-dl dd{margin-bottom:10px;}}
+.todo{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:4px;font-weight:600;font-size:.92em;}
+.lg-table{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 16px;}
+.lg-table th,.lg-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;}
+.lg-table th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;}
+.lg-scroll{overflow-x:auto;}
+.lg-links{display:flex;flex-wrap:wrap;gap:8px 18px;}
+.lg-links a{color:var(--ink-soft);text-decoration:none;}
+.lg-links a:hover{color:var(--ink);}
+a{color:var(--accent);}
+a:hover{color:var(--ink);}
