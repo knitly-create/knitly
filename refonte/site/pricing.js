@@ -14,13 +14,14 @@
     return (PRICES[m[2]] && COLORS.indexOf(color) !== -1) ? { color: color, format: m[2] } : null;
   }
   function knitlyTotals(items, promo, duo){
-    var subtotal = 0, units = 0, cheapest = Infinity, distinct = 0;
+    var subtotal = 0, units = 0, cheapest = Infinity, distinct = 0, vus = {};
     (Array.isArray(items) ? items.slice(0, 20) : []).forEach(function(it){
       var p = parse(it && it.id);
       var q = Math.max(1, Math.min(20, parseInt(it && it.qty, 10) || 1));
       if (!p) return;
       var u = PRICES[p.format];
-      subtotal += u * q; units += q; distinct += 1; cheapest = Math.min(cheapest, u);
+      subtotal += u * q; units += q; cheapest = Math.min(cheapest, u);
+      if (!vus[it.id]) { vus[it.id] = 1; distinct += 1; } // pochettes différentes
     });
     if (subtotal <= 0) return { subtotal: 0, discount: 0, shipping: 0, amount: 0, isDuo: false };
     var isDuo = duo === true && distinct === 2 && units === 2;

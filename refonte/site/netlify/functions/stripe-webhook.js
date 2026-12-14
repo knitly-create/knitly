@@ -102,7 +102,7 @@ function layout(eyebrow, title, inner){
   </div>`;
 }
 function itemsTable(items, md, amount){
-  const rows = items.map(it => `<tr><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;">Knitly ${esc(COLOR_NAMES[it.color])} — ${it.format === 'court' ? 'Court 40 cm' : 'Grand 80 cm'}${it.qty > 1 ? ' ×' + it.qty : ''}</td><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;text-align:right;">${eur(PRICES[it.format] * it.qty)}</td></tr>`).join('');
+  const rows = items.map(it => `<tr><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;">Knitly ${esc(COLOR_NAMES[it.color])} — ${it.format === 'court' ? 'Court 40 cm' : 'Long 80 cm'}${it.qty > 1 ? ' ×' + it.qty : ''}</td><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;text-align:right;">${eur(PRICES[it.format] * it.qty)}</td></tr>`).join('');
   const disc = parseInt(md.discount || '0', 10), ship = parseInt(md.shipping || '0', 10);
   return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 18px;">${rows}
     ${disc > 0 ? `<tr><td style="padding:6px 0;color:#c2552c;">Remise ${md.promo === 'DUO' ? 'Offre Duo' : esc(md.promo)}</td><td style="padding:6px 0;text-align:right;color:#c2552c;">−${eur(disc)}</td></tr>` : ''}

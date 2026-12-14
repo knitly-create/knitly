@@ -17,33 +17,12 @@
 
 window.KNITLY_PAYMENT_CONFIG = {
 
-  // ----- 8 COLORIS × 2 FORMATS = 16 LIENS DE PAIEMENT -----
-  // Chaque ligne : "id_du_produit": "https://buy.stripe.com/..."
-  //
-  // L'ID correspond à colorId_format (ex: ember_court, klein_grand)
-  // Tu peux laisser "" pour ceux que tu ne mets pas encore en vente.
-
-  paymentLinks: {
-    // COURT — 40 cm (19,90 €) — même lien Stripe pour tous les coloris
-    ember_court:     "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    klein_court:     "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    aura_court:      "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    cognac_court:    "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    shadow_court:    "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    volt_court:      "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    glacial_court:   "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-    neon_rose_court: "https://buy.stripe.com/bJefZi4oegpD5gb8REf7i01",
-
-    // GRAND — 80 cm (27,90 €) — même lien Stripe pour tous les coloris
-    ember_grand:     "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    klein_grand:     "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    aura_grand:      "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    cognac_grand:    "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    shadow_grand:    "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    volt_grand:      "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    glacial_grand:   "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-    neon_rose_grand: "https://buy.stripe.com/bJe14oaMC6P3383gk6f7i00",
-  },
+  // ----- ANCIENS LIENS DE PAIEMENT STRIPE (Payment Links) : RETIRÉS -----
+  // Le site ne s'en sert plus (paiement intégré ci-dessous). Ces liens ne
+  // demandaient ni coloris, ni adresse de livraison, ni frais de port : ils ne
+  // sont plus publiés dans ce fichier public. Ils restent actifs chez Stripe
+  // tant qu'on ne les désactive pas (voir RACCORDEMENT.md).
+  paymentLinks: {},
 
   // ----- CODES PROMO STRIPE (optionnel) -----
   // Crée-les dans Stripe → "Coupons" puis utilise le CODE (pas l'ID).

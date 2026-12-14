@@ -26,6 +26,14 @@ const COLOR_NAMES = {
   shadow: 'Shadow', volt: 'Volt', glacial: 'Glacial', neon_rose: 'Neon Rose',
 };
 const SHIPPING_FLAT = 499;
+// Stock vendable : MÊMES valeurs que js/boutique.js (outils/tests-regles.cjs
+// vérifie qu'elles concordent). Un article à 0, ou une quantité au-delà du
+// stock, est refusé ici même si le navigateur l'envoie (panier ancien ou modifié).
+const STOCK = {
+  neon_rose: { court: 3, grand: 0 }, volt: { court: 3, grand: 0 },
+  ember: { court: 0, grand: 0 }, klein: { court: 0, grand: 0 }, aura: { court: 0, grand: 0 },
+  cognac: { court: 0, grand: 0 }, shadow: { court: 0, grand: 0 }, glacial: { court: 0, grand: 0 },
+};
 const crypto = require('crypto');
 const K5_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const K5_RE = /^KNITLY5-([2-9A-HJKMNP-Z]{6})([2-9A-HJKMNP-Z]{6})$/;
@@ -105,22 +113,35 @@ exports.handler = async (event) => {
   const duoFlag = body.duo === true;
   const email   = typeof body.email === 'string' && EMAIL_RE.test(body.email.trim()) ? body.email.trim() : undefined;
 
-  let subtotal = 0, unitCount = 0, cheapestUnit = Infinity, distinct = 0;
-  const refParts = [], names = [];
+  let subtotal = 0, unitCount = 0, cheapestUnit = Infinity;
+  const refParts = [], names = [], perId = new Map();
   for (const it of items){
     const parsed = parseId(it && it.id);
     const qty = Math.max(1, Math.min(20, parseInt(it && it.qty, 10) || 1));
     if (!parsed) continue;
     const unit = PRICES[parsed.format];
-    subtotal += unit * qty; unitCount += qty; distinct += 1;
+    subtotal += unit * qty; unitCount += qty;
+    perId.set(it.id, { parsed, qty: (perId.has(it.id) ? perId.get(it.id).qty : 0) + qty });
     cheapestUnit = Math.min(cheapestUnit, unit);
     refParts.push(`${it.id}x${qty}`);
-    const sizeLabel = parsed.format === 'court' ? 'Court 40 cm' : 'Grand 80 cm';
+    const sizeLabel = parsed.format === 'court' ? 'Court 40 cm' : 'Long 80 cm';
     names.push(`Knitly ${COLOR_NAMES[parsed.color]} — ${sizeLabel}${qty > 1 ? ` ×${qty}` : ''}`);
   }
   if (subtotal <= 0) return json(400, { error: 'Panier vide ou invalide' });
 
-  const isDuo = duoFlag && distinct === 2 && unitCount === 2;
+  // Disponibilité : chaque article, toutes lignes confondues, dans la limite du stock.
+  for (const [, { parsed, qty }] of perId){
+    const reste = (STOCK[parsed.color] && STOCK[parsed.color][parsed.format]) || 0;
+    if (qty > reste){
+      const nom = COLOR_NAMES[parsed.color] + (parsed.format === 'court' ? ', 40 cm' : ', 80 cm');
+      return json(409, { stockRejected: true, error: (reste > 0
+        ? 'Il ne reste que ' + reste + ' pochette' + (reste > 1 ? 's' : '') + ' ' + nom + '.'
+        : nom + ' n’est pas disponible pour le moment.') + ' Mettez à jour votre panier pour continuer. Aucun débit effectué.' });
+    }
+  }
+
+  // Duo : exactement deux pochettes DIFFÉRENTES, une de chaque (CGV, article 4).
+  const isDuo = duoFlag && perId.size === 2 && unitCount === 2;
   let discount = 0, discountLabel = '';
   if (isDuo){ discount = Math.round(cheapestUnit * 0.20); discountLabel = 'Offre Duo (−20%)'; }
   else if (K5_RE.test(promo) && subtotal >= 1990){
@@ -179,3 +200,6 @@ exports.handler = async (event) => {
     return json(500, { error: 'Le paiement est momentanément indisponible.' });
   }
 };
+
+// Pour les tests (outils/tests-regles.cjs) : stock lu par le serveur.
+exports._test = { STOCK };

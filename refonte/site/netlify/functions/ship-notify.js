@@ -51,7 +51,7 @@ async function stripeApi(method, path, secret, params){
 function itemsLabel(ref){
   return String(ref || '').split('+').map(p => {
     const m = p.match(/^([a-z_]+)_(court|grand)x(\d{1,2})$/);
-    return m ? `Knitly ${COLOR_NAMES[m[1]] || m[1]} — ${m[2] === 'court' ? 'Court 40 cm' : 'Grand 80 cm'}${m[3] !== '1' ? ' ×' + m[3] : ''}` : null;
+    return m ? `Knitly ${COLOR_NAMES[m[1]] || m[1]} — ${m[2] === 'court' ? 'Court 40 cm' : 'Long 80 cm'}${m[3] !== '1' ? ' ×' + m[3] : ''}` : null;
   }).filter(Boolean);
 }
 async function findPi(order, sk){
