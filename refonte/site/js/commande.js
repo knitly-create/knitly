@@ -133,7 +133,7 @@ function recapHTML(t) {
   }).join('');
   const r = [
     ['Sous-total', K.euros(t.subtotal), ''],
-    t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
+    t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
     !t.duo && t.discount ? ['Code promo, vérifié au paiement', '−' + K.euros(t.discount), 'remise'] : null,
     ['Livraison suivie', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
   ].filter(Boolean).map(([a, b, cl]) => `<dt>${a}</dt><dd class="${cl}">${b}</dd>`).join('');

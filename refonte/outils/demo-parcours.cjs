@@ -452,6 +452,34 @@ async function attendrePaiementPret(page) {
     await ctx.close();
   }
 
+  // ===== 5 ter. Finalisation : panier vide, pages d'information, ancien paiement
+  console.log('\n5 ter. Panier vide, pages d\'information, ancien paiement');
+  {
+    const { ctx, page } = await contexte(nav, { width: 390, height: 844 });
+    await page.goto(BASE + '/panier.html');
+    await page.evaluate(() => { localStorage.removeItem('knitly-cart'); localStorage.removeItem('knitly-promo'); });
+    await page.reload();
+    const proposes = await page.$$eval('[data-ajouter]', (b) => b.map((x) => x.dataset.ajouter));
+    verifier('Panier vide : seules les pochettes en stock sont proposées (Neon Rose et Volt 40 cm)', JSON.stringify(proposes) === '["neon_rose_court","volt_court"]', JSON.stringify(proposes));
+    verifier('Panier vide : offre Duo et conditions de livraison rappelées', (await texte(page, '#contenu')).includes('−20') && (await texte(page, '#contenu')).includes('4,99'));
+    verifier('Panier vide : barre « Commander » masquée et hors du clavier', (await page.evaluate(() => getComputedStyle(document.querySelector('#collant')).visibility)) === 'hidden');
+    await capture(page, '22-panier-vide-390', true);
+    await page.click('[data-ajouter="volt_court"]');
+    await page.waitForTimeout(300);
+    verifier('Panier vide : « Ajouter au panier » ajoute la pochette, total 24,89 €', (await texte(page, '#total')).includes('24,89') && (await page.evaluate(() => localStorage.getItem('knitly-cart'))) === '[{"id":"volt_court","qty":1}]');
+    verifier('Panier vide : le focus va sur « Passer commande » après l\'ajout', (await page.evaluate(() => document.activeElement && document.activeElement.id)) === 'commander');
+    verifier('Aucune erreur JavaScript (panier vide)', page.erreurs.length === 0, page.erreurs.join(' | '));
+    for (const p of ['cgv.html', 'mentions-legales.html', 'confidentialite.html', 'livraison-retours.html', 'un/lien/ancien']) {
+      const r = await page.goto(BASE + '/' + (p === 'un/lien/ancien' ? '404.html' : p));
+      const etat = await page.evaluate(() => ({ barre: !!document.querySelector('header.barre .marque') && getComputedStyle(document.querySelector('.barre')).position === 'sticky', ancien: !!document.querySelector('.fn-nav, .fn-footer, .eyebrow'), larg: document.documentElement.scrollWidth, nb: document.querySelector('.lien-panier .nb').textContent }));
+      verifier(p + ' : DA du nouveau site, panier à jour, aucun débordement', r.status() === 200 && etat.barre && !etat.ancien && etat.larg <= 390 && etat.nb === '1', JSON.stringify(etat));
+    }
+    verifier('Aucune erreur JavaScript (pages d\'information)', page.erreurs.length === 0, page.erreurs.join(' | '));
+    const ancien = await page.request.post(BASE + '/.netlify/functions/create-checkout', { data: { items: [{ id: 'ember_court', qty: 1 }], promo: 'KNITLY5' } });
+    verifier('Ancien paiement (create-checkout) : désactivé, rien créé chez Stripe', ancien.status() === 410, String(ancien.status()));
+    await ctx.close();
+  }
+
   // ===== 6. Version publiée : rien de la version de test ne reste visible
   if ((process.env.KNITLY_SITE || 'site') === 'publication') {
     console.log('\n6. Version publiable');

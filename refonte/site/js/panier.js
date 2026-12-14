@@ -48,12 +48,12 @@
   }
 
   function suggestion(l, t) {
-    if (t.duo) return '<div class="suggestion"><span class="duo-ronds" aria-hidden="true">' + l.map((x) => `<i style="--c:${K.lireArticle(x.id).coloris.hex}"></i>`).join('') + '</span><p><strong>Offre duo appliquée :</strong> −20 % sur la moins chère et livraison offerte.</p></div>';
+    if (t.duo) return '<div class="suggestion"><span class="duo-ronds" aria-hidden="true">' + l.map((x) => `<i style="--c:${K.lireArticle(x.id).coloris.hex}"></i>`).join('') + '</span><p><strong>Offre duo appliquée :</strong> −20 % sur la moins chère et livraison offerte.</p></div>';
     if (l.length === 1 && l[0].qty === 1) {
       const a = K.lireArticle(l[0].id);
       const autre = K.COLORIS.find((k) => k.id !== a.coloris.id && K.libre(k));
       if (!autre) return '';
-      return `<div class="suggestion"><span class="duo-ronds" aria-hidden="true"><i style="--c:${a.coloris.hex}"></i><i style="--c:${autre.hex}"></i></span><p>Ajoutez une deuxième pochette, différente : <strong>−20 % sur la moins chère et livraison offerte.</strong> <a class="lien" href="index.html#acheter">Choisir la deuxième</a></p></div>`;
+      return `<div class="suggestion"><span class="duo-ronds" aria-hidden="true"><i style="--c:${a.coloris.hex}"></i><i style="--c:${autre.hex}"></i></span><p>Ajoutez une deuxième pochette, différente : <strong>−20 % sur la moins chère et livraison offerte.</strong> <a class="lien" href="index.html#acheter">Choisir la deuxième</a></p></div>`;
     }
     return '';
   }
@@ -62,7 +62,7 @@
     const code = K.code();
     const lignesRecap = [
       ['Sous-total, ' + t.unites + ' pochette' + (t.unites > 1 ? 's' : ''), K.euros(t.subtotal), ''],
-      t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
+      t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
       !t.duo && t.discount ? ['Code promo', '−' + K.euros(t.discount), 'remise'] : null,
       ['Livraison suivie, 5 à 6 jours ouvrés', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
     ].filter(Boolean);
@@ -114,13 +114,36 @@
     annonce = '';
     const msgRetires = retires.length ? `<p class="retires" role="status">${retires.length > 1 ? 'Ces articles ne sont plus disponibles et ont été retirés' : 'Cet article n\'est plus disponible et a été retiré'} : ${retires.map(e).join(', ')}.</p>` : '';
     if (!l.length) {
+      // Ce qui peut être commandé tout de suite, lu dans le stock (jamais un article en commande).
+      const dispos = [];
+      K.COLORIS.forEach((c) => Object.keys(K.FORMATS).forEach((f) => { if (K.dispo(c, f)) dispos.push({ c, f }); }));
+      const ligneDispo = ({ c, f }) => {
+        const F = K.FORMATS[f], id = K.idArticle(c.id, f);
+        return `
+            <li class="article">
+              <img class="vignette" src="img/vignette-${K.fichier(c)}.webp" width="640" height="480" loading="lazy" alt="La pochette Knitly ${e(c.nom)}">
+              <div>
+                <div class="nom"><h3>${e(c.nom)}</h3><span class="ligne-prix">${K.euros(F.prix)}</span></div>
+                <p class="detail" style="--c:${c.hex}"><i aria-hidden="true"></i>${F.mot}, ${F.nom} · en stock</p>
+                <div class="bas"><button type="button" class="bouton" data-ajouter="${id}" aria-label="Ajouter au panier : ${e(c.nom)}, ${F.nom}">Ajouter au panier</button></div>
+              </div>
+            </li>`;
+      };
       contenu.innerHTML = msgRetires + `
         <div class="vide">
           <img src="img/pochette-rose.webp" width="1080" height="1350" alt="La pochette Knitly Neon Rose, un téléphone glissé dans sa fente">
           <div>
             <h2 style="font-size:clamp(34px,4vw,52px);margin-bottom:14px">Votre panier est vide.</h2>
-            <p>Une bande de maille en double épaisseur, une fente au milieu : le téléphone glisse à l'intérieur. Disponible maintenant en Neon Rose et Volt, format 40 cm.</p>
-            <a class="bouton" href="index.html#acheter">Choisir la vôtre</a>
+            <p>Une bande de maille en double épaisseur, une fente au milieu : le téléphone glisse à l'intérieur.</p>
+            ${dispos.length ? `<h3 class="vide-titre">Disponibles maintenant</h3>
+            <ul class="articles vide-liste">${dispos.map(ligneDispo).join('')}</ul>` : ''}
+            ${dispos.length > 1 ? `<div class="suggestion"><span class="duo-ronds" aria-hidden="true">${dispos.slice(0, 2).map((x) => `<i style="--c:${x.c.hex}"></i>`).join('')}</span><p>Deux pochettes différentes : <strong>−20 % sur la moins chère et livraison offerte.</strong></p></div>` : ''}
+            <p class="vide-suite"><a class="${dispos.length ? 'lien' : 'bouton'}" href="index.html#coloris">Voir les ${K.COLORIS.length} coloris et les deux longueurs</a></p>
+            <ul class="confiance">
+              <li>Livraison suivie depuis la France, 5 à 6 jours ouvrés : 4,99 €, offerte avec l'offre Duo.</li>
+              <li>Retours acceptés sous 14 jours.</li>
+              <li>Paiement sécurisé par Stripe.</li>
+            </ul>
           </div>
         </div>`;
       $('#collant').classList.add('cache');
@@ -144,6 +167,11 @@
     else if (id && b.dataset.remplacer && b.dataset.remplacer !== id) {
       const neuf = b.dataset.remplacer;
       if (K.remplacer(id, neuf)) { ouvert = neuf; annonce = 'Article modifié.'; rendre(); const n = $(`#modif-${neuf} [data-remplacer="${neuf}"]`); if (n) n.focus(); }
+    }
+    else if (b.dataset.ajouter) {
+      const r = K.ajouter(b.dataset.ajouter);
+      annonce = r.ok ? 'Pochette ajoutée au panier.' : 'Cette pochette n\'est plus disponible.';
+      rendre(); const c = $('#commander') || $('#contenu a'); if (c) c.focus({ preventScroll: true });
     }
     else if (b.id === 'retirer-code') { K.poserCode(''); rendre(); const c = $('#champ-code'); if (c) c.focus(); }
   });

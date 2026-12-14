@@ -28,7 +28,7 @@
 
   const lire = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const ecrire = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
-  const euros = (c) => (c / 100).toFixed(2).replace('.', ',') + ' €';
+  const euros = (c) => (c / 100).toFixed(2).replace('.', ',') + '\u00a0€'; // espace insécable : jamais « € » seul en début de ligne
   const trouver = (id) => COLORIS.find((c) => c.id === id) || null;
   const fichier = (c) => c.fic || c.id;
   const dispo = (c, f) => !!c && c.stock[f] > 0;
