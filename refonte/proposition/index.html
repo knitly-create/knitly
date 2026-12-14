@@ -1,0 +1,410 @@
+<title>Refonte Knitly, audit</title>
+<meta name="claude:search" content="Dossier de refonte du site Knitly : audit du site en ligne, du paiement et des emails, lecture des rapports 3D, stratégie, expérience mono-produit inspirée d'Apple en sept chapitres, direction artistique et plan de maquette. Page longue à lire, fond pierre et papier, tableaux de constats, palette et typographie proposées. Équivalent d'un rapport d'agence avant maquette.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work : un dossier de décision, à lire et à valider sur téléphone
+   IDEA la page se comporte comme la pochette : fond pierre du studio 3D, la côte en bande verticale, une fente qui s'ouvre au chapitre de démonstration
+   PICTURE la capture 3D validée posée sur un fond de la même pierre, puis le parcours en 10 chapitres le long d'une bande tricotée
+   COLOUR pierre #c9c6c1 (studio 3D), papier #f3f2ef, encre #16140f, rose réel de la pochette (ed3574, assombri pour le texte)
+   TYPE Instrument Sans étroite pour les titres + Instrument Sans normale pour le texte (la typographie proposée pour le site)
+   LAYOUT ordinateur : titre à gauche, capture 3D à droite fondue dans la pierre ; téléphone : titre, capture, conclusion */
+:root{color-scheme:light dark;--pierre:light-dark(#c9c6c1,#2b2a27);--pierre2:light-dark(#b9b6b0,#353330);--papier:light-dark(#f3f2ef,#161513);--encre:light-dark(#16140f,#eceae6);--gris:light-dark(#4a4741,#b3afa7);--trait:light-dark(#d9d6d0,#33312d);--rose:light-dark(#b8255c,#f27aa2);--rosef:light-dark(#ed3574,#ed3574);--ok:light-dark(#1f6b45,#6fd3a0);--att:light-dark(#8a5a00,#e8b25c);--non:light-dark(#a3271f,#ff8a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;font-stretch:100%;overflow-x:clip}
+h1,h2,h3{font-stretch:75%;font-weight:650;letter-spacing:-.02em;line-height:1.04;margin:0}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(30px,4vw,48px);margin-bottom:18px;max-width:22ch}
+h3{font-size:clamp(21px,2.2vw,26px);margin:26px 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--rose)}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.pierre{background:var(--pierre)}
+.sous{color:var(--gris)}
+.petit{font-size:14px;color:var(--gris)}
+.ouv{display:grid;gap:28px;align-items:center}
+.ouv .lead{font-size:clamp(19px,1.7vw,22px);max-width:34ch;margin-top:18px}
+.ouv figure{margin:0}
+.ouv img{display:block;width:100%;height:auto}
+.verdict{display:grid;gap:12px;margin-top:8px}
+.verdict div{background:var(--papier);padding:18px 20px}
+.verdict b{display:block;font-stretch:75%;font-size:22px;letter-spacing:-.01em;margin-bottom:4px}
+@media(min-width:900px){.ouv{grid-template-columns:5fr 6fr}.verdict{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 6px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--trait)}
+th{font-weight:600;font-size:14px;color:var(--gris)}
+td:first-child{font-weight:600;white-space:nowrap}
+.libre td:first-child{white-space:normal;width:36%}
+.s{white-space:nowrap;font-weight:600;font-size:14px}
+.s.ok{color:var(--ok)}.s.att{color:var(--att)}.s.non{color:var(--non)}
+.deux{display:grid;gap:24px}
+@media(min-width:760px){.deux{grid-template-columns:repeat(2,minmax(0,1fr))}}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;background:var(--pierre)}
+figcaption{font-size:14px;color:var(--gris);margin-top:8px}
+ul.l{padding-left:20px;margin:0 0 14px;max-width:70ch}
+ul.l li{margin-bottom:6px}
+.parcours{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:64px minmax(0,1fr)}
+.parcours li{display:contents}
+.parcours .b{background:repeating-linear-gradient(90deg,var(--rosef) 0 7px,#c52a60 7px 9px);position:relative;border-bottom:3px solid var(--papier)}
+.parcours .b.f::after{content:"";position:absolute;left:18px;right:18px;top:14px;bottom:14px;border-radius:50%;background:#3c1020;box-shadow:inset 0 0 0 3px #8f1d47}
+.parcours .b.f.t::before{content:"";position:absolute;left:24px;right:24px;top:30px;bottom:-8px;background:#a9b9d0;border-radius:6px;z-index:1}
+.parcours .c{padding:14px 0 16px 18px;border-bottom:1px solid var(--trait)}
+.parcours .c b{font-stretch:75%;font-size:21px;letter-spacing:-.01em}
+.parcours .c em{font-style:normal;color:var(--rose);font-weight:600;font-size:14px;margin-left:8px;white-space:nowrap}
+.parcours .c span{display:block;color:var(--gris);font-size:15px}
+.pages{display:grid;gap:14px;margin-top:10px}
+@media(min-width:760px){.pages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pages div{background:var(--pierre);padding:18px 20px}
+.pages b{display:block;font-stretch:75%;font-size:22px}
+.nuancier{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:12px 0 18px}
+.nuancier div{padding:52px 10px 10px;font-size:14px;font-weight:600}
+.coloris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+@media(min-width:760px){.coloris{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.coloris div{height:84px;background:repeating-linear-gradient(90deg,var(--c) 0 7px,color-mix(in srgb,var(--c) 78%,#000) 7px 9px);position:relative}
+.coloris span{position:absolute;left:0;right:0;bottom:-22px;font-size:13px;color:var(--gris)}
+.spec{background:var(--pierre);padding:clamp(20px,3vw,36px);margin:16px 0}
+.spec .d{font-stretch:75%;font-weight:650;font-size:clamp(44px,7vw,84px);letter-spacing:-.03em;line-height:.98}
+.spec .t{font-size:17px;max-width:46ch;margin-top:16px}
+.maq{display:grid;gap:0;background:var(--pierre);margin:16px 0}
+.maq .txt{padding:clamp(22px,3vw,40px)}
+.maq .txt .d{font-stretch:75%;font-weight:650;font-size:clamp(34px,4.6vw,56px);letter-spacing:-.025em;line-height:1}
+.maq .txt p{margin-top:14px;font-size:16px}
+.btn{display:inline-block;background:var(--encre);color:var(--papier);padding:13px 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none}
+.lien{display:inline-block;color:var(--encre);font-weight:600;font-size:15px;padding:13px 0;margin-left:18px}
+.emo{font-stretch:75%;font-weight:650;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.01em;line-height:1.15;margin:20px 0 6px;max-width:none}
+.parcours .c span strong{color:var(--encre);font-weight:600}
+@media(min-width:760px){.maq{grid-template-columns:5fr 6fr;align-items:center}}
+.etapes{counter-reset:e;list-style:none;padding:0;margin:10px 0}
+.etapes li{padding:14px 0;border-bottom:1px solid var(--trait)}
+.etapes b{font-stretch:75%;font-size:21px;display:block}
+.q{counter-reset:q;padding-left:22px;max-width:72ch}
+.q li{margin-bottom:10px}
+.fin{background:var(--encre);color:var(--papier)}
+.fin a{color:var(--papier)}
+</style>
+
+<header class="band pierre">
+  <div class="in ouv">
+    <div>
+      <h1>Refonte de Knitly : le diagnostic et la proposition</h1>
+      <p class="lead">Le moteur du site est solide et se garde. La vitrine est à refaire : elle ne dit pas clairement ce qu'est la pochette, ses visuels ne ressemblent pas à la vraie, et elle pèse 4,7 Mo à l'ouverture sur téléphone.</p>
+      <p class="lead" style="margin-top:10px">La proposition : une expérience mono-produit inspirée d'Apple. Sept chapitres, chacun approfondit une dimension de la pochette, et la 3D sert à la démontrer.</p>
+      <p class="petit">Branche <code>claude/refonte-site-knitly</code>. Rien n'a été modifié en ligne, rien n'a été dépensé.</p>
+    </div>
+    <figure>
+      <img src="img/pc_final_ultra2_heros.jpg" width="800" height="600" alt="La pochette Knitly en 3D, côte ajourée rose, téléphone glissé dans la fente">
+      <figcaption>La 3D validée, posée sur la même pierre que la page : c'est l'idée de la nouvelle direction.</figcaption>
+    </figure>
+  </div>
+  <div class="in verdict">
+    <div><b>À garder</b>Paiement Stripe intégré, calcul du prix côté serveur, emails de commande et d'expédition, pages légales, la 3D validée.</div>
+    <div><b>À corriger</b>Affirmations non vérifiées, informations obligatoires absentes (composition), ancienne fonction de paiement, poids des images.</div>
+    <div><b>À repenser</b>L'expérience et le parcours (on vend avant d'expliquer), la direction artistique, la photographie, la démonstration du produit.</div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="in">
+    <h2>Où en est le site aujourd'hui</h2>
+    <p>Le site en ligne n'est pas celui du dépôt GitHub. knitly.fr a été mis en ligne le 12/12/2026 en envoyant directement un dossier à Netlify. La branche <code>main</code> contient une version de mai, avec de faux avis (« 4,9/5, 1 248 avis ») et un faux formulaire de carte. Elle n'est pas en ligne, mais personne ne doit la redéployer. Le code réellement en ligne n'existait que dans une archive temporaire. Je l'ai copié dans <code>refonte/existant/site-en-ligne-v5/</code> pour qu'il ne se perde pas. Il ne contient aucune clé secrète.</p>
+    <p>Activité réelle, lue dans Stripe et Brevo : un seul paiement abouti, ta commande d'essai à 19,89 €. Les autres sont des tentatives d'essai, dont plusieurs refus Revolut Pay. La newsletter compte 3 inscrits. <strong>La refonte est donc un lancement, pas une optimisation</strong> : il n'y a pas encore de chiffres de visite ou de vente sur lesquels s'appuyer.</p>
+
+    <h3>Constats, domaine par domaine</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Domaine</th><th>Constat</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Paiement</td><td>Paiement intégré au site (carte, Apple Pay, Google Pay, Revolut Pay). Le montant est recalculé côté serveur. Chaque code −5 € est unique et vérifié. Rien ne simule un paiement.</td><td class="s ok">Garder</td></tr>
+        <tr><td>Commandes</td><td>Le webhook Stripe est signé. Il donne un numéro de commande et envoie un email à la cliente et un au studio, sans doublon si Stripe renvoie l'événement. L'outil d'expédition envoie le numéro de suivi saisi.</td><td class="s ok">Garder</td></tr>
+        <tr><td>Emails</td><td>Inscription avec code de bienvenue et formulaire de contact passent par Brevo (forfait gratuit, 300 emails par jour), avec protections anti-robots et limites d'envoi.</td><td class="s ok">Garder</td></tr>
+        <tr><td>Ancienne fonction</td><td><code>create-checkout</code> est encore en ligne et accepte le code générique « KNITLY5 », que le paiement principal refuse. Un appel direct à cette fonction donne −5 € sans inscription.</td><td class="s att">Retirer (avec ton accord)</td></tr>
+        <tr><td>Légal</td><td>CGV, mentions, confidentialité, livraison et retours existent et sont cohérents (5 à 6 jours ouvrés, 4,99 €, rétractation 14 jours). Le SIRET est « en cours d'attribution ».</td><td class="s att">Compléter le SIRET</td></tr>
+        <tr><td>Informations produit</td><td>La composition des fibres n'apparaît nulle part. Elle doit figurer avant l'achat pour un textile vendu en ligne dans l'Union européenne. Il manque aussi le plus grand téléphone accepté et l'entretien exact.</td><td class="s non">Manquant</td></tr>
+        <tr><td>Affirmations</td><td>« Sans couture », « lavable en machine 30° », « compatible tous smartphones », « fait pour durer », « on vous le demandera » : aucune n'est appuyée par une donnée.</td><td class="s non">À vérifier ou retirer</td></tr>
+        <tr><td>Visuels</td><td>Les photos du site sont générées. Elles montrent une grosse côte pleine et une large ouverture. La vraie pochette est une côte fine ajourée (voir ci-dessous). Les lifestyle répètent la même personne dans des clichés parisiens.</td><td class="s non">Remplacer (phase dédiée)</td></tr>
+        <tr><td>Compréhension</td><td>Le haut de page montre une forme beige lisse, sans maille ni téléphone, avec « La pochette qui se porte ». Le configurateur d'achat arrive juste après, avant toute explication du fonctionnement, des formats ou de la compatibilité. Aucune FAQ.</td><td class="s non">Repenser</td></tr>
+        <tr><td>Interruptions</td><td>La fenêtre −5 € s'ouvre après 6 secondes, en pleine découverte sur téléphone.</td><td class="s att">Déplacer</td></tr>
+        <tr><td>Ton</td><td>Le site mélange « vous » (« Composez le vôtre ») et « tu » (« Sois parmi les premières », « Tu as 14 jours »).</td><td class="s att">Choisir</td></tr>
+        <tr><td>Code</td><td>Trois couches de styles empilées (119 Ko), deux scripts, un correctif qui réécrit les messages en majuscules. Cinq familles de polices. Three.js r128, de 2021.</td><td class="s att">Repartir propre</td></tr>
+        <tr><td>Poids</td><td>Mesuré en local, sur téléphone : 4,7 Mo dès l'ouverture, dont 3,8 Mo d'images chargées d'un coup. Les photos produit vont jusqu'à 2000 px et 829 Ko, avec des formats mélangés et sans tailles adaptées à l'écran.</td><td class="s non">Refaire</td></tr>
+        <tr><td>Référencement</td><td>Titre, description, aperçu de partage, données produit, plan du site et robots sont en place. Mais une seule page, peu de texte, pas de page produit, pas de FAQ, et une 3D sans texte de remplacement.</td><td class="s att">Étoffer</td></tr>
+        <tr><td>Accessibilité</td><td>Les petits libellés gris clair ont un contraste de 2,4:1, sous le minimum de 4,5:1. La 3D n'a pas de version de remplacement.</td><td class="s att">Corriger</td></tr>
+        <tr><td>Netlify</td><td>8 fonctions, en-têtes de sécurité, anciens liens redirigés vers knitly.fr. Les crédits de déploiement sont comptés.</td><td class="s ok">Garder, ne pas déployer pendant la maquette</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>La matière : ce que montre le site, ce qu'est la pochette</h3>
+    <div class="deux">
+      <figure><img src="img/matiere-site.jpg" width="800" height="600" alt="Visuel actuel du site : grosse côte pleine orange autour d'un téléphone"><figcaption>Site actuel : côte épaisse et pleine, ouverture large.</figcaption></figure>
+      <figure><img src="img/matiere-3d.jpg" width="800" height="600" alt="Gros plan 3D de la vraie maille : côte fine avec des lignes de petits jours"><figcaption>3D validée, calée sur tes vraies photos : côte fine (environ 6,8 mm), lignes de petits jours, double épaisseur.</figcaption></figure>
+    </div>
+    <p style="margin-top:16px">C'est la principale raison de renouveler toute la photographie. Une cliente qui reçoit une pochette différente des images est déçue et renvoie le colis. La 3D validée et tes photos réelles deviennent la référence de vérité.</p>
+
+    <figure style="margin-top:22px"><img src="img/site-actuel.jpg" width="1261" height="600" alt="Haut de page actuel sur ordinateur et sur téléphone : forme beige lisse et titre La pochette qui se porte"><figcaption>Haut de page actuel, ordinateur et téléphone. La forme 3D ne montre ni la maille ni le téléphone, et le titre passe dessus.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band pierre">
+  <div class="in">
+    <h2>Les rapports 3D : prête pour le site, à condition de la charger intelligemment</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Appareil</th><th>Réglage final</th><th>Fluidité mesurée</th><th>Chargement</th></tr></thead>
+      <tbody>
+        <tr><td>iPhone 15 Pro</td><td>moyen ×2, pleine définition</td><td>60 images/s sur toutes les séquences ; 53 à 55 pendant 5 minutes de manipulation continue, sans à-coup ; appareil froid</td><td>2,2 s puis 3,5 s</td></tr>
+        <tr><td>PC, GTX 1660</td><td>ultra ×2, suréchantillonné</td><td>75 images/s (la limite de l'écran), y compris pendant 5 minutes</td><td>1,6 s puis 2,1 s</td></tr>
+      </tbody>
+    </table></div>
+    <p class="petit">Temps mesurés dans la page de test, avec une bonne connexion. Sur réseau mobile, les 6,35 Mo de la 3D prendront plusieurs secondes de plus. Non mesurés : Android, iPhone plus anciens, iPad, ordinateurs sans carte graphique. Ils démarrent sur un réglage prudent, que l'adaptation automatique corrige.</p>
+    <div class="deux" style="margin-top:18px">
+      <figure><img src="img/iphone_final_moyen2_heros.jpg" width="800" height="600" alt="Capture 3D réelle sur iPhone 15 Pro"><figcaption>iPhone 15 Pro, capture réelle.</figcaption></figure>
+      <figure><img src="img/pc_final_ultra2_heros.jpg" width="800" height="600" alt="Capture 3D réelle sur ordinateur"><figcaption>Ordinateur, capture réelle. Seule différence visible : des creux un peu plus profonds en gros plan.</figcaption></figure>
+    </div>
+
+    <h3>Ce que la 3D sait déjà faire</h3>
+    <ul class="l">
+      <li>Insertion du téléphone sur 292 images, pilotée par le défilement ; rotation libre ; zoom jusqu'aux mailles.</li>
+      <li>Réglage automatique selon l'appareil, reprise propre si la carte graphique décroche, aucun fichier externe.</li>
+      <li>Une teinte de maille réglable par paramètre.</li>
+    </ul>
+    <h3>Ce qu'il faut ajouter pour le site, sans toucher à la version validée</h3>
+    <ul class="l">
+      <li><strong>Un module intégrable</strong> : la 3D est aujourd'hui une page entière avec ses propres gestes. Sur le site, elle devient un bloc que la page pilote : avancer l'insertion, choisir une vue, changer de teinte, se mettre en pause hors de l'écran.</li>
+      <li><strong>Le défilement de la page, pas celui de la 3D</strong> : dans la page de test, la molette fait avancer l'insertion. Sur le site, c'est le défilement normal qui la fait avancer, dans une section qui reste en place le temps de la démonstration. La rotation libre ne s'active que sur demande (« Manipuler en 3D »), pour ne jamais bloquer le pouce.</li>
+      <li><strong>Un seul canevas 3D par page</strong>, réutilisé d'une section à l'autre, pour ménager la mémoire de l'iPhone.</li>
+      <li><strong>Les coloris</strong> : seul le rose (ed3574) est calé sur de vraies photos. Les 7 autres teintes sont des valeurs du site actuel. Pour qu'ils soient fidèles, il faut une photo simple de chaque pochette, prise à la même lumière. Jusque-là, la maquette les signale comme « teinte à caler ».</li>
+      <li><strong>Le format 80 cm</strong> n'existe pas en 3D (la simulation est le 40 cm). La maquette le présente par un schéma coté à l'échelle. Une simulation 80 cm pourra suivre, sans coût.</li>
+    </ul>
+    <h3>Ordre de chargement proposé</h3>
+    <ol class="l">
+      <li>Le texte et une image fixe de la 3D (environ 100 à 150 Ko) s'affichent tout de suite. Objectif : premier écran complet sous 300 Ko.</li>
+      <li>Le moteur 3D (763 Ko) se charge après l'affichage, quand le chapitre de démonstration approche.</li>
+      <li>L'animation arrive par morceaux : le premier suffit pour commencer.</li>
+      <li>Si le mode économie de données est activé, si WebGL est absent ou si la carte graphique décroche, la page garde des images fixes de chaque étape. Rien ne disparaît.</li>
+      <li>Pas de baisse de qualité pour gagner du poids. On gagne en chargeant au bon moment.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Ce que la visiteuse doit comprendre, et la preuve de chaque argument</h2>
+    <p>Proposition de valeur à valider : <strong>une pochette en maille dans laquelle le téléphone se glisse par une fente et se porte comme un accessoire.</strong> On voit sa couleur, on sait où est son téléphone, il n'est plus au fond du sac. Chaque phrase du futur site sera rattachée à une preuve. Si la preuve manque, la phrase ne paraît pas.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Argument</th><th>Preuve</th><th>Statut</th></tr></thead>
+      <tbody>
+        <tr><td>Le téléphone se glisse par la fente, la maille se referme</td><td>3D validée ; une courte vidéo réelle à tourner</td><td class="s ok">Vérifié en 3D</td></tr>
+        <tr><td>Double épaisseur de côte ajourée</td><td>Tes photos, 3D</td><td class="s ok">Vérifié</td></tr>
+        <tr><td>Largeur 8,5 cm ; 40 ou 80 cm</td><td>Fiche produit actuelle</td><td class="s ok">Vérifié</td></tr>
+        <tr><td>Prix, livraison 4,99 €, 5 à 6 jours ouvrés, expédiée de France</td><td>CGV, Stripe</td><td class="s ok">Vérifié</td></tr>
+        <tr><td>Retour sous 14 jours, paiement sécurisé</td><td>CGV, Stripe</td><td class="s ok">Vérifié</td></tr>
+        <tr><td>Accepte les grands téléphones</td><td>Mesure : plus grand modèle qui rentre, avec et sans coque</td><td class="s att">À mesurer</td></tr>
+        <tr><td>Composition, entretien, lieu de fabrication</td><td>Étiquette ou fiche du fournisseur</td><td class="s non">Manquant</td></tr>
+        <tr><td>« Sans couture »</td><td>Comment la fente et les bords sont finis</td><td class="s att">À confirmer</td></tr>
+        <tr><td>Manières de la porter (main, sac, épaule ?)</td><td>Photos réelles du port pour chaque longueur</td><td class="s att">À confirmer</td></tr>
+        <tr><td>Protège des rayures</td><td>Aucune mesure ; on décrit plutôt la maille douce entre le téléphone et le reste</td><td class="s att">Formuler sans promesse</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band pierre">
+  <div class="in">
+    <h2>L'expérience : un seul produit, approfondi écran par écran</h2>
+    <p>La référence est Apple, pour la sensation et non pour la copie : on arrive, on a envie de découvrir, on explore les détails et on comprend pourquoi ce produit mérite l'attention. Knitly assume d'avoir un seul produit. Pas de catalogue, pas de grille : <strong>chaque chapitre approfondit une dimension de la pochette</strong>, et la 3D sert à la démontrer.</p>
+    <p class="emo">Curiosité, envie de découvrir, comprendre la valeur, se projeter, envie d'acheter.</p>
+    <p class="petit">Le chemin que doit suivre la visiteuse. Chaque chapitre ci-dessous en porte une étape.</p>
+
+    <h3>Ce que l'on prend à Apple</h3>
+    <div class="scroll"><table class="libre">
+      <thead><tr><th>Principe</th><th>Sur le site Knitly</th></tr></thead>
+      <tbody>
+        <tr><td>Un seul produit, traité en grand</td><td>Toute la page parle de la pochette. Le coloris et le format se choisissent dans la page, pas dans une liste de produits.</td></tr>
+        <tr><td>Une idée par écran</td><td>Un titre court, une phrase d'explication, une grande image. L'écran suivant répond à la question suivante.</td></tr>
+        <tr><td>Le produit d'abord</td><td>La 3D et les photos occupent la plus grande partie de l'écran, sur la pierre du studio.</td></tr>
+        <tr><td>Le défilement qui démontre</td><td>L'insertion du téléphone avance au rythme du défilement. C'est la démonstration elle-même, pas un effet.</td></tr>
+        <tr><td>L'achat à un geste</td><td>Une barre produit fixe en haut : le nom à gauche, « Acheter » à droite. Puis une page Acheter en étapes : coloris, format, récapitulatif.</td></tr>
+        <tr><td>Des affirmations précises</td><td>Chiffres exacts et petits renvois sous les affirmations, comme les notes d'Apple. Par exemple « mesuré sans coque » à côté de la compatibilité.</td></tr>
+        <tr><td>Les caractéristiques à la fin</td><td>Un tableau complet sur la page Acheter : dimensions, composition, entretien, compatibilité, livraison.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Ce qui reste Knitly</h3>
+    <ul class="l">
+      <li>La pierre et le papier du studio 3D à la place du blanc et du noir d'Apple. Instrument Sans étroite à la place de leur police.</li>
+      <li>Un univers de mode et de textile, qu'Apple n'a pas : gros plans de maille, tenues, ambassadrice, éditorial en couleur.</li>
+      <li>La couleur vient seulement de la pochette. L'interface reste neutre.</li>
+      <li>Un ton français, direct et chaleureux, sans superlatifs comme « révolutionnaire » ou « le meilleur ».</li>
+      <li>Aucune mise en page, phrase, icône ni image reprise d'Apple. Le téléphone de la 3D sera sans logo (question 7).</li>
+    </ul>
+
+    <h3>Ne jamais rallonger pour faire premium</h3>
+    <ul class="l">
+      <li>Chaque écran règle une question de la visiteuse. S'il n'en règle aucune, il disparaît. Si deux écrans règlent la même, ils fusionnent.</li>
+      <li>Sept chapitres, environ 12 hauteurs d'écran sur téléphone, dont 2 pour la démonstration. Une section qui reste en place ne dure pas plus longtemps que le geste qu'elle montre.</li>
+      <li>Une animation qui ne montre rien du produit est retirée (détail dans la direction artistique).</li>
+      <li>Le prix et « Acheter » restent visibles du premier au dernier écran. On peut décider à tout moment, sans tout parcourir.</li>
+    </ul>
+
+    <h3>Trois pages</h3>
+    <div class="pages">
+      <div><b>La pochette</b>L'accueil est la page du produit : les sept chapitres, de la curiosité à la décision.</div>
+      <div><b>Acheter</b>Coloris, puis format, puis récapitulatif avec livraison et retours. Les caractéristiques complètes en dessous. Ses liens gardent le choix fait, pour les publicités et Instagram.</div>
+      <div><b>Aide</b>Questions fréquentes, livraison et retours, paiement, entretien, contact. Une seule adresse pour toutes les réponses.</div>
+    </div>
+    <p class="petit" style="margin-top:12px">Restent, restylés sans changer leur fonctionnement : panier (tiroir), paiement, confirmation, pages légales, page 404. Les outils du studio (expédition, diagnostic) ne changent pas. Une page dédiée à la fabrication viendra quand de vraies images existeront, pour ne pas publier de page vide.</p>
+
+    <h3>La pochette, chapitre par chapitre</h3>
+    <ol class="parcours">
+      <li><div class="b"></div><div class="c"><b>Ouverture</b><em>curiosité</em><span><strong>Apparence et identité.</strong> La pochette en grand sur la pierre, son nom, une phrase, « dès 19,90 € ». Deux actions : voir comment elle s'ouvre, acheter. On sait en cinq secondes ce que c'est.</span></div></li>
+      <li><div class="b f"></div><div class="c"><b>La fente</b><em>envie de découvrir</em><span><strong>Fonctionnement.</strong> La 3D au défilement : la bande à plat, la fente qui s'ouvre, le téléphone qui glisse, la maille qui se referme. Trois phrases courtes, synchronisées. Puis « Manipuler en 3D » pour la tourner soi-même.</span></div></li>
+      <li><div class="b f t"></div><div class="c"><b>La maille</b><em>comprendre la valeur</em><span><strong>Matière et conception.</strong> La 3D s'approche jusqu'aux mailles, puis une macro réelle : côte fine ajourée, double épaisseur, bords de la fente. Mesures, composition et entretien, avec leurs renvois.</span></div></li>
+      <li><div class="b"></div><div class="c"><b>Portée</b><em>se projeter</em><span><strong>Usages.</strong> Le 40 cm et le 80 cm à l'échelle, et comment chacun se porte. L'ambassadrice avec plusieurs tenues (photos à produire).</span></div></li>
+      <li><div class="b"></div><div class="c"><b>Huit coloris</b><em>se projeter</em><span><strong>Coloris.</strong> Choisir une teinte change la pochette 3D en direct. À côté, la même teinte portée avec une tenue.</span></div></li>
+      <li><div class="b"></div><div class="c"><b>Au quotidien</b><em>comprendre la valeur</em><span><strong>Avantages concrets.</strong> Ce que la pochette change, uniquement ce qui est prouvé : le téléphone à sa place et pas au fond du sac, une maille douce entre lui et le reste. Chaque avantage avec sa preuve.</span></div></li>
+      <li><div class="b"></div><div class="c"><b>Acheter en confiance</b><em>envie d'acheter</em><span><strong>Informations d'achat.</strong> Coloris, format, prix, livraison et retours réunis, ajout au panier, offre duo sans onglet. Puis les questions : mon téléphone rentre-t-il, comment la laver, quelle longueur ? Paiement, contact, et une phrase honnête sur le lancement. Pas de faux avis.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>La conversion : faire comprendre, puis faciliter</h2>
+    <div class="deux">
+      <div>
+        <h3>Ce qu'on ajoute</h3>
+        <ul class="l">
+          <li>Le prix dès le premier écran, et la livraison écrite à côté de chaque bouton d'achat.</li>
+          <li>Une barre produit fixe en haut, sur toute la page : le nom à gauche, « Acheter » à droite.</li>
+          <li>Un guide de longueur à l'échelle, puis la compatibilité téléphone dès qu'elle est mesurée.</li>
+          <li>Les réponses aux objections dans le dernier chapitre et sur la page Acheter.</li>
+          <li>Le paiement actuel, conservé tel quel et habillé à la nouvelle identité.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on retire</h3>
+        <ul class="l">
+          <li>La fenêtre −5 € au bout de 6 secondes. L'offre reste, en pied de page et dans le panier.</li>
+          <li>Les onglets « Une pochette / Un duo » en haut de la boutique.</li>
+          <li>Les phrases non vérifiables.</li>
+          <li>Toute fausse urgence, tout faux avis. Les vrais avis viendront après les premières livraisons.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band pierre">
+  <div class="in">
+    <h2>La direction artistique : la pochette au centre, la page devient le studio</h2>
+    <p>Idée directrice : le site prend la couleur de pierre du studio 3D. La pochette ne flotte plus dans un cadre, elle est posée dans la page. L'interface reste en noir et pierre, et <strong>seule la pochette porte la couleur</strong>. Plus d'accent qui change avec le coloris affiché : l'identité est stable, et les huit teintes ressortent. Le niveau de finition visé est celui d'Apple : grandes compositions, typographie maîtrisée, photos de qualité professionnelle.</p>
+
+    <div class="maq">
+      <figure><img src="img/pc_final_ultra2_heros.jpg" width="800" height="600" alt="Exemple de composition : la pochette 3D sur fond pierre"></figure>
+      <div class="txt">
+        <div class="d">Votre téléphone, porté en maille.</div>
+        <p>Une bande tricotée double épaisseur, une fente, et le téléphone glisse à l'intérieur. 40 ou 80 cm, huit coloris, dès 19,90 €.</p>
+        <span class="btn">Voir comment elle s'ouvre</span><span class="lien">Acheter</span>
+      </div>
+    </div>
+    <p class="petit">Exemple de premier écran, pour montrer le ton. Ces phrases seront validées avec toi.</p>
+
+    <h3>Couleurs</h3>
+    <div class="nuancier">
+      <div style="background:#c9c6c1;color:#16140f">Pierre #c9c6c1<br>chapitres 3D</div>
+      <div style="background:#adaaa5;color:#16140f">Pierre sol #adaaa5</div>
+      <div style="background:#f3f2ef;color:#16140f;outline:1px solid #d9d6d0">Papier #f3f2ef<br>lecture</div>
+      <div style="background:#16140f;color:#f3f2ef">Encre #16140f<br>texte, boutons</div>
+      <div style="background:#4a4741;color:#f3f2ef">Gris #4a4741<br>texte secondaire</div>
+    </div>
+    <p>Les huit coloris, valeurs actuelles du site, à caler sur photos réelles :</p>
+    <div class="coloris">
+      <div style="--c:#e8501a"><span>Ember</span></div><div style="--c:#1a3bff"><span>Klein</span></div><div style="--c:#7b2abd"><span>Aura</span></div><div style="--c:#7a3b28"><span>Cognac</span></div>
+      <div style="--c:#1a1a1a"><span>Shadow</span></div><div style="--c:#c8d400"><span>Volt</span></div><div style="--c:#009db5"><span>Glacial</span></div><div style="--c:#e01070"><span>Neon Rose</span></div>
+    </div>
+
+    <h3 style="margin-top:40px">Typographie</h3>
+    <div class="spec">
+      <div class="d">Côte fine, double épaisseur.</div>
+      <p class="t">Une seule famille, Instrument Sans, libre de droits et hébergée sur le site. Elle est étroite et serrée pour les titres, comme les côtes verticales de la maille, et normale pour le texte, à 17 px. Plus d'italique décorative, plus de petites capitales espacées, plus de numéros 01 / 02 / 03, plus de police machine à écrire. Cinq familles chargées aujourd'hui, une seule demain.</p>
+    </div>
+
+    <h3>Mise en page</h3>
+    <ul class="l">
+      <li>Grille de 12 colonnes, marges de 20 px sur téléphone et 48 px sur ordinateur. Chapitres 3D en pleine largeur sur la pierre, lecture sur papier.</li>
+      <li>Grandes compositions : dans chaque chapitre, le produit occupe au moins la moitié de l'écran.</li>
+      <li>Titres courts, deux lignes au plus, téléphone compris. Une phrase d'explication de 20 à 30 mots.</li>
+      <li>Photos à angles droits, pas de cartes à ombre portée. Boutons noirs arrondis, un seul bouton principal par écran. Des traits fins seulement dans les caractéristiques.</li>
+      <li>Le téléphone est composé à part, pas réduit depuis l'ordinateur. Les boutons tombent sous le pouce.</li>
+    </ul>
+
+    <h3>Le mouvement : chaque animation a une fonction</h3>
+    <div class="scroll"><table class="libre">
+      <thead><tr><th>Mouvement</th><th>Ce qu'il montre</th><th>Si l'appareil demande moins d'animations</th></tr></thead>
+      <tbody>
+        <tr><td>Insertion au défilement</td><td>Comment le téléphone entre et comment la maille se referme</td><td>Quatre images fixes légendées</td></tr>
+        <tr><td>Rotation et zoom, sur demande</td><td>La maille et les bords de la fente, de près</td><td>Image fixe et gros plans</td></tr>
+        <tr><td>Changement de teinte</td><td>Son coloris sur la vraie maille</td><td>Changement immédiat</td></tr>
+        <tr><td>40 et 80 cm à l'échelle</td><td>Quelle longueur choisir</td><td>Schéma fixe</td></tr>
+        <tr><td>Apparition courte des titres et images</td><td>Le rythme de lecture, un écran à la fois</td><td>Affichage direct</td></tr>
+      </tbody>
+    </table></div>
+    <p class="petit">Pas de parallaxe décorative, de compteurs animés, de vidéo sans rôle, de curseur personnalisé ni de défilement détourné.</p>
+
+    <h3>Photographie et ambassadrice (production plus tard)</h3>
+    <ul class="l">
+      <li><strong>Quatre familles d'images, de qualité professionnelle</strong> : produit fidèle tiré de la 3D validée et des photos réelles, sur fond pierre ; macro de la maille ; port au quotidien avec l'ambassadrice ; éditorial couleur avec une tenue assortie.</li>
+      <li><strong>Des situations réelles plutôt que des cartes postales</strong> : trajet, bureau, marché, soirée, à la place de la tour Eiffel et du croissant. Lumière naturelle douce, toujours la même direction. La couleur de la pochette n'est jamais retouchée.</li>
+      <li><strong>Formats</strong> : 4:5 pour le téléphone et Instagram, 3:2 pour l'ordinateur, 9:16 pour les stories, TikTok et les publicités.</li>
+      <li><strong>L'ambassadrice</strong> apparaît dans « Portée », « Huit coloris », la page Acheter et le bandeau Instagram. Elle est présentée comme ambassadrice virtuelle Knitly, jamais comme une cliente. Le fondateur n'apparaît nulle part ; la marque parle au nom du studio.</li>
+      <li>Dans la maquette, chaque futur emplacement photo est un cadre pierre avec sa consigne de prise de vue. Aucune ancienne photo n'y figure comme visuel définitif.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Le plan de la maquette, avant tout développement</h2>
+    <ol class="etapes">
+      <li><b>Module 3D intégrable</b>Une copie de la 3D validée, avec une couche qui la rend pilotable par la page : image fixe immédiate, chargement progressif, insertion au défilement, mode « Manipuler », teinte. Les fichiers validés ne sont pas touchés.</li>
+      <li><b>La pochette (accueil), téléphone puis ordinateur</b>Les sept chapitres avec les vrais textes, les preuves, la 3D au défilement et les emplacements photo annotés. <strong>Premier point de validation avec toi.</strong></li>
+      <li><b>Page Acheter, panier, paiement, confirmation</b>Le paiement est habillé mais désactivé dans la maquette : aucun débit possible.</li>
+      <li><b>Aide et pages légales restylées</b>FAQ, livraison et retours, contact, 404.</li>
+      <li><b>Vérifications</b>Captures à 390, 768 et 1440 px, contrôle de la mise en page, mesure du poids, test sur ton iPhone par lien privé. <strong>Deuxième point de validation.</strong></li>
+    </ol>
+    <p>Tu parcourras la maquette sur ton téléphone et ton ordinateur par un lien privé. Elle n'est pas mise en ligne sur knitly.fr et ne consomme aucun crédit Netlify. Coût : 0 €, uniquement avec des outils déjà disponibles : Three.js, Blender pour les images fixes de la 3D, polices libres.</p>
+    <p class="petit">Le développement et les tests réels (panier, Stripe, paiements, référencement) suivront ta validation. Ils demanderont une prévisualisation Netlify, donc des crédits de déploiement, et je te demanderai ton accord avant.</p>
+  </div>
+</section>
+
+<section class="band pierre">
+  <div class="in">
+    <h2>Ce dont j'ai besoin de ta part</h2>
+    <ol class="q">
+      <li><strong>Composition, entretien et lieu de fabrication</strong>, d'après l'étiquette ou le fournisseur. Obligatoire avant la vente.</li>
+      <li><strong>La finition de la fente</strong> : la mention « sans couture » est-elle exacte ?</li>
+      <li><strong>Le plus grand téléphone qui rentre</strong>, avec et sans coque.</li>
+      <li><strong>Comment se portent vraiment le 40 cm et le 80 cm</strong> : à la main, sur un sac, à l'épaule, en bandoulière ?</li>
+      <li><strong>Les 8 coloris sont-ils tous en stock ?</strong> Peux-tu photographier chaque pochette à plat, à la lumière du jour, près d'une fenêtre, sur une feuille blanche ? Cela suffit pour caler leurs couleurs en 3D.</li>
+      <li><strong>« Tu » ou « vous »</strong> sur le site ? Je recommande « vous », plus premium et cohérent avec les pages légales.</li>
+      <li><strong>Le téléphone de la 3D</strong> porte un logo au dos. Je propose de le retirer pour le site public, pour éviter tout problème de marque. Cela ne change rien d'autre.</li>
+      <li><strong>Les offres</strong> : garder le duo (−20 % sur la moins chère et livraison offerte) et le −5 € à l'inscription ?</li>
+      <li><strong>Le SIRET</strong>, dès que tu l'as, pour les mentions légales et les CGV.</li>
+      <li><strong>La direction</strong> : l'expérience mono-produit inspirée d'Apple en sept chapitres, sur la pierre du studio, en noir, avec la couleur portée par la pochette seule et une seule police étroite. D'accord pour la maquette sur cette base ?</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band fin">
+  <div class="in">
+    <h2 style="max-width:none">Outils vérifiés pour ce projet</h2>
+    <p><strong>Branchés et utiles</strong> : Netlify, Stripe (compte réel et compte de test), Brevo, GitHub, Canva, Spline, Gmail, Google Drive et Agenda. Sur cette machine : Blender 5.3, Three.js, Chromium pour les tests téléphone et ordinateur, et un outil de contrôle de mise en page. Je n'utilise aucune génération d'images payante.</p>
+    <p><strong>Non connectés ici</strong> : Figma, Shopify, Klaviyo, Notion, Slack, HubSpot. Ils ne sont pas nécessaires.</p>
+    <p><strong>Limite de cet environnement</strong> : les serveurs de Stripe.js et cdnjs y sont bloqués. La maquette embarque donc tout ce dont elle a besoin, ce qui est de toute façon plus rapide pour le site. Le vrai paiement se testera sur une prévisualisation Netlify.</p>
+    <p class="petit" style="color:inherit;opacity:.75">Je n'ai pas touché au site en ligne, à Stripe, à Brevo ni à Netlify : seulement des lectures. Le code en ligne est archivé dans la branche de refonte.</p>
+  </div>
+</footer>

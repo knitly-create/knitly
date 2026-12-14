@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>KNITLY — Paiement</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site-v2.css">
+<link rel="stylesheet" href="funnel-v4.css">
+<link rel="stylesheet" href="legal.css">
+<style>
+  body{min-height:100vh;display:flex;flex-direction:column;}
+  .co-row{display:grid;gap:18px;}
+  .co-row.cols-2{grid-template-columns:1fr 1fr;}
+  .co-row.cols-3{grid-template-columns:2fr 1fr 1.2fr;}
+  .co-row + .co-row{margin-top:18px;}
+  @media(max-width:680px){.co-row.cols-2,.co-row.cols-3{grid-template-columns:1fr;}}
+  @media(max-width:600px){.co-steps{display:none;}}
+  .co-section .head .l{display:flex;flex-direction:column;gap:8px;}
+  /* ---- Paiement intégré (Stripe Payment Element + démo V4) ---- */
+  #payment-element{margin-top:4px;min-height:48px;}
+  .pe-loading{font-size:14px;color:var(--ink-soft);padding:18px 0;}
+  .pe-secure{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);margin:16px 0 0;}
+  .pe-secure .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;}
+  .pay-msg{font-size:13px;margin-top:12px;display:none;line-height:1.5;}
+  .pay-msg.show{display:block;}
+  .pay-msg.err{color:var(--accent);}
+  .pay-msg.info{color:var(--ink-soft);}
+  /* ---- Wallets (Apple Pay / Google Pay) — Express Checkout ---- */
+  #express-checkout-element{margin:0 0 4px;min-height:0;}
+  .pe-or{display:none;align-items:center;gap:14px;margin:18px 0 16px;color:var(--ink-soft);font-size:12px;letter-spacing:.04em;}
+  .pe-or.show{display:flex;}
+  .pe-or::before,.pe-or::after{content:"";flex:1;height:1px;background:var(--line);}
+  .pe-unavail{font-size:14px;line-height:1.55;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  .co-testmode{position:sticky;top:0;z-index:80;background:#ffe9a8;color:#5a4300;font-size:13px;font-weight:600;text-align:center;padding:9px 16px;line-height:1.4;}
+  #co-pay-btn:disabled{opacity:.55;cursor:not-allowed;}
+  .co-legal{font-size:12.5px;line-height:1.55;color:var(--ink-soft);margin:12px 0 0;}
+  .co-legal a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;}
+  .co-legal a:hover{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP ============ -->
+<header class="co-top fn-nav">
+  <div class="container co-top-inner fn-nav-inner">
+    <a class="fn-logo" href="index.html"><span class="dot"></span>Knit<span class="ly">ly</span></a>
+    <div class="co-steps">
+      <span class="step"><span class="num check">✓</span>Panier</span>
+      <span class="sep"></span>
+      <span class="step on"><span class="num">2</span>Livraison</span>
+      <span class="sep"></span>
+      <span class="step"><span class="num">3</span>Paiement</span>
+    </div>
+    <div class="co-secure"><span class="dot"></span>Paiement sécurisé</div>
+  </div>
+</header>
+
+<main class="co-main">
+  <div class="container">
+    <div class="co-head">
+      <div>
+        <p class="eyebrow">Commande</p>
+        <h1>Finaliser<br>votre <em>commande.</em></h1>
+      </div>
+      <p class="right">Paiement sécurisé · retours sous 14 jours.</p>
+    </div>
+
+    <div id="co-content"></div>
+  </div>
+</main>
+<footer class="fn-footer"><div class="container"><div class="fn-footer-bot"><span>© 2026 Knitly</span><nav class="lg-links"><a href="cgv.html">CGV</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a href="livraison-retours.html">Livraison &amp; retours</a></nav></div></div></footer>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script src="payment-config.js"></script>
+<script src="site.js"></script>
+<script src="pricing.js"></script>
+<script src="checkout-pay.js"></script>
+<script>
+// ============ HELPERS ============
+function isReady(){ return typeof window.KNITLY_STRIPE_READY === 'function' && window.KNITLY_STRIPE_READY(); }
+const INFO_KEY = 'knitly-customer';
+function loadInfo(){ try { return JSON.parse(localStorage.getItem(INFO_KEY) || '{}'); } catch(_) { return {}; } }
+function saveInfo(o){ localStorage.setItem(INFO_KEY, JSON.stringify(o)); }
+
+// ============ PROMO — uses the shared engine in site.js ============
+// window.computePromo() / window.computeShipping() / window.isPromoCodeValid()
+// / window.isK5Used() / window.markK5Used() / window.captureEmail()
+function computeDiscount(){ return window.computePromo(); }
+function isPromoValid(code){ return window.isPromoCodeValid(code); }
+// Clear the legacy client-side single-use ledger that used to (wrongly) block
+// KNITLY5 after a redirect/abandon. Single-use is enforced server-side.
+try{ localStorage.removeItem('knitly-k5-used'); }catch(_){}
+
+// ============ RENDER ============
+function renderCheckout(){
+  const root = document.getElementById('co-content');
+  if (state.cart.length === 0){
+    root.innerHTML = `
+      <div class="co-empty">
+        <p class="eyebrow">Panier vide</p>
+        <h2>Rien à<br>régler<br><em>pour l'instant.</em></h2>
+        <p>Ajoutez au moins un Knitly avant de finaliser votre commande.</p>
+        <a href="index.html" class="btn btn-dark">Voir la collection →</a>
+      </div>`;
+    return;
+  }
+
+  const info = loadInfo();
+  root.innerHTML = `
+    <div class="co-grid">
+      <div>
+        <!-- CONTACT -->
+        <div class="co-section">
+          <div class="head">
+            <div class="l"><span class="num">01 · Contact</span><h2>Vos <em>coordonnées.</em></h2></div>
+          </div>
+          <div class="co-row cols-2">
+            <div class="co-field">
+              <label>Email <span class="req">*</span></label>
+              <input type="email" id="f-email" placeholder="vous@email.com" value="${info.email||''}" autocomplete="email">
+              <div class="ferr">Email invalide</div>
+            </div>
+            <div class="co-field">
+              <label>Téléphone <span class="req">*</span></label>
+              <input type="tel" id="f-phone" placeholder="06 12 34 56 78" value="${info.phone||''}" autocomplete="tel">
+              <div class="ferr">Téléphone requis</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHIPPING -->
+        <div class="co-section">
+          <div class="head">
+            <div class="l"><span class="num">02 · Livraison</span><h2>Adresse de <em>livraison.</em></h2></div>
+          </div>
+          <div class="co-row cols-2">
+            <div class="co-field">
+              <label>Prénom <span class="req">*</span></label>
+              <input type="text" id="f-firstname" value="${info.firstname||''}" autocomplete="given-name">
+              <div class="ferr">Prénom requis</div>
+            </div>
+            <div class="co-field">
+              <label>Nom <span class="req">*</span></label>
+              <input type="text" id="f-lastname" value="${info.lastname||''}" autocomplete="family-name">
+              <div class="ferr">Nom requis</div>
+            </div>
+          </div>
+          <div class="co-row">
+            <div class="co-field">
+              <label>Adresse <span class="req">*</span></label>
+              <input type="text" id="f-addr" placeholder="Numéro et rue" value="${info.addr||''}" autocomplete="street-address">
+              <div class="ferr">Adresse requise</div>
+            </div>
+          </div>
+          <div class="co-row">
+            <div class="co-field">
+              <label>Complément d'adresse</label>
+              <input type="text" id="f-addr2" placeholder="Appartement, étage, code… (optionnel)" value="${info.addr2||''}">
+            </div>
+          </div>
+          <div class="co-row cols-3">
+            <div class="co-field">
+              <label>Ville <span class="req">*</span></label>
+              <input type="text" id="f-city" value="${info.city||''}" autocomplete="address-level2">
+              <div class="ferr">Ville requise</div>
+            </div>
+            <div class="co-field">
+              <label>Code postal <span class="req">*</span></label>
+              <input type="text" id="f-zip" maxlength="5" value="${info.zip||''}" autocomplete="postal-code">
+              <div class="ferr">CP invalide</div>
+            </div>
+            <div class="co-field">
+              <label>Pays <span class="req">*</span></label>
+              <select id="f-country">
+                <option value="France">France</option>
+                <option value="Belgique">Belgique</option>
+                <option value="Suisse">Suisse</option>
+                <option value="Luxembourg">Luxembourg</option>
+                <option value="Monaco">Monaco</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROMO -->
+        <div class="co-section">
+          <div class="head">
+            <div class="l"><span class="num">03 · Code promo</span><h2>Un <em>code ?</em></h2></div>
+          </div>
+          ${ (window.isDuoOffer && window.isDuoOffer())
+            ? `<div class="co-duo-note">🎁 L'offre Duo (−20% + livraison gratuite) est déjà appliquée. Les codes promo ne sont pas cumulables avec cette offre.</div>`
+            : `<div class="co-promo-row">
+            <div class="co-field">
+              <label>Code de réduction (optionnel)</label>
+              <input type="text" id="f-promo" placeholder="KNITLY5-…" value="${state.promo||''}">
+            </div>
+            <button class="apply" onclick="applyPromoCheckout()">Appliquer</button>
+          </div>
+          <div class="promo-msg" id="promo-msg"></div>` }
+        </div>
+
+        <!-- PAIEMENT -->
+        <div class="co-section">
+          <div class="head">
+            <div class="l"><span class="num">04 · Paiement</span><h2>Carte <em>bancaire.</em></h2></div>
+          </div>
+          <div id="express-checkout-element"></div>
+          <div class="pe-or" id="pe-or">ou payez par carte</div>
+          <div id="payment-element"><div class="pe-loading">Chargement du paiement sécurisé…</div></div>
+          <div class="pay-msg" id="pay-msg"></div>
+          <p class="pe-secure"><span class="dot"></span>Vos informations de carte sont chiffrées et traitées par Stripe — jamais stockées par Knitly.</p>
+          <p class="co-legal">En payant, vous acceptez nos <a href="cgv.html" target="_blank" rel="noopener">conditions générales de vente</a> et reconnaissez avoir pris connaissance du <a href="livraison-retours.html" target="_blank" rel="noopener">droit de rétractation de 14 jours</a> et de notre <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <aside>
+        <div class="co-summary">
+          <h3>Votre <em>commande.</em></h3>
+          <p class="sub" id="co-count"></p>
+          <div class="co-items" id="co-items"></div>
+          <div class="co-totals" id="co-totals"></div>
+          <button class="co-pay-btn" id="co-pay-btn" onclick="payNow()">
+            Payer maintenant <span class="arr">→</span>
+          </button>
+          <p class="co-pay-note" id="co-pay-note">Paiement 100% sécurisé · chiffré par Stripe</p>
+          <div class="co-trust">
+            <div class="co-trust-item"><span class="ic">⊙</span>Paiement<br>sécurisé</div>
+            <div class="co-trust-item"><span class="ic">↻</span>Retours<br>14 jours</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  `;
+
+  if (info.country){ const sel = document.getElementById('f-country'); if (sel) sel.value = info.country; }
+  renderItems();
+  bindInputs();
+  paymentReady = false;   // le DOM vient d'être reconstruit → on (re)monte le paiement
+  initPayment();
+}
+
+function renderItems(){
+  const itemsRoot = document.getElementById('co-items');
+  const count = state.cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('co-count').textContent = `${count} article${count>1?'s':''}`;
+
+  itemsRoot.innerHTML = state.cart.map(item => {
+    const p = PRODUCTS.find(x=>x.id===item.id);
+    if (!p) return '';
+    return `
+      <div class="co-item">
+        <div class="img"><img src="${photoUrl(p.photos[0])}" alt="${p.label}"><span class="qty">${item.qty}</span></div>
+        <div>
+          <div class="name">${p.colorName}</div>
+          <div class="meta">${p.size} · ${p.format==='court'?'Court 40 cm':'Grand 80 cm'}</div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="price">${fmtEUR(p.price*item.qty)}</span>
+          <button class="rm" onclick="removeItem('${p.id}')" aria-label="Retirer">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  const subtotal = state.cart.reduce((s,i)=>{ const p=PRODUCTS.find(x=>x.id===i.id); return s+(p?p.price*i.qty:0); },0);
+  const disc = computeDiscount();
+  const shipping = window.computeShipping(subtotal);
+  const total = Math.max(0, subtotal - disc.amount + shipping);
+  const freeShip = shipping === 0 && subtotal > 0;
+  document.getElementById('co-totals').innerHTML = `
+    ${disc.duo ? `<div class="co-duo-banner"><span class="b">Offre duo</span><span>−20% · <strong>Livraison offerte</strong></span></div>` : ''}
+    <div class="co-trow"><span>Sous-total</span><span class="v">${fmtEUR(subtotal)}</span></div>
+    ${disc.amount>0 ? `<div class="co-trow disc"><span>${disc.duo ? 'Offre duo −20%' : 'Remise '+disc.label}</span><span class="v">−${fmtEUR(disc.amount)}</span></div>`:''}
+    <div class="co-trow"><span>Livraison</span><span class="v" style="${freeShip?'color:var(--accent);font-weight:600;':''}">${freeShip ? 'Offerte' : fmtEUR(shipping)}</span></div>
+    <div class="co-trow total"><span>Total</span><span class="v">${fmtEUR(total)}</span></div>
+  `;
+}
+
+function removeItem(id){
+  state.cart = state.cart.filter(i=>i.id!==id);
+  localStorage.setItem('knitly-cart', JSON.stringify(state.cart));
+  renderCheckout();
+}
+window.removeItem = removeItem;
+
+function applyPromoCheckout(){
+  const input = document.getElementById('f-promo');
+  const msg = document.getElementById('promo-msg');
+  const code = (input.value||'').trim().toUpperCase();
+  if (!code){ clearPromoCheckout(true); return; }
+  // Not combinable with the automatic Duo offer.
+  if (window.isDuoOffer && window.isDuoOffer()){
+    msg.textContent = "Code non cumulable avec l'offre Duo";
+    msg.classList.add('err','show');
+    input.classList.add('shake'); setTimeout(()=>input.classList.remove('shake'),400);
+    return;
+  }
+  // NOTE: KNITLY5 = code personnel unique (KNITLY5-…). Signature et usage
+  // unique vérifiés CÔTÉ SERVEUR (create-payment-intent.js) au moment du paiement.
+  if (isPromoValid(code)){
+    state.promo = code;
+    localStorage.setItem('knitly-promo', code);
+    const disc = computeDiscount();
+    msg.textContent = disc.amount>0 ? `✓ Code ${code} appliqué · −${fmtEUR(disc.amount)}` : `✓ Code ${code} accepté`;
+    msg.classList.remove('err'); msg.classList.add('show');
+    renderItems();
+    initPayment();   // le montant a changé → on régénère le PaymentIntent
+  } else {
+    msg.textContent = code==='DUO20' ? 'DUO20 nécessite 2 articles minimum' : 'Code invalide';
+    msg.classList.add('err','show');
+  }
+}
+window.applyPromoCheckout = applyPromoCheckout;
+
+// Retire le code promo (champ vidé, ou code refusé par le serveur) → paiement possible sans code.
+function clearPromoCheckout(showMsg, text){
+  const had = !!state.promo;
+  state.promo = null;
+  try{ localStorage.removeItem('knitly-promo'); }catch(_){}
+  const input = document.getElementById('f-promo');
+  if (input) input.value = '';
+  const msg = document.getElementById('promo-msg');
+  if (msg && showMsg){ msg.textContent = text || 'Code retiré'; msg.classList.remove('err'); msg.classList.add('show'); }
+  if (had){ renderItems(); initPayment(); }
+}
+window.clearPromoCheckout = clearPromoCheckout;
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.id === 'f-promo' && !e.target.value.trim() && state.promo) clearPromoCheckout(true);
+});
+
+function bindInputs(){
+  const zip = document.getElementById('f-zip');
+  if (zip) zip.addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g,'').slice(0,5));
+  // Persist as the user types
+  ['f-email','f-phone','f-firstname','f-lastname','f-addr','f-addr2','f-city','f-zip','f-country'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', persistInfo);
+  });
+}
+
+function persistInfo(){
+  saveInfo({
+    email: val('f-email'), phone: val('f-phone'),
+    firstname: val('f-firstname'), lastname: val('f-lastname'),
+    addr: val('f-addr'), addr2: val('f-addr2'),
+    city: val('f-city'), zip: val('f-zip'), country: val('f-country'),
+  });
+}
+function val(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+
+function validate(){
+  const cc = countryCode(val('f-country'));
+  const zipLen = (cc === 'FR' || cc === 'MC') ? 5 : 4;   // BE / CH / LU : 4 chiffres
+  const checks = [
+    ['f-email', v => /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)],
+    ['f-phone', v => v.replace(/\D/g,'').length >= 8],
+    ['f-firstname', v => v.length>0],
+    ['f-lastname', v => v.length>0],
+    ['f-addr', v => v.length>2],
+    ['f-city', v => v.length>0],
+    ['f-zip', v => new RegExp('^\\d{'+zipLen+'}$').test(v)],
+  ];
+  let ok = true;
+  checks.forEach(([id,fn])=>{
+    const el = document.getElementById(id);
+    const valid = fn(el.value.trim());
+    el.classList.toggle('err', !valid);
+    if (!valid) ok = false;
+  });
+  return ok;
+}
+
+function countryCode(name){
+  return ({ 'France':'FR','Belgique':'BE','Suisse':'CH','Luxembourg':'LU','Monaco':'MC' })[name] || 'FR';
+}
+
+function setPayLoading(on){
+  const btn = document.getElementById('co-pay-btn');
+  if (!btn) return;
+  btn.disabled = on;
+  btn.innerHTML = on
+    ? '<span class="spinner"></span> Paiement…'
+    : 'Payer maintenant <span class="arr">→</span>';
+}
+
+// Reset the pay button whenever the page is shown — including when the user
+// hits BACK from Stripe (bfcache restore). Also re-sync cart/promo from storage
+// so a cart edited elsewhere is reflected and the checkout stays relaunchable.
+window.addEventListener('pageshow', () => {
+  try { state.cart = JSON.parse(localStorage.getItem('knitly-cart') || '[]'); } catch(_){ state.cart = []; }
+  state.promo = localStorage.getItem('knitly-promo') || null;
+  if (state.promo && !/^KNITLY5-[2-9A-HJKMNP-Z]{12}$/.test(state.promo)){ state.promo = null; try{ localStorage.removeItem('knitly-promo'); }catch(_){} }
+  state.duo = localStorage.getItem('knitly-duo') === '1';
+  setPayLoading(false);
+  renderCheckout();   // rebuilds the form + re-mounts the Payment Element
+});
+
+// ============ PAIEMENT INTÉGRÉ (Stripe Payment Element, DA V4) ============
+function v4Appearance(){
+  return {
+    theme: 'flat',
+    variables: {
+      fontFamily: '"Schibsted Grotesk", system-ui, sans-serif',
+      fontSizeBase: '15px',
+      colorPrimary: '#16140f',
+      colorBackground: '#f4f1ea',
+      colorText: '#16140f',
+      colorTextSecondary: '#6a6457',
+      colorTextPlaceholder: '#a39c8c',
+      colorDanger: '#c2552c',
+      borderRadius: '12px',
+      spacingUnit: '4px',
+    },
+    rules: {
+      '.Input': { backgroundColor:'#f4f1ea', border:'1px solid rgba(22,20,15,.12)', boxShadow:'none', padding:'14px 16px' },
+      '.Input:focus': { border:'1px solid #16140f', boxShadow:'0 0 0 3px rgba(194,85,44,.10)' },
+      '.Input--invalid': { border:'1px solid #c2552c' },
+      '.Label': { fontWeight:'500', fontSize:'12px', color:'#6a6457' },
+      '.Tab': { backgroundColor:'#f4f1ea', border:'1px solid rgba(22,20,15,.12)', boxShadow:'none' },
+      '.Tab:hover': { border:'1px solid #16140f' },
+      '.Tab--selected': { border:'1px solid #16140f', boxShadow:'0 0 0 3px rgba(194,85,44,.10)' },
+      '.Block': { backgroundColor:'#f4f1ea', border:'1px solid rgba(22,20,15,.12)' },
+    },
+  };
+}
+
+
+renderCheckout();
+</script>
+</body>
+</html>

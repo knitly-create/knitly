@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Knitly — Votre commande</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site-v2.css">
+<link rel="stylesheet" href="funnel-v4.css">
+<link rel="stylesheet" href="legal.css">
+<style>
+.ac-steps{display:flex;flex-direction:column;gap:18px;margin:6px 0 30px;}
+.ac-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start;}
+.ac-step .n{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink);}
+.ac-step .t{font-weight:600;font-size:16px;margin:4px 0 2px;}
+.ac-step .d{font-size:14px;line-height:1.55;color:var(--ink-soft);margin:0;}
+.ac-btns{display:flex;flex-wrap:wrap;gap:10px;}
+.ac-btns .btn{text-decoration:none;}
+.ac-perks .row a{color:inherit;}
+</style>
+<script src="https://js.stripe.com/v3/"></script>
+<script src="payment-config.js"></script>
+</head>
+<body>
+<nav class="fn-nav">
+  <div class="container fn-nav-inner">
+    <a class="fn-logo" href="index.html"><span class="dot"></span>Knit<span class="ly">ly</span></a>
+    <div class="fn-nav-right"><a class="fn-back" href="index.html">← Boutique</a></div>
+  </div>
+</nav>
+<main class="ac-main">
+  <div class="container">
+    <div class="ac-head">
+      <div>
+        <p class="eyebrow">Votre commande</p>
+        <h1>Le suivi<br>arrive<br><em>par email.</em></h1>
+      </div>
+      <p class="right">Dès que votre colis part de notre stock en France, vous recevez un email avec votre numéro de suivi et le lien du transporteur.</p>
+    </div>
+    <div id="pay-status"></div>
+    <div class="ac-grid">
+      <div class="ac-card">
+        <div class="ac-card-head">
+          <div class="l"><p class="eyebrow">Après votre achat</p><h2>Comment ça <em>se passe.</em></h2></div>
+        </div>
+        <div class="ac-steps">
+          <div class="ac-step"><span class="n">01</span><div><p class="t">Confirmation</p><p class="d">Un email de confirmation avec votre numéro de commande (KN-…) vous est envoyé après validation du paiement.</p></div></div>
+          <div class="ac-step"><span class="n">02</span><div><p class="t">Préparation &amp; expédition</p><p class="d">Votre pochette est préparée et expédiée depuis notre stock en France, en livraison suivie.</p></div></div>
+          <div class="ac-step"><span class="n">03</span><div><p class="t">Suivi par email</p><p class="d">Vous recevez votre numéro de suivi par email au moment de l'expédition. Rien reçu ? Vérifiez vos spams ou écrivez-nous.</p></div></div>
+        </div>
+        <div class="ac-btns">
+          <a class="btn btn-dark" href="index.html">Continuer mes achats</a>
+          <a class="btn btn-light" href="index.html#contact">Nous contacter</a>
+        </div>
+      </div>
+      <div class="ac-card dark">
+        <div class="ac-card-head">
+          <div class="l"><p class="eyebrow" style="color:rgba(255,255,255,.5);">Chez Knitly</p><h2>Les <em>essentiels.</em></h2></div>
+        </div>
+        <div class="ac-perks">
+          <div class="row"><div class="ic">↻</div><div><div class="nm">Rétractation 14 jours</div><div class="sub"><a href="livraison-retours.html">Conditions de retour</a></div></div></div>
+          <div class="row"><div class="ic">◉</div><div><div class="nm">Expédié depuis la France</div><div class="sub">Livraison suivie, numéro de suivi par email</div></div></div>
+          <div class="row"><div class="ic">⊙</div><div><div class="nm">Paiement sécurisé</div><div class="sub">Carte, Apple Pay, Google Pay via Stripe</div></div></div>
+        </div>
+        <div class="ac-help">
+          <div class="q">Une question ?</div>
+          <div class="a">Nous répondons sous 48 h.</div>
+          <a href="index.html#contact" class="contact">→ Nous contacter</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="fn-footer">
+  <div class="container">
+    <div class="fn-footer-bot">
+      <span>© 2026 Knitly</span>
+      <nav class="lg-links"><a href="cgv.html">CGV</a><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a><a href="livraison-retours.html">Livraison &amp; retours</a></nav>
+    </div>
+  </div>
+</footer>
+<script>
+// Statut du paiement au retour de Stripe. On n'affiche « confirmé » QUE si Stripe
+// renvoie un PaymentIntent « succeeded ». Le n° de commande est dérivé de l'id du
+// paiement (même règle que le webhook serveur : KN- + 8 derniers caractères).
+(function(){
+  var box = document.getElementById('pay-status');
+  var p = new URLSearchParams(location.search);
+  var clientSecret = p.get('payment_intent_client_secret');
+  var piId = p.get('payment_intent') || '';
+  var demo = p.get('demo') === '1';
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function card(variant, title, sub, actions){
+    var dark = (variant==='ok' || variant==='pending');
+    var bg = dark ? '#16140f' : '#fff', fg = dark ? '#f4f1ea' : '#16140f';
+    var subc = dark ? 'rgba(244,241,234,.72)' : '#6a6457';
+    var icon = variant==='ok' ? '✓' : variant==='pending' ? '…' : '✕';
+    var iconBg = variant==='pending' ? '#6a6457' : '#c2552c';
+    var border = dark ? 'none' : '1px solid rgba(22,20,15,.16)';
+    box.innerHTML = '<div style="display:flex;gap:16px;align-items:flex-start;background:'+bg+';color:'+fg+';border:'+border+';border-radius:18px;padding:22px 26px;margin-bottom:36px;">'
+      + '<span style="flex:none;width:34px;height:34px;border-radius:50%;background:'+iconBg+';color:#f4f1ea;display:flex;align-items:center;justify-content:center;font-size:18px;">'+icon+'</span>'
+      + '<div style="flex:1;min-width:0;"><p style="font-family:var(--f-serif,serif);font-style:italic;font-size:22px;margin:0 0 4px;color:'+fg+';">'+title+'</p>'
+      + '<p style="font-size:14px;color:'+subc+';margin:0 0 '+(actions?'14px':'0')+';line-height:1.55;">'+sub+'</p>'+(actions||'')+'</div></div>';
+  }
+  var failBtns = '<div style="display:flex;gap:10px;flex-wrap:wrap;"><a href="checkout.html" class="btn btn-dark" style="text-decoration:none;">Réessayer le paiement →</a><a href="index.html" class="btn btn-light" style="text-decoration:none;">Retour à la boutique</a></div>';
+  var order = /^pi_[A-Za-z0-9]+$/.test(piId) ? 'KN-' + piId.slice(-8).toUpperCase() : '';
+
+  if (clientSecret && window.KNITLY_PAYMENT_CONFIG && typeof Stripe !== 'undefined' && /^pk_/.test(window.KNITLY_PAYMENT_CONFIG.publishableKey||'')){
+    try {
+      Stripe(window.KNITLY_PAYMENT_CONFIG.publishableKey).retrievePaymentIntent(clientSecret).then(function(res){
+        var st = res && res.paymentIntent && res.paymentIntent.status;
+        if (st === 'succeeded'){
+          card('ok', 'Merci — paiement confirmé.', (order ? 'Commande <strong>'+esc(order)+'</strong>. ' : '') + 'Un email de confirmation va vous être envoyé. Vous recevrez ensuite votre numéro de suivi par email à l\'expédition.');
+          try { ['knitly-cart','knitly-promo','knitly-duo'].forEach(function(k){ localStorage.removeItem(k); }); sessionStorage.removeItem('knitly-pi'); } catch(_){}
+        } else if (st === 'processing'){
+          card('pending', 'Paiement en cours de traitement.', 'Votre banque finalise la transaction. Vous recevrez un email dès qu\'elle est validée — inutile de payer à nouveau.');
+        } else {
+          card('fail', 'Paiement non finalisé.', 'Votre commande n\'a pas été validée et vous n\'avez pas été débité. Vous pouvez réessayer ou changer de moyen de paiement.', failBtns);
+        }
+      }).catch(function(){ card('fail', 'Paiement non vérifié.', 'Nous n\'avons pas pu vérifier votre paiement. Si vous avez été débité, vous recevrez un email de confirmation ; sinon, réessayez.', failBtns); });
+    } catch(_){ card('fail', 'Paiement non vérifié.', 'Nous n\'avons pas pu vérifier votre paiement.', failBtns); }
+    return;
+  }
+  if (demo){ card('ok', 'Aperçu — commande de démonstration.', 'Aucun paiement réel n\'a été effectué.'); }
+})();
+</script>
+</body>
+</html>

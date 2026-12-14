@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Knitly | Pochette téléphone en maille à porter, 8 coloris</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Knitly, la pochette téléphone en maille qui se porte comme un accessoire de mode. 8 coloris à assortir à ta tenue, 2 tailles, dès 19,90 €. Expédiée depuis la France.">
+<link rel="canonical" href="https://knitly.fr/">
+<link rel="icon" type="image/png" href="assets/stripe/knitly-icon.png">
+<link rel="apple-touch-icon" href="assets/stripe/knitly-icon.png">
+<meta name="theme-color" content="#f4f1ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knitly">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Knitly | La pochette qui se porte">
+<meta property="og:description" content="La pochette téléphone en maille, à porter assortie à ta tenue. 8 coloris, dès 19,90 €. Expédiée depuis la France.">
+<meta property="og:url" content="https://knitly.fr/">
+<meta property="og:image" content="https://knitly.fr/assets/hero-trio.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Knitly | La pochette qui se porte">
+<meta name="twitter:description" content="La pochette téléphone en maille, à porter assortie à ta tenue. 8 coloris, dès 19,90 €.">
+<meta name="twitter:image" content="https://knitly.fr/assets/hero-trio.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "Organization", "name": "Knitly", "url": "https://knitly.fr/", "logo": "https://knitly.fr/assets/stripe/knitly-icon.png",
+      "sameAs": ["https://www.instagram.com/studio_knitly/"]},
+    {"@type": "Product", "name": "Pochette téléphone Knitly", "brand": {"@type": "Brand", "name": "Knitly"},
+      "description": "Pochette téléphone en maille à porter, 8 coloris, formats Court (40 cm) et Grand (80 cm).",
+      "image": ["https://knitly.fr/assets/hero-trio.jpg"],
+      "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": "19.90", "highPrice": "27.90", "offerCount": 16,
+        "availability": "https://schema.org/InStock", "url": "https://knitly.fr/"}}
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site-v2.css">
+<link rel="stylesheet" href="site-v4.css">
+</head>
+<body>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast">Ajouté au panier</div>
+
+<!-- ============ NEWSLETTER POPUP ============ -->
+<div class="nl-overlay" id="nl-ov" hidden>
+  <div class="nl-box">
+    <button class="nl-close" onclick="closeNL()">✕</button>
+    <p class="eyebrow">Première commande</p>
+    <h2 class="nl-title">−5 € pour vous</h2>
+    <p class="nl-sub">Votre email, votre code, 5 € de moins sur votre première pochette.</p>
+    <form class="nl-form" onsubmit="event.preventDefault();revealPromo();">
+      <input type="email" id="nl-email" placeholder="votre@email.com" required>
+      <input type="text" id="nl-hp" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit">Obtenir</button>
+    </form>
+    <p class="nl-legal">En vous inscrivant, vous acceptez de recevoir nos emails (désinscription à tout moment). <a href="confidentialite.html">Confidentialité</a></p>
+    <div class="nl-promo" id="nl-promo" hidden>
+      <p class="nl-promo-label mono">C'est noté</p>
+      <p class="nl-promo-code" style="font-size:clamp(18px,5vw,26px)">Code envoyé par email</p>
+      <p class="nl-promo-hint mono">votre code personnel −5 € arrive dans votre boîte</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav" data-screen-label="Nav">
+  <div class="container nav-inner">
+    <a class="logo" href="#"><span class="dot"></span>Knit<span class="ly">ly</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="#shop">Commander</a>
+      <a href="#anat">Le produit</a>
+      <a href="#avis">Lancement</a>
+    </div>
+    <div class="nav-end">
+      <button class="nav-cart" onclick="openCart()">
+        <span>Panier</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+      <button class="nav-burger" id="nav-burger" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO — 3D plein cadre, presque rien d'autre
+     ============================================================ -->
+<header class="hero" data-screen-label="Hero">
+  <div class="hero-top-eyebrow">
+    <span class="chip" id="hero-chip"></span>
+    <span id="hero-color-name">Ember</span>
+  </div>
+
+  <canvas id="hero3d"></canvas>
+
+  <div class="hero-foot">
+    <h1 class="hero-headline">La pochette<br>qui se <em>porte.</em></h1>
+    <div class="hero-cta-row">
+      <button class="btn btn-primary" onclick="gotoShop('solo')">
+        Choisir ma pochette <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     SHOP — zone d'achat unifiée (coloris + duo)
+     ============================================================ -->
+<section class="shop" id="shop" data-tab="solo" data-screen-label="Commander">
+  <div class="container">
+    <div class="shop-head" data-rv>
+      <p class="eyebrow">Commander</p>
+      <h2>Composez le <em>vôtre.</em></h2>
+      <div class="shop-toggle" role="tablist">
+        <button class="shop-tab on" data-tab="solo">Une pochette<small>dès 19,90 €</small></button>
+        <button class="shop-tab" data-tab="duo">Un duo<small>−20 % · livraison offerte</small></button>
+      </div>
+    </div>
+
+    <!-- ===== PANEL : UNE POCHETTE ===== -->
+    <div class="shop-panel shop-panel-solo" id="cfg">
+      <div class="cfg-grid">
+        <div class="cfg-preview" data-rv>
+          <img id="cfg-preview-img" src="assets/products/ember-court-2.webp" alt="Aperçu Knitly" class="on">
+        </div>
+
+        <div class="cfg-controls" data-rv data-rv-d="1">
+          <div class="cfg-step">
+            <span class="lbl"><span class="n">1</span> Couleur <span class="pick" id="cfg-pick-color">Ember</span></span>
+            <div class="cfg-colors" id="cfg-colors"><!-- injected --></div>
+          </div>
+
+          <div class="cfg-step">
+            <span class="lbl"><span class="n">2</span> Format <span class="pick" id="cfg-pick-size">Court · 40 cm</span></span>
+            <div class="cfg-sizes" id="cfg-sizes"><!-- injected --></div>
+          </div>
+
+          <div class="cfg-total">
+            <span class="lbl">Total</span>
+            <span class="v" id="cfg-total">19,90 €</span>
+          </div>
+
+          <button class="btn btn-primary cfg-add" id="cfg-add">
+            Ajouter au panier <span class="arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PANEL : UN DUO ===== -->
+    <div class="shop-panel shop-panel-duo" id="bundle">
+      <p class="shop-duo-intro" data-rv>Deux pochettes, <em>−20 % et livraison offerte.</em></p>
+
+      <div class="duo-presets" data-rv>
+        <span>Idées &nbsp;→</span>
+        <button class="duo-preset" data-preset='[{"c":"ember","s":"court"},{"c":"klein","s":"grand"}]'>
+          <span class="swatches"><span class="sw" style="background:#e8501a"></span><span class="sw" style="background:#1a3bff"></span></span>
+          Ember + Klein
+        </button>
+        <button class="duo-preset" data-preset='[{"c":"cognac","s":"court"},{"c":"shadow","s":"grand"}]'>
+          <span class="swatches"><span class="sw" style="background:#7a3b28"></span><span class="sw" style="background:#1a1a1a"></span></span>
+          Cognac + Shadow
+        </button>
+        <button class="duo-preset" data-preset='[{"c":"aura","s":"court"},{"c":"glacial","s":"grand"}]'>
+          <span class="swatches"><span class="sw" style="background:#7b2abd"></span><span class="sw" style="background:#009db5"></span></span>
+          Aura + Glacial
+        </button>
+      </div>
+
+      <div class="duo" id="duo">
+        <div class="duo-slot" data-slot="a" data-rv>
+          <div class="duo-slot-head">
+            <span><span class="n">A</span> Première pochette</span>
+            <span id="duo-a-status">À choisir</span>
+          </div>
+          <div class="duo-preview" id="duo-a-prev">
+            <img id="duo-a-img" alt="">
+            <div class="empty" id="duo-a-empty"><span class="add">+</span><span class="lbl">Choisis ci-dessous</span></div>
+          </div>
+          <div class="duo-info">
+            <div><div class="nm empty" id="duo-a-nm">—</div><div class="sz" id="duo-a-sz">Aucune sélection</div></div>
+            <div class="px" id="duo-a-px">—</div>
+          </div>
+          <div class="duo-controls">
+            <div class="duo-row"><span>Couleur</span></div>
+            <div class="duo-colors" data-slot-colors="a"></div>
+            <div class="duo-row"><span>Format</span></div>
+            <div class="duo-sizes" data-slot-sizes="a"></div>
+          </div>
+        </div>
+
+        <div class="duo-slot" data-slot="b" data-rv data-rv-d="1">
+          <div class="duo-slot-head">
+            <span><span class="n">B</span> Deuxième pochette</span>
+            <span id="duo-b-status">À choisir</span>
+          </div>
+          <div class="duo-preview" id="duo-b-prev">
+            <img id="duo-b-img" alt="">
+            <div class="empty" id="duo-b-empty"><span class="add">+</span><span class="lbl">Choisis ci-dessous</span></div>
+          </div>
+          <div class="duo-info">
+            <div><div class="nm empty" id="duo-b-nm">—</div><div class="sz" id="duo-b-sz">Aucune sélection</div></div>
+            <div class="px" id="duo-b-px">—</div>
+          </div>
+          <div class="duo-controls">
+            <div class="duo-row"><span>Couleur</span></div>
+            <div class="duo-colors" data-slot-colors="b"></div>
+            <div class="duo-row"><span>Format</span></div>
+            <div class="duo-sizes" data-slot-sizes="b"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="duo-total" data-rv>
+        <div class="duo-total-l">
+          <span class="lbl">Votre duo · livraison offerte</span>
+          <div class="stack">
+            <span class="strike" id="duo-strike">— €</span>
+            <span class="now" id="duo-now">— €</span>
+          </div>
+          <span class="saving" id="duo-saving">Sélectionnez deux pochettes pour activer la remise</span>
+        </div>
+        <button class="duo-cta" id="duo-cta" disabled>
+          Ajouter le duo <span class="arr">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     POURQUOI KNITLY — 3 bénéfices, condensé
+     ============================================================ -->
+<section class="v4-why" data-screen-label="Pourquoi">
+  <div class="v4-why-head" data-rv>
+    <p class="eyebrow">Pourquoi Knitly</p>
+    <h2>Un détail qui change <em>tout.</em></h2>
+  </div>
+  <div class="container">
+    <div class="v4-why-grid">
+      <div class="v4-why-item" data-rv>
+        <span class="ic">01</span>
+        <h3>Mains <em>libres</em></h3>
+        <p>En bandoulière, toujours sur vous. Le téléphone n'est plus au fond du sac.</p>
+      </div>
+      <div class="v4-why-item" data-rv data-rv-d="1">
+        <span class="ic">02</span>
+        <h3>Ça se <em>remarque</em></h3>
+        <p>Un accessoire, pas un étui. Huit coloris francs — on vous le demandera.</p>
+      </div>
+      <div class="v4-why-item" data-rv data-rv-d="2">
+        <span class="ic">03</span>
+        <h3>Fait pour <em>durer</em></h3>
+        <p>Maille double couche, sans couture, lavable en machine.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     ANATOMIE — le produit, épuré
+     ============================================================ -->
+<section class="v4-anat" id="anat" data-screen-label="Anatomie">
+  <div class="container">
+    <div class="v4-anat-head">
+      <p class="eyebrow">Le produit</p>
+      <h2>Une seule pièce,<br><em>aucun</em> compromis.</h2>
+    </div>
+    <div class="v4-anat-grid">
+      <div class="v4-anat-img">
+        <img src="assets/closeup-orange-detail.jpg" alt="Knitly — maille 3D, gros plan">
+      </div>
+      <div class="v4-anat-list">
+        <div class="v4-anat-item">
+          <span class="n">01</span>
+          <h3>Maille 3D</h3>
+          <p>Une maille épaisse et structurée qui tient sa forme.</p>
+        </div>
+        <div class="v4-anat-item">
+          <span class="n">02</span>
+          <h3>Sans couture</h3>
+          <p>Tricotée en une seule pièce. Aucun point faible à l'usage.</p>
+        </div>
+        <div class="v4-anat-item">
+          <span class="n">03</span>
+          <h3>Double couche</h3>
+          <p>Extensible, résistante. Compatible tous formats, avec ou sans coque fine.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MANIFESTE — épuré (photos conservées)
+     ============================================================ -->
+<section class="v4-manifesto" id="manifesto" data-screen-label="Manifesto">
+  <div class="container">
+    <div class="v4-mani-grid">
+      <div class="v4-mani-copy">
+        <p class="eyebrow">Le manifeste</p>
+        <h2>Porté.<br>Pas <em>rangé.</em></h2>
+        <p>Un objet de mode, pas un outil qu'on cache. Une bandoulière qui s'expose, pas qui se range.</p>
+      </div>
+      <div class="v4-mani-photos">
+        <div class="v4-mp v4-mp-1"><img src="assets/hero-knot.jpg" alt="Knitly noué — objet de mode"></div>
+        <div class="v4-mp v4-mp-2"><img src="assets/purple-draped.jpg" alt="Knitly drapé avec téléphone"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AVIS — preuve sociale condensée
+     ============================================================ -->
+<section class="avis" id="avis" data-screen-label="Avis">
+  <div class="container">
+    <div class="avis-head">
+      <div data-rv>
+        <p class="eyebrow">Lancement</p>
+        <h2>Sois parmi les <em>premières.</em></h2>
+      </div>
+    </div>
+    <div class="avis-grid">
+      <div class="avis-card" data-rv>
+        <p class="q">Knitly vient de naître. Les premiers avis arriveront avec les premières commandes, et ils seront tous publiés ici, sans tri.</p>
+      </div>
+      <div class="avis-card" data-rv data-rv-d="1">
+        <p class="q">Ta pochette part depuis la France, suivie de bout en bout. Pas convaincue ? Tu as 14 jours pour changer d'avis.</p>
+      </div>
+      <div class="avis-card" data-rv data-rv-d="2">
+        <p class="q">Tu la portes avec style ? Identifie @studio_knitly sur Instagram : on repartage tes photos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="v4-footer" data-screen-label="Footer">
+  <div class="container">
+    <div class="v4-footer-top">
+      <div class="v4-footer-brand">
+        <div class="brand">Knit<span class="ly">ly</span></div>
+        <p class="tag">La pochette qui se porte. Expédiée depuis la France.</p>
+      </div>
+      <form class="v4-footer-nl" onsubmit="event.preventDefault();footerSubscribe(this);">
+        <input type="email" name="email" placeholder="Votre email" required>
+        <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">S'inscrire →</button>
+      </form>
+    </div>
+    <div class="v4-footer-bot">
+      <div class="v4-footer-links">
+        <a href="#shop" onclick="gotoShop('solo')">Commander</a>
+        <a href="#anat">Le produit</a>
+        <a href="livraison-retours.html">Livraison &amp; retours</a>
+        <a href="#" onclick="event.preventDefault();openContact()">Contact</a>
+      </div>
+      <span class="v4-footer-legal">© 2026 Knitly — <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="cart-overlay" id="cart-ov" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+  <header class="cart-header">
+    <div>
+      <span class="cart-title display">Mon panier</span>
+      <span class="cart-title-count mono" id="cart-title-count">(0 article)</span>
+    </div>
+    <button class="cart-x" onclick="closeCart()">✕</button>
+  </header>
+  <div class="cart-body" id="cart-body">
+    <div class="cart-empty" id="cart-empty">
+      <div class="cart-empty-icon">🛍</div>
+      <p class="cart-empty-text">Votre panier est vide.</p>
+      <button class="btn btn-dark" onclick="closeCart();gotoShop('solo')">Voir la collection</button>
+    </div>
+    <div id="cart-items"></div>
+  </div>
+  <footer class="cart-footer" id="cart-footer" hidden>
+    <div class="promo-banner">
+      <p class="mono" style="color:var(--accent);font-size:11px;">Offre nouveaux clients</p>
+      <p style="font-family:var(--f-serif);font-style:italic;font-size:15px;margin:6px 0 10px 0;color:#fff;">Inscrivez-vous et recevez <strong>−5 €</strong> sur votre première commande.</p>
+      <button class="promo-banner-cta mono" onclick="dismissOffer()">S'inscrire →</button>
+    </div>
+    <div class="cart-promo">
+      <input type="text" id="cart-promo-input" placeholder="Code promo">
+      <button class="btn btn-dark" onclick="applyPromo()">Appliquer</button>
+    </div>
+    <div class="promo-error mono" id="promo-error" hidden></div>
+    <div class="promo-applied" id="promo-applied" hidden></div>
+    <div class="cart-totals">
+      <div class="cart-row"><span class="mono">Sous-total</span><span id="cart-subtotal">0,00 €</span></div>
+      <div class="cart-row" id="cart-disc-row" hidden><span class="mono" style="color:var(--accent);">Remise</span><span id="cart-disc" style="color:var(--accent);">−5,00 €</span></div>
+      <div class="cart-row"><span class="mono">Livraison</span><span id="cart-shipping">4,99 €</span></div>
+      <div class="cart-row total"><span class="display">Total</span><span id="cart-total">0,00 €</span></div>
+    </div>
+    <button class="btn btn-primary btn-checkout" id="btn-checkout" onclick="checkout()">Finaliser ma commande →</button>
+    <div class="cart-trust">
+      <div class="ct-item"><span class="ct-ic">🔒</span><span>Paiement<br>sécurisé</span></div>
+      <div class="ct-item"><span class="ct-ic">↺</span><span>Retours<br>14 jours</span></div>
+    </div>
+  </footer>
+</aside>
+
+<!-- ============ PRODUCT MODAL ============ -->
+<div class="pm-overlay" id="pm-ov" hidden>
+  <div class="pm-box" role="dialog" aria-modal="true">
+    <button class="pm-close" onclick="closeProduct()" aria-label="Fermer">✕</button>
+    <div class="pm-grid">
+      <div class="pm-media">
+        <div class="pm-gallery" id="pm-gallery"></div>
+        <div class="pm-thumbs" id="pm-thumbs"></div>
+      </div>
+      <div class="pm-info">
+        <p class="eyebrow">Knitly · maille 3D</p>
+        <h2 class="display" id="pm-name">—</h2>
+        <div class="pm-meta">
+          <span class="mono" id="pm-format">—</span>
+          <span class="pm-swatch" id="pm-swatch"></span>
+        </div>
+        <div class="pm-price display" id="pm-price">—</div>
+        <p class="pm-desc">Maille 3D tridimensionnelle, double couche, sans couture. Compatible tous smartphones, avec ou sans coque fine. Expédiée depuis la France.</p>
+        <ul class="pm-bullets mono">
+          <li>· Expédiée depuis la France, suivi inclus</li>
+          <li>· Lavable en machine 30°</li>
+          <li>· Retours sous 14 jours</li>
+        </ul>
+        <button class="btn btn-primary pm-add" id="pm-add">Ajouter au panier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONTACT MODAL ============ -->
+<div class="ct-overlay" id="ct-ov" hidden>
+  <div class="ct-box" role="dialog" aria-modal="true" aria-label="Nous contacter">
+    <button class="ct-close" onclick="closeContact()" aria-label="Fermer">✕</button>
+
+    <div class="ct-form-state" id="ct-form-state">
+      <p class="eyebrow">Une question ?</p>
+      <h2 class="ct-title">Écrivez-<em>nous.</em></h2>
+      <p class="ct-sub">On répond vite — généralement sous 48&nbsp;h.</p>
+      <form class="ct-form" id="ct-form" onsubmit="submitContact(event)">
+        <div class="ct-field">
+          <label for="ct-email">Email</label>
+          <input type="email" id="ct-email" placeholder="vous@email.com" required autocomplete="email">
+        </div>
+        <div class="ct-field">
+          <label for="ct-subject">Objet</label>
+          <input type="text" id="ct-subject" placeholder="Le sujet de votre message" required>
+        </div>
+        <div class="ct-field">
+          <label for="ct-message">Message</label>
+          <textarea id="ct-message" rows="4" placeholder="Votre message…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary ct-send">Envoyer <span class="btn-arrow">→</span></button>
+      </form>
+    </div>
+
+    <div class="ct-done-state" id="ct-done-state" hidden>
+      <div class="ct-check">✓</div>
+      <h2 class="ct-title">Message <em>envoyé.</em></h2>
+      <p class="ct-sub">Merci pour votre message, nous vous recontacterons sous 48&nbsp;h.</p>
+      <button class="btn btn-ghost" onclick="closeContact()">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Existing logic (cart, products, promo) -->
+<script src="site.js"></script>
+<!-- V2 interactions (hero color cycle, configurator, duo, sticky, reveals) -->
+<script src="site-v2.js"></script>
+<!-- Hero 3D : pochette tricotée interactive -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="hero-3d.js"></script>
+<!-- Shop toggle (solo / duo) -->
+<script>
+(function(){
+  function setTab(tab){
+    var s=document.getElementById('shop'); if(!s)return;
+    s.setAttribute('data-tab',tab);
+    document.querySelectorAll('.shop-tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+  }
+  window.gotoShop=function(tab){ setTab(tab||'solo'); var s=document.getElementById('shop'); if(s) s.scrollIntoView({behavior:'smooth'}); };
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('.shop-tab'); if(!t)return;
+    setTab(t.dataset.tab);
+  });
+})();
+</script>
+<!-- Contact modal + V4 toast refinement -->
+<script>
+(function(){
+  var ov=document.getElementById('ct-ov');
+  var formState=document.getElementById('ct-form-state');
+  var doneState=document.getElementById('ct-done-state');
+  window.openContact=function(){
+    formState.hidden=false; doneState.hidden=true;
+    ov.hidden=false; requestAnimationFrame(function(){ov.classList.add('show');});
+    document.body.style.overflow='hidden';
+    setTimeout(function(){var f=document.getElementById('ct-email');if(f)f.focus();},120);
+  };
+  window.closeContact=function(){
+    ov.classList.remove('show');
+    document.body.style.overflow='';
+    setTimeout(function(){ov.hidden=true;
+      var fm=document.getElementById('ct-form'); if(fm) fm.reset();
+    },280);
+  };
+  window.submitContact=function(e){
+    e.preventDefault();
+    var email=document.getElementById('ct-email').value.trim();
+    var subject=document.getElementById('ct-subject').value.trim();
+    var message=document.getElementById('ct-message').value.trim();
+    var btn=document.querySelector('.ct-send');
+    var btnHtml=btn?btn.innerHTML:'';
+    if(btn){ btn.disabled=true; btn.innerHTML='Envoi…'; }
+
+    function showDone(){
+      formState.hidden=true; doneState.hidden=false;
+      if(btn){ btn.disabled=false; btn.innerHTML=btnHtml; }
+    }
+    // Secours : ouvre le client mail du visiteur pré-rempli (utilisé seulement
+    // si l'envoi serveur n'est pas branché/échoue).
+    function mailtoFallback(){
+      var body='De : '+email+'\n\n'+message;
+      var mailto='mailto:contact@knitly.fr'
+        +'?subject='+encodeURIComponent(subject)
+        +'&body='+encodeURIComponent(body);
+      try{ window.location.href=mailto; }catch(_){}
+      showDone();
+    }
+
+    // Envoi serveur RÉEL (fonction Netlify + Brevo) → le mail arrive vraiment
+    // dans la boîte contact@knitly.fr, sans ouvrir le client mail du client.
+    var done=false;
+    var t=setTimeout(function(){ if(!done){ done=true; mailtoFallback(); } },6000);
+    fetch('/.netlify/functions/contact',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,subject:subject,message:message})
+    }).then(function(r){ return r.ok?r.json():null; })
+      .then(function(d){
+        if(done) return; done=true; clearTimeout(t);
+        if(d && d.sent){ showDone(); }    // mail réellement parti côté serveur
+        else { mailtoFallback(); }        // backend non configuré → secours mailto
+      })
+      .catch(function(){
+        if(done) return; done=true; clearTimeout(t);
+        mailtoFallback();
+      });
+  };
+  ov.addEventListener('click',function(e){ if(e.target===ov) closeContact(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !ov.hidden) closeContact(); });
+  // Auto-open when arriving from another page via #contact (e.g. « Suivre ma commande »).
+  if(location.hash==='#contact'){ setTimeout(function(){ window.openContact(); },300); }
+
+  // ---- Toast V4 : normalise la casse "old DA" (MAJUSCULES) en phrase propre ----
+  function tidy(msg){
+    if(!msg) return msg;
+    var s=String(msg).replace(/^\s*✓\s*/,'').trim();      // retire l'ancien check
+    var letters=s.replace(/[^A-Za-zÀ-ÿ]/g,'');
+    var isShout=letters.length>0 && s===s.toUpperCase();   // tout en capitales ?
+    if(isShout){ s=s.toLowerCase().replace(/^[a-zà-ÿ]/,function(c){return c.toUpperCase();}); }
+    return s;
+  }
+  var _show=window.showToast;
+  window.showToast=function(msg){ if(typeof _show==='function') _show(tidy(msg)); };
+})();
+</script>
+</body>
+</html>
