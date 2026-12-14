@@ -94,6 +94,11 @@ Symbole « K·Y » : un K dont le chevron reprend le V de la maille jersey ; cou
 - **Retour arrière** si besoin : Netlify → studio-knitly → Deploys → `6b200ccd…` → « Publish deploy ».
 - Reste à faire hors site : le logo et la couleur orange des reçus Stripe (Stripe → Paramètres → Image de marque) ; les e-mails (phase séparée).
 
+**14/12/2026, 20 h 25 — photo de la section maille, à ta demande.** La vraie photo de l'ancien site (`existant/site-en-ligne-v5/assets/closeup-orange-detail.jpg`, pochette orange à plat avec le téléphone, section « Double couche ») remplace le rendu 3D sous « Une côte fine, en double épaisseur. » (`img/photo-maille-a-plat.webp`, 1600 px). Elle ne suit plus le coloris choisi. Texte, mise en page et autres images inchangés. Commit `a92b9f1`.
+- Premier envoi `6b204184213aeb6f2ac996c3` : **erreur de ma part**, le banc d'essai avait écrit ses résultats (captures, e-mail de test fictif, `resultats.json`) dans `publication/`, partis en ligne pendant environ 5 minutes, sur des adresses reliées à aucune page. Données fictives uniquement, aucune clé.
+- Corrigé : version reconstruite proprement (146 fichiers), envoi **`6b2042b3fd4c53fad96d433a`** (fonctions identiques, aucun nouveau fichier). Le banc refuse désormais d'écrire dans `site/`, `publication/` ou `apercu/` (commit `a18d2dc`).
+- Retour arrière sans la photo : Deploys → `6b20349d…` → « Publish deploy ».
+
 ## 3. Variables d'environnement Netlify
 
 Elles existent déjà sur le site en ligne : il n'y a rien à créer.
