@@ -1,6 +1,6 @@
 # Lina × Knitly — direction artistique
 
-Statut : **proposition du 14/12/2026, à valider par la fondatrice.** Rien ici ne modifie l'apparence de Lina : son visage, ses cheveux et sa silhouette sont fixés par `lina-fiche-identite.md`. Toute variante marquée « à autoriser » demande l'accord écrit de la fondatrice avant usage.
+Statut : **validée dans son ensemble par la fondatrice le 15/12/2026.** Rien ici ne modifie l'apparence de Lina : son visage, ses cheveux et sa silhouette sont fixés par `lina-fiche-identite.md`. Toute variante marquée « à autoriser » demande l'accord écrit de la fondatrice avant usage.
 
 ## 1. L'idée
 
@@ -101,6 +101,6 @@ Peau lissée ou cireuse, visage modifié, texte ou logo inventé, fausses marque
 
 ## 11. Suite prévue
 
-1. La fondatrice valide les 3 tests de cohérence et cette direction artistique.
+1. ~~Validation des tests de cohérence et de cette direction artistique~~ : faite le 15/12/2026 (terrasse v2 à valider).
 2. La fondatrice envoie les photos de référence des vraies pochettes.
 3. Première série de campagne : 3 à 5 images, avec un devis de crédits avant de lancer.

@@ -57,7 +57,10 @@ Chic parisien naturel et moderne : trench beige, maille fine noire, chemise blan
 
 ## 8. Protocole de génération (obligatoire)
 
-1. **Outil** : Nano Banana Pro via l'API Gemini, en 2K.
+Le détail (outil, contrôle, anti-gaspillage) est dans `METHODE-GENERATION.md`. En résumé :
+
+
+1. **Outil** : Nano Banana Pro via l'API Gemini, en 2K, avec le script `../outils/generer_lina.py`.
 2. **Références jointes à chaque image**, dans cet ordre : `01` (maîtresse), `02` (face), `03` (trois-quarts), `05` (en pied). Ajouter `04` (profil) pour un plan de profil.
 3. **Texte** : le bloc d'identité `prompts/bloc-identite-lina.txt`, puis la scène, puis le bloc de réalisme `prompts/bloc-realisme-photo.txt`.
 4. **Contrôle de chaque image**, visage zoomé à côté de la référence : forme du visage, couleur des yeux, nez, lèvres, taches de rousseur, teint, cheveux et raie, âge. **Toute image où elle a changé est écartée**, sans la retoucher.
@@ -71,4 +74,5 @@ Chic parisien naturel et moderne : trench beige, maille fine noire, chemise blan
 ## 9. Historique
 
 - 14/12/2026 : visage choisi parmi 3 directions (n° 2). Fiche personnage générée ; la vue en pied a été refaite une fois.
-- 14/12/2026 : références validées et verrouillées. 3 tests de cohérence générés (`tests-coherence/`), en attente de validation.
+- 14/12/2026 : références validées et verrouillées. 3 tests de cohérence générés (`tests-coherence/`).
+- 15/12/2026 : Lina confirmée ambassadrice officielle. Tests rue et intérieur validés ; terrasse refaite avec un sourire léger (`lina-test-2-terrasse-v2.jpg`), à valider. Direction artistique validée.

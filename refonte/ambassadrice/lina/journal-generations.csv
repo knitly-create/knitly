@@ -1,0 +1,15 @@
+date,fichier,modele,format,cout_estime_usd,statut
+2026-12-14,(non conservé) Inès portrait A,gemini-3-pro-image,4:5,0.140,abandonnée
+2026-12-14,(non conservé) Inès portrait B,gemini-3-pro-image,4:5,0.140,abandonnée
+2026-12-14,(non conservé) direction 1 Naya,gemini-3-pro-image,4:5,0.140,non retenue
+2026-12-14,references/01-lina-reference-visage.jpg,gemini-3-pro-image,4:5,0.140,référence
+2026-12-14,(non conservé) direction 3 Kenza,gemini-3-pro-image,4:5,0.140,non retenue
+2026-12-14,references/02-lina-face.jpg,gemini-3-pro-image,4:5,0.140,référence
+2026-12-14,references/03-lina-trois-quarts.jpg,gemini-3-pro-image,4:5,0.140,référence
+2026-12-14,references/04-lina-profil.jpg,gemini-3-pro-image,4:5,0.140,référence
+2026-12-14,(non conservé) en pied essai 1,gemini-3-pro-image,2:3,0.140,écartée (teint plus foncé)
+2026-12-14,references/05-lina-en-pied.jpg,gemini-3-pro-image,2:3,0.140,référence
+2026-12-14,tests-coherence/lina-test-1-rue.jpg,gemini-3-pro-image,4:5,0.140,validée le 15/12
+2026-12-14,tests-coherence/lina-test-2-terrasse.jpg,gemini-3-pro-image,4:5,0.140,remplacée par la v2 (sourire trop large)
+2026-12-14,tests-coherence/lina-test-3-interieur.jpg,gemini-3-pro-image,4:5,0.140,validée le 15/12
+2026-12-14T23:48:29+00:00,tests-coherence/lina-test-2-terrasse-v2.jpg,gemini-3-pro-image,4:5,0.142,à valider

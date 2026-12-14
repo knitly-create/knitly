@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-14T23:48:29+00:00",
+ "modele": "gemini-3-pro-image",
+ "format": "4:5",
+ "taille": "2K",
+ "references": [
+  "01-lina-reference-visage.jpg",
+  "02-lina-face.jpg",
+  "03-lina-trois-quarts.jpg",
+  "05-lina-en-pied.jpg"
+ ],
+ "scene": "scenes/test-2-terrasse-v2.txt",
+ "texte": "The four attached reference images all show Lina, Knitly's virtual ambassador (image 1 is the master reference; images 2 to 4 are her approved front, three-quarter and full-body views). Photograph exactly this same woman. Her face must be strictly identical to the references: oval face with high cheekbones and a clean jawline, light green-hazel almond-shaped eyes, soft natural slightly arched eyebrows, straight nose with a softly rounded tip, full lips with a defined cupid's bow, light olive-tan skin with a natural rosy flush and faint freckles across the nose and cheeks, natural facial asymmetry, age 29. Hair: collarbone-length sleek chocolate-brown long bob, side part on her left, soft movement at the ends, a few natural flyaways. Slim natural build, about 1.70 m tall. Makeup lightly enhanced but natural: a touch of mascara, groomed brows, rosy-nude lips with a subtle sheen. Small gold hoop earrings. No glasses. Do not beautify, reshape, slim, smooth or age her: she must be instantly recognizable as the same real person. Scene: the terrace of a classic Parisian café in the morning, woven rattan bistro chairs, a small round marble table with an espresso cup and a glass of water, the café's awning and the street softly blurred behind. Lina sits at the table, body slightly turned, one forearm resting on the table, looking at the camera with a light, natural, closed-lip smile, calm and relaxed, a gentle warmth in her eyes; not a broad smile, no teeth showing, her face exactly as in the references. Outfit: cream cable-knit wool sweater, straight-leg mid-blue jeans. Framing: waist-up to three-quarter length, soft neutral morning daylight (not golden), so her light olive skin tone and green-hazel eyes read true. Shot like a real fashion editorial by a professional photographer on a 35mm or 50mm lens, natural available light only, Kodak Portra 400 film look with fine grain, true-to-life colour. Real skin with visible pores, fine texture, faint freckles, tiny natural imperfections and a subtle natural shine; no airbrushing, no smoothing, no plastic or waxy skin, no AI look, no over-sharpening, no HDR. Realistic hands with five fingers, realistic fabric texture and wrinkles. No text, no logos, no brand names, no watermark, no bag, no handbag, no phone.",
+ "usage": {
+  "promptTokenCount": 1557,
+  "candidatesTokenCount": 1357,
+  "totalTokenCount": 3036,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 525
+   },
+   {
+    "modality": "IMAGE",
+    "tokenCount": 1032
+   }
+  ],
+  "candidatesTokensDetails": [
+   {
+    "modality": "IMAGE",
+    "tokenCount": 1120
+   }
+  ],
+  "thoughtsTokenCount": 122,
+  "serviceTier": "standard"
+ },
+ "cout_estime_usd": 0.1418
+}
