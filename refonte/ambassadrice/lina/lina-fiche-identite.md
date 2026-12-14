@@ -3,7 +3,7 @@
 Visage choisi officiellement le 14/12/2026 par la fondatrice (direction n° 2 sur 3).
 Ce qui plaît : son **naturel**. Elle ressemble à une vraie personne. On ne l'embellit pas et on ne retouche pas ses traits.
 
-Statut : **visage validé**. La fiche personnage (face, trois-quarts, profil, en pied) est **à générer puis à valider** avant toute campagne ou photo du site.
+Statut : **visage validé**. Fiche personnage générée le 14/12/2026 (dossier `fiche-personnage/`), **en attente de validation** avant toute campagne ou photo du site.
 
 ## 1. Image de référence (à ne jamais modifier)
 
@@ -44,7 +44,7 @@ Chic parisien moderne : trench beige, maille noire fine, pantalon large encre, m
 4. Aucune image avec une pochette avant réception des photos de référence des vraies pochettes. Rien d'inventé sur le produit.
 5. Elle est présentée comme ambassadrice virtuelle (transparence).
 
-## 6. Fiche personnage à produire (descriptions prêtes)
+## 6. Fiche personnage (générée le 14/12/2026, à valider)
 
 | Vue | Description | Format |
 |---|---|---|
@@ -55,3 +55,6 @@ Chic parisien moderne : trench beige, maille noire fine, pantalon large encre, m
 
 Fond de studio gris chaud uni, lumière du jour douce, maille noire fine (en pied : trench beige ouvert, pantalon large encre, mocassins).
 Coût estimé avec Nano Banana Pro : environ 0,14 $ par vue, soit environ 0,55 $ pour les quatre.
+
+Images produites (Nano Banana Pro, photo de référence jointe à chaque fois) : `fiche-personnage/lina-1-face.jpg`, `lina-2-trois-quarts.jpg`, `lina-3-profil.jpg`, `lina-4-en-pied.jpg`, et la planche `lina-fiche-personnage-planche.jpg`.
+La vue en pied a été refaite une fois (premier essai écarté : teint plus foncé et visage plus lissé que la référence). Le second essai joint aussi la vue de face comme deuxième référence.
