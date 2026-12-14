@@ -167,7 +167,7 @@ async function attendrePaiementPret(page) {
     await page.waitForURL('**/panier.html');
     await page.waitForSelector('.article');
     await capture(page, '03-panier-390');
-    await page.click('.code summary');
+    verifier('Panier : champ « Code promo » visible sans rien ouvrir', await page.isVisible('#champ-code'));
     await page.fill('#form-code input:not(.piege)', code);
     await page.click('#form-code [type=submit]');
     await page.waitForTimeout(300);
@@ -177,6 +177,7 @@ async function attendrePaiementPret(page) {
     await page.click('#commander');
     await page.waitForURL('**/commande.html');
     await attendrePaiementPret(page);
+    verifier('Commande : code du panier repris, affiché sous « Code promo »', (await texte(page, '#bloc-code .applique')).includes(code));
     verifier('Commande : clé publique lue par public-config (variable Netlify)', (await page.evaluate(() => window.__doublure && window.__doublure.pk)) === 'pk_test_DoublureBancLocal000');
     verifier('Commande : bandeau « Mode test Stripe » affiché avec une clé pk_test', await page.isVisible('#co-testmode'));
     verifier('Commande : montant transmis à Stripe Elements = 1989', (await page.evaluate(() => window.__doublure.elements.amount)) === 1989);
@@ -423,6 +424,31 @@ async function attendrePaiementPret(page) {
     process.env.BREVO_API_KEY = cle;
     verifier('Alerte impossible à envoyer : la personne est invitée à écrire à contact@knitly.fr', (await texte(page, '#prevenir-msg')).includes('contact@knitly.fr'), await texte(page, '#prevenir-msg'));
     verifier('Aucune erreur JavaScript (alertes)', page.erreurs.length === 0, page.erreurs.join(' | '));
+    await ctx.close();
+  }
+
+  // ===== 5 bis. Code promo saisi directement sur la page Commande
+  console.log('\n5 bis. Code promo sur la page Commande');
+  {
+    const { ctx, page } = await contexte(nav, { width: 390, height: 844 });
+    await page.goto(BASE + '/panier.html');
+    await page.evaluate(() => { localStorage.setItem('knitly-cart', '[{"id":"volt_court","qty":1}]'); localStorage.removeItem('knitly-promo'); });
+    await page.goto(BASE + '/commande.html');
+    await attendrePaiementPret(page);
+    verifier('Commande : champ « Code promo » visible en haut du formulaire', await page.isVisible('#champ-code'));
+    await page.fill('#champ-code', 'knitly5');
+    await page.click('#appliquer-code');
+    verifier('Commande : code générique refusé avec une explication', (await texte(page, '#msg-code')).includes('code personnel'));
+    await page.fill('#champ-code', 'knitly5-abcdefghjkmn');
+    await page.press('#champ-code', 'Enter');
+    await page.waitForTimeout(300);
+    verifier('Commande : la touche Entrée applique le code sans lancer le paiement', !(await page.isVisible('#champ-code')) && !(await texte(page, '#f-email-err')));
+    verifier('Commande : code appliqué, bouton « Payer 19,89 € » et montant Stripe 1989', (await texte(page, '#co-pay-btn')).includes('19,89') && (await page.evaluate(() => window.__doublure.elements.amount)) === 1989);
+    await capture(page, '21-commande-code-390', false);
+    await page.click('#retirer-code');
+    await page.waitForTimeout(300);
+    verifier('Commande : code retiré, retour à 24,89 €', (await texte(page, '#co-pay-btn')).includes('24,89') && (await page.evaluate(() => window.__doublure.elements.amount)) === 2489 && await page.isVisible('#champ-code'));
+    verifier('Aucune erreur JavaScript (code promo)', page.erreurs.length === 0, page.erreurs.join(' | '));
     await ctx.close();
   }
 

@@ -47,6 +47,16 @@
 .legal-achat{font-size:13px;color:var(--gris);margin:10px 0 0;max-width:62ch}
 .legal-achat a{color:var(--gris)}
 .co-testmode{background:#fff3c4;color:#3d3000;font-size:14px;padding:10px max(5vw,20px);text-align:center}
+/* code promo : visible sous le récapitulatif, sur téléphone comme sur ordinateur */
+.code-promo{margin:0 0 30px}
+.code-titre{display:block;font-weight:600;font-size:16px;margin:0 0 8px}
+.code-ligne{display:flex;flex-wrap:wrap;gap:10px}
+.code-ligne input{flex:1 1 180px;min-height:50px;border-radius:999px;border:2px solid var(--trait);padding:0 18px;font:16px "Instrument Sans",sans-serif;background:#fff;color:var(--encre);text-transform:uppercase;letter-spacing:.02em}
+.code-ligne input::placeholder{text-transform:none;letter-spacing:0}
+.code-ligne .bouton{min-height:50px}
+.code-promo .applique{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
+.code-promo .applique span{overflow-wrap:anywhere}
+.code-promo .applique .lien,.applique .lien{flex:none;white-space:nowrap}
 /* récapitulatif */
 .recap{background:var(--pierre2);border-radius:18px;padding:22px 20px}
 .recap h2{font-size:30px;margin-bottom:14px}

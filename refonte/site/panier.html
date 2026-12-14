@@ -58,16 +58,17 @@
 .recap .total b{font-stretch:75%;font-weight:650;font-size:40px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .recap .tva{font-size:13px;color:var(--gris);margin:0 0 16px}
 .code{margin:16px 0 0;border-top:2px solid var(--trait);padding-top:14px}
-.code summary{cursor:pointer;font-weight:600;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}
-.code summary::-webkit-details-marker{display:none}
-.code summary::after{content:"+";font-size:24px;font-weight:400}
-.code[open] summary::after{content:"–"}
+.code-titre{font-weight:600;font-size:16px;margin:0 0 2px}
+.code .applique{margin-top:6px}
+.recap .inscription{margin-top:18px}
 .code form{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .code input{flex:1 1 180px;min-height:50px;border-radius:999px;border:2px solid var(--trait);padding:0 18px;font:16px "Instrument Sans",sans-serif;background:#fff;color:var(--encre);text-transform:uppercase;letter-spacing:.02em}
 .code input::placeholder{text-transform:none;letter-spacing:0}
 .code .bouton{min-height:50px}
 .applique{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 14px;font-size:15px;margin-top:10px}
 .applique[hidden]{display:none}
+.applique span{overflow-wrap:anywhere}
+.applique .lien{flex:none;white-space:nowrap}
 .inscription{margin-top:12px;font-size:15px}
 .inscription form{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .inscription input[type=email]{flex:1 1 200px;min-height:50px;border-radius:999px;border:2px solid var(--trait);padding:0 18px;font:16px "Instrument Sans",sans-serif;background:#fff;color:var(--encre)}

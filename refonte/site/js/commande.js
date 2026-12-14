@@ -27,6 +27,7 @@ function captureEmail(email) {   // même clé que site.js : pré-remplissage et
 function clearPromoCheckout(_afficher, texte) {
   K.poserCode('');
   rendreRecap();
+  rendreCode();
   if (texte) payMsg(texte, 'info');
   initPayment();
 }
@@ -133,7 +134,7 @@ function recapHTML(t) {
   const r = [
     ['Sous-total', K.euros(t.subtotal), ''],
     t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
-    !t.duo && t.discount ? ['Code de bienvenue, vérifié au paiement', '−' + K.euros(t.discount), 'remise'] : null,
+    !t.duo && t.discount ? ['Code promo, vérifié au paiement', '−' + K.euros(t.discount), 'remise'] : null,
     ['Livraison suivie', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
   ].filter(Boolean).map(([a, b, cl]) => `<dt>${a}</dt><dd class="${cl}">${b}</dd>`).join('');
   return `<div class="recap"><h2>Récapitulatif</h2><ul class="lignes">${lignes}</ul><dl>${r}</dl>
@@ -178,6 +179,8 @@ function rendreFormulaire(retires) {
   <div class="commande-grille">
     <form id="form-commande" novalidate>
       <details class="repli"><summary><span class="ouvrir">Votre commande</span><b id="repli-total"></b></summary><div id="repli-recap"></div></details>
+
+      <div class="code-promo" id="bloc-code"></div>
 
       <div class="express"><div id="express-checkout-element"></div><p class="pe-or" id="pe-or">ou remplissez vos coordonnées</p></div>
 
@@ -224,6 +227,15 @@ function rendreFormulaire(retires) {
 
   const form = $('#form-commande');
   form.addEventListener('submit', (ev) => { ev.preventDefault(); payNow(); });
+  // code promo : boutons dans le formulaire de commande, sans le soumettre
+  rendreCode();
+  form.addEventListener('click', (ev) => {
+    if (ev.target.closest('#appliquer-code')) appliquerCode();
+    else if (ev.target.closest('#retirer-code')) retirerCode();
+  });
+  form.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target.id === 'champ-code') { ev.preventDefault(); appliquerCode(); }
+  });
   // Correction au fil de la saisie, seulement pour un champ déjà signalé.
   form.addEventListener('input', (ev) => {
     const id = ev.target.id;
@@ -235,6 +247,41 @@ function rendreFormulaire(retires) {
     persistInfo();
   });
   majPays();
+}
+
+// ---- code promo (le même que dans le panier, vérifié par le serveur au paiement)
+function rendreCode(msg, classe) {
+  const b = $('#bloc-code'); if (!b) return;
+  const code = K.code();
+  const message = `<p class="message ${classe || ''}" id="msg-code" aria-live="polite">${msg ? e(msg) : ''}</p>`;
+  b.innerHTML = code
+    ? `<p class="code-titre">Code promo</p>
+       <div class="applique"><span><strong>${e(code)}</strong> · ${K.estDuo() ? 'non cumulable avec l\'offre duo, gardé pour une prochaine commande' : '−5 €, vérifié au paiement'}</span>
+       <button type="button" class="lien" id="retirer-code">Retirer</button></div>${message}`
+    : `<label class="code-titre" for="champ-code">Code promo</label>
+       <div class="code-ligne"><input id="champ-code" placeholder="KNITLY5-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" enterkeyhint="done">
+       <button class="bouton" type="button" id="appliquer-code">Appliquer</button></div>${message}`;
+}
+function appliquerCode() {
+  const champ = $('#champ-code'); if (!champ) return;
+  const v = champ.value.trim().toUpperCase().replace(/\s+/g, '');
+  const refus = (m) => { rendreCode(m, 'err'); const c = $('#champ-code'); if (c) { c.value = v; c.focus(); } };
+  if (!v) return refus('Saisissez votre code.');
+  if (v === 'KNITLY5') return refus('Saisissez le code personnel reçu par e-mail : il commence par KNITLY5- et compte 12 caractères de plus.');
+  if (!K.CODE_RE.test(v)) return refus('Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).');
+  K.poserCode(v);
+  rendreRecap();
+  initPayment();
+  if (K.estDuo()) rendreCode('Code gardé, mais non cumulable avec l\'offre duo, déjà plus avantageuse ici.', 'info');
+  else rendreCode('Code ajouté : −5 €. Il est vérifié au moment du paiement.', 'ok');
+  const r = $('#retirer-code'); if (r) r.focus({ preventScroll: true });
+}
+function retirerCode() {
+  K.poserCode('');
+  rendreRecap();
+  initPayment();
+  rendreCode();
+  const c = $('#champ-code'); if (c) c.focus();
 }
 
 function majPays() {

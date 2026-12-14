@@ -63,7 +63,7 @@
     const lignesRecap = [
       ['Sous-total, ' + t.unites + ' pochette' + (t.unites > 1 ? 's' : ''), K.euros(t.subtotal), ''],
       t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
-      !t.duo && t.discount ? ['Code de bienvenue', '−' + K.euros(t.discount), 'remise'] : null,
+      !t.duo && t.discount ? ['Code promo', '−' + K.euros(t.discount), 'remise'] : null,
       ['Livraison suivie, 5 à 6 jours ouvrés', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
     ].filter(Boolean);
     const inscription = !code && !K.inscrit() ? `
@@ -82,23 +82,23 @@
       <aside class="recap" aria-labelledby="t-recap">
         <h2 id="t-recap">Récapitulatif</h2>
         <dl>${lignesRecap.map(([a, b, cl]) => `<dt>${a}</dt><dd class="${cl}">${b}</dd>`).join('')}</dl>
-        <div class="total"><span>Total</span><b id="total">${K.euros(t.amount)}</b></div>
-        <p class="tva">TVA non applicable, article 293 B du CGI. Livraison en France, Belgique, Suisse, Luxembourg et Monaco.</p>
-        <a class="bouton plein" id="commander" href="commande.html">Passer commande</a>
-        <details class="code" ${code ? 'open' : ''}>
-          <summary>Code de bienvenue</summary>
+        <div class="code" id="bloc-code">
+          <p class="code-titre" aria-hidden="true">Code promo</p>
           <div class="applique" id="code-applique" ${code ? '' : 'hidden'}>
             <span>${code ? '<strong>' + e(code) + '</strong>' + (t.duo ? ' · non cumulable avec l\'offre duo, gardé pour une prochaine commande' : ' · −5 €, vérifié au paiement') : ''}</span>
             <button type="button" class="lien" id="retirer-code">Retirer</button>
           </div>
           <form id="form-code" novalidate ${code ? 'hidden' : ''}>
-            <label class="vh" for="champ-code">Votre code de bienvenue</label>
+            <label class="vh" for="champ-code">Code promo</label>
             <input id="champ-code" placeholder="KNITLY5-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
             <button class="bouton" type="submit">Appliquer</button>
           </form>
           <p class="message" id="msg-code" aria-live="polite"></p>
-          ${inscription}
-        </details>
+        </div>
+        <div class="total"><span>Total</span><b id="total">${K.euros(t.amount)}</b></div>
+        <p class="tva">TVA non applicable, article 293 B du CGI. Livraison en France, Belgique, Suisse, Luxembourg et Monaco.</p>
+        <a class="bouton plein" id="commander" href="commande.html">Passer commande</a>
+        ${inscription}
         <ul class="confiance">
           <li>Paiement sécurisé par Stripe : carte bancaire, Apple Pay, Google Pay.</li>
           <li>Expédiée depuis la France, numéro de suivi par e-mail.</li>
