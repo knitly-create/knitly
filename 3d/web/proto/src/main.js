@@ -65,7 +65,8 @@ if (rendu) {
   const c = NIV_FORCE ? { niveau: NIV_FORCE, ratio: rq || 3, raison: 'imposé' } : dep ? { niveau: dep, ratio: rq || 3, raison: 'départ imposé' } : choisirDepart(appareil);
   cran = indiceCran(ech, c.niveau, c.ratio);
   nomNiv = c.niveau; raisonNiv = c.raison; NIV = NIVEAUX[nomNiv];
-  ratio = Math.min(Math.max(1, appareil.dpr), c.ratio);
+  // définition du cran de l'échelle (plafonnée par l'écran, sauf le suréchantillonnage ×2 des écrans ×1)
+  ratio = NIV_FORCE ? Math.min(Math.max(1, appareil.dpr), c.ratio) : ech[cran].ratio;
   if (NIV_FORCE && rq) ratio = rq;                      // ?niveau=ultra&ratio=2 : définition imposée (même au-delà de l'écran)
   gouv.noter(0, `départ ${nomNiv} ×${+ratio.toFixed(2)} (${raisonNiv})`);
 }
@@ -880,11 +881,9 @@ function decomposerCout() {
   majRelief(); demande();
   return r;
 }
-// crans essayés par le banc : toute l'échelle de l'appareil ; sur un écran ×1, en plus, ultra calculé en ×2
-// (suréchantillonnage : plus de détail dans les mailles lointaines, si la carte graphique le permet)
+// crans essayés par le banc : toute l'échelle de l'appareil (sur un écran ×1, elle finit par ultra calculé en ×2)
 function balayage() {
   const l = ech.map((c) => ({ ...c }));
-  if (Math.max(1, appareil.dpr) < 2) l.push({ niveau: 'ultra', ratio: 2, id: 'ultra ×2 (suréchantillonné)' });
   // juste avant ultra ×3 (même définition, bords un peu moins lissés) : le choix du « plus beau cran fluide » reste juste
   if (appareil.dpr >= 2.9 && l[l.length - 1].id === 'ultra ×3') l.splice(l.length - 1, 0, { niveau: 'ultra', ratio: 3, aa: 2, id: 'ultra ×3, antialiasing ×2' });
   return l;

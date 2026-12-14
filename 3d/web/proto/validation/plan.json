@@ -1,0 +1,10 @@
+{
+  "titre": "Knitly 3D · captures réelles du banc d'essai, même vue, même image, même lumière (14/12/2026)",
+  "colonnes": [
+    {"titre": "iPhone 15 Pro · avant", "sous": "bas ×1 · 520×390 px (393×739 à l'écran)", "images": {"heros": "captures/iphone_avant_bas1_heros.jpg", "mailles": "captures/iphone_avant_bas1_mailles.jpg", "objectifs": "captures/iphone_avant_bas1_objectifs.jpg"}},
+    {"titre": "iPhone 15 Pro · final", "sous": "moyen ×2 · 1040×780 px (786×1478 à l'écran)", "images": {"heros": "captures/iphone_final_moyen2_heros.jpg", "mailles": "captures/iphone_final_moyen2_mailles.jpg", "objectifs": "captures/iphone_final_moyen2_objectifs.jpg"}},
+    {"titre": "PC GTX 1660 · final", "sous": "ultra ×2 suréchantillonné · 1040×780 px", "images": {"heros": "captures/pc_final_ultra2_heros.jpg", "mailles": "captures/pc_final_ultra2_mailles.jpg", "objectifs": "captures/pc_final_ultra2_objectifs.jpg"}}
+  ],
+  "vues": ["heros", "mailles", "objectifs"],
+  "zooms": {"heros": [0.40, 0.44, 0.24], "mailles": [0.35, 0.30, 0.30]}
+}

@@ -66,7 +66,7 @@ le niveau : c'était le défaut vu sur iPhone 15 Pro (rapport du 14/12 : niveau 
 
 Échelle des crans, du plus léger au plus beau, définition plafonnée par celle de l'écran (les crans identiques sont
 fusionnés), rangés par coût mesuré sur iPhone : bas ×1, moyen ×1,5, moyen ×2, haut ×1,5, haut ×1,75, haut ×2, ultra ×2,
-ultra ×2,5, ultra ×3. Sur un écran ×1 : bas, moyen, haut, ultra en ×1. Moyen ×2, haut ×1,5 et ×1,75 ont été ajoutés
+ultra ×2,5, ultra ×3. Sur un écran ×1 : bas, moyen, haut, ultra en ×1, puis ultra ×2 suréchantillonné. Moyen ×2, haut ×1,5 et ×1,75 ont été ajoutés
 après les bancs sur iPhone 15 Pro.
 
 Plafond de triangles du relief (`tris` : ultra 500 000, haut 200 000, moyen 160 000). À mi-distance toute la pochette
@@ -91,10 +91,15 @@ Second banc (crans intermédiaires, coût réel d'une image attendue jusqu'au bo
 sans occlusion, 19 ms avec un relief moins fin : sur iPhone, l'occlusion (GTAO) est la dépense principale. Haut ×1,5
 fluide sur les séquences mais 25 images/s pendant les 5 minutes (relief à mi-distance, corrigé par le plafond).
 
+Troisième banc iPhone et banc PC : voir `validation/VALIDATION_3D.md` (moyen ×2 : 60 images/s sur toutes les séquences,
+10-12 ms par image, 53-55 images/s pendant 5 minutes de manipulation continue, appareil froid ; PC GTX 1660 : ultra ×2
+suréchantillonné à 75 images/s partout et pendant 5 minutes).
+
 Départ (`choisirDepart`) : iPhone à écran ×3 de 393 points et plus (14 Pro et suivants) : `DEPART_IPHONE_RECENT`
-(moyen ×1,5, mesuré fluide ; à relever d'après le troisième banc) ; autres iPhone :
-haut ×2 ; iPad : ultra ×2 ; Adreno 730+ : ultra ×2 ; Adreno 640+ et Mali/Immortalis récents : haut ×2 ; ordinateur
-avec carte dédiée ou puce Apple M : ultra ; graphique intégré : haut ; rendu logiciel ou ≤ 2 Go : bas.
+= moyen ×2 ; autres iPhone : moyen ×1,5 ; iPad : moyen ×2 ; Adreno 730+ : ultra ×2 ; Adreno 640+ et Mali/Immortalis
+récents : haut ×2 ; ordinateur avec carte dédiée ou puce Apple M : ultra ×2 (suréchantillonné sur un écran ×1) ;
+graphique intégré : haut ; rendu logiciel ou ≤ 2 Go : bas. Descente aussi quand plus d'une image sur quatre arrive en
+retard (plus de 20 ms) malgré une bonne médiane.
 
 Descente (`Gouverneur`) : Safari limite volontairement l'animation à 30 images/s dans un cadre intégré d'une autre
 origine tant qu'on ne l'a pas touché (la page dans claude.ai), en mode économie d'énergie et quand le téléphone chauffe.
