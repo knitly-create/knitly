@@ -56,13 +56,25 @@ global.fetch = async (url, opts = {}) => {
   if (u.host === 'api.stripe.com') {
     if (PANNE.stripe) return rep(500, { error: { message: 'Stripe indisponible (panne imitée)' } });
     const p = u.pathname.replace('/v1/', '');
+    // recherche Stripe : mêmes clauses que celles envoyées par les fonctions (metadata, status, created)
+    const avecCharge = (x) => (u.searchParams.getAll('expand[]').includes('data.latest_charge') ? { ...x, latest_charge: { amount: x.amount, amount_refunded: x.amount_refunded || 0 } } : x);
     if (p === 'payment_intents/search') {
-      const q = u.searchParams.get('query') || '', code = (q.match(/metadata\['promo'\]:'([^']+)'/) || [])[1];
-      return rep(200, { data: [...PI.values()].filter((x) => x.status === 'succeeded' && x.metadata.promo === code) });
+      const q = u.searchParams.get('query') || '';
+      const ok = (x) => q.split(' AND ').every((c) => {
+        let k = c.match(/^metadata\['([a-z_]+)'\]:'([^']*)'$/); if (k) return (x.metadata[k[1]] || '') === k[2];
+        k = c.match(/^status:'([a-z_]+)'$/); if (k) return x.status === k[1];
+        k = c.match(/^created([<>])(\d+)$/); if (k) return k[1] === '>' ? x.created > +k[2] : x.created < +k[2];
+        return false;
+      });
+      return rep(200, { data: [...PI.values()].filter(ok).map(avecCharge), has_more: false, next_page: null });
+    }
+    if (p === 'payment_intents' && m === 'GET') {
+      const gte = +(u.searchParams.get('created[gte]') || 0);
+      return rep(200, { data: [...PI.values()].filter((x) => x.created >= gte).map(avecCharge), has_more: false });
     }
     if (p === 'payment_intents' && m === 'POST') {
       const f = formulaire(opts.body), id = 'pi_3Test' + alea(18);
-      const pi = { id, object: 'payment_intent', client_secret: id + '_secret_' + alea(20), currency: 'eur', status: 'requires_payment_method', livemode: false, metadata: {}, ...f };
+      const pi = { id, object: 'payment_intent', client_secret: id + '_secret_' + alea(20), currency: 'eur', status: 'requires_payment_method', livemode: false, created: Math.floor(Date.now() / 1000), metadata: {}, ...f };
       PI.set(id, pi); return rep(200, pi);
     }
     const mm = p.match(/^payment_intents\/(pi_[A-Za-z0-9]+)$/);
@@ -94,7 +106,11 @@ const DOUBLURE = fs.readFileSync(path.join(__dirname, 'doublure-stripe-navigateu
 const resultats = [];
 const verifier = (nom, cond, detail) => { resultats.push({ nom, ok: !!cond, detail: detail || '' }); console.log((cond ? '  ok    ' : '  ÉCHEC ') + nom + (detail ? ' — ' + detail : '')); };
 
+// Le stock est maintenant calculé à partir des paiements : chaque scénario repart d'un stock plein
+// (les ventes des scénarios précédents sont marquées « remises en stock »), sauf demande contraire.
+function remettreEnStock() { for (const x of PI.values()) if (!x.metadata.stock_retour) x.metadata.stock_retour = 'oui'; }
 async function contexte(nav, vue, reglage, options = {}) {
+  if (!options.garderStock) remettreEnStock();
   const ctx = await nav.newContext({ viewport: vue, deviceScaleFactor: 2, isMobile: vue.width < 600, hasTouch: vue.width < 600, locale: 'fr-FR' });
   await ctx.addInitScript((r) => { window.__DOUBLURE = r; try { localStorage.setItem('knitly-notes', '0'); } catch (e) {} }, reglage || {});
   await ctx.route('https://js.stripe.com/v3/', (r) => (options.stripeBloque ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: DOUBLURE })));
@@ -181,7 +197,7 @@ async function attendrePaiementPret(page) {
     verifier('Commande : clé publique lue par public-config (variable Netlify)', (await page.evaluate(() => window.__doublure && window.__doublure.pk)) === 'pk_test_DoublureBancLocal000');
     verifier('Commande : bandeau « Mode test Stripe » affiché avec une clé pk_test', await page.isVisible('#co-testmode'));
     verifier('Commande : montant transmis à Stripe Elements = 1989', (await page.evaluate(() => window.__doublure.elements.amount)) === 1989);
-    verifier('Commande : moyens demandés = carte + Revolut Pay (Apple/Google Pay passent par la carte)', JSON.stringify(await page.evaluate(() => window.__doublure.elements.paymentMethodTypes)) === '["card","revolut_pay"]');
+    verifier('Commande : moyen demandé = carte seule (Apple/Google Pay passent par la carte, Revolut Pay retiré)', JSON.stringify(await page.evaluate(() => window.__doublure.elements.paymentMethodTypes)) === '["card"]');
     verifier('Commande : bouton « Payer 19,89 € »', (await texte(page, '#co-pay-btn')).includes('19,89'));
     await capture(page, '05-commande-390');
     await page.click('#co-pay-btn');
@@ -477,6 +493,50 @@ async function attendrePaiementPret(page) {
     verifier('Aucune erreur JavaScript (pages d\'information)', page.erreurs.length === 0, page.erreurs.join(' | '));
     const ancien = await page.request.post(BASE + '/.netlify/functions/create-checkout', { data: { items: [{ id: 'ember_court', qty: 1 }], promo: 'KNITLY5' } });
     verifier('Ancien paiement (create-checkout) : désactivé, rien créé chez Stripe', ancien.status() === 410, String(ancien.status()));
+    await ctx.close();
+  }
+
+  console.log('\n5 quater. Stock en direct, logo, partage');
+  {
+    const { ctx, page } = await contexte(nav, { width: 390, height: 844 });
+    await page.goto(BASE + '/index.html');
+    const accueil = await page.evaluate(() => ({
+      provisoire: /Photo provisoire/i.test(document.body.innerText) || !!document.querySelector('.provisoire'),
+      insta: [...document.querySelectorAll('footer a')].filter((a) => a.href.includes('instagram.com')).map((a) => a.textContent.trim() + ' ' + a.href),
+      icone: !!document.querySelector('link[rel=icon][href="/favicon.svg"]') && !!document.querySelector('link[rel=icon][href="/favicon.ico"]') && !!document.querySelector('link[rel=apple-touch-icon]'),
+      og: (document.querySelector('meta[property="og:image"]') || {}).content,
+      etat40: document.querySelector('.format [data-format="court"]').closest('.format').querySelector('.etat').textContent,
+    }));
+    verifier('Accueil : plus aucune mention « Photo provisoire »', !accueil.provisoire);
+    verifier('Pied de page : le lien affiche « Instagram » et ouvre le compte de la marque', JSON.stringify(accueil.insta) === '["Instagram https://www.instagram.com/studio_knitly/"]', JSON.stringify(accueil.insta));
+    verifier('Logo : favicon SVG + ICO et icône Apple déclarés', accueil.icone);
+    verifier('Image de partage : la composition au logo', accueil.og === 'https://knitly.fr/img/partage-knitly.jpg', accueil.og);
+    for (const f of ['/favicon.svg', '/favicon.ico', '/img/apple-touch-icon.png', '/img/partage-knitly.jpg', '/site.webmanifest', '/img/logo/knitly-logo.svg']) {
+      const r = await page.request.get(BASE + f);
+      verifier('Fichier du logo servi : ' + f, r.status() === 200 && (await r.body()).length > 100, String(r.status()));
+    }
+    verifier('Stock de départ : le 40 cm annoncé « Disponible en Neon Rose et Volt »', accueil.etat40 === 'Disponible en Neon Rose et Volt', accueil.etat40);
+    // une cliente a une Volt 40 cm dans son panier ; pendant ce temps, les 3 Volt sont vendues (paiements confirmés)
+    await page.goto(BASE + '/panier.html'); await panierVolt(page);
+    const maintenant = Math.floor(Date.now() / 1000);
+    for (let i = 0; i < 3; i++) PI.set('pi_3TestVenteVolt' + i, { id: 'pi_3TestVenteVolt' + i, object: 'payment_intent', status: 'succeeded', amount: 2489, created: maintenant, metadata: { source: 'knitly-site', ref: 'volt_courtx1' } });
+    const stock = await (await page.request.get(BASE + '/.netlify/functions/stock')).json();
+    verifier('Fonction stock : Volt 40 cm à 0 après 3 paiements confirmés, Neon Rose toujours à 3', stock.source === 'stripe' && stock.stock.volt_court === 0 && stock.stock.neon_rose_court === 3, JSON.stringify(stock.stock || stock));
+    await page.goto(BASE + '/panier.html');
+    await page.waitForSelector('.retires', { timeout: 6000 }).catch(() => {});
+    verifier('Panier : la Volt épuisée est retirée, avec un message clair', (await texte(page, '#contenu')).includes('Volt') && !!(await page.$('.retires')) && (await page.evaluate(() => localStorage.getItem('knitly-cart'))) === '[]', await texte(page, '.retires').catch(() => 'pas de message'));
+    await page.waitForTimeout(400);
+    verifier('Panier vidé par le stock : barre « Commander » masquée', (await page.evaluate(() => getComputedStyle(document.querySelector('#collant')).visibility)) === 'hidden');
+    await capture(page, '23-stock-epuise-panier-390', false);
+    await page.goto(BASE + '/index.html');
+    await page.waitForFunction(() => !/Volt/.test(document.querySelector('.format [data-format="court"]').closest('.format').querySelector('.etat').textContent), null, { timeout: 6000 }).catch(() => {});
+    const apres = await page.evaluate(() => ({ e40: document.querySelector('.format [data-format="court"]').closest('.format').querySelector('.etat').textContent, h2: document.querySelector('#t-col').textContent, volt: document.querySelector('#nuancier .nuance[data-id="volt"] .statut').textContent }));
+    verifier('Accueil : Volt n\'est plus annoncée disponible (carte 40 cm, nuancier, titre)', apres.e40 === 'Disponible en Neon Rose' && apres.volt === 'En commande' && apres.h2 === 'Un coloris aujourd\'hui, sept autres bientôt.', JSON.stringify(apres));
+    // remboursement total d'une vente : la pièce revient en stock
+    PI.get('pi_3TestVenteVolt0').amount_refunded = 2489;
+    const stock2 = await (await page.request.get(BASE + '/.netlify/functions/stock')).json();
+    verifier('Remboursement total : la Volt revient en stock (1 pièce)', stock2.stock && stock2.stock.volt_court === 1, JSON.stringify(stock2.stock || stock2));
+    verifier('Aucune erreur JavaScript (stock en direct)', page.erreurs.length === 0, page.erreurs.join(' | '));
     await ctx.close();
   }
 

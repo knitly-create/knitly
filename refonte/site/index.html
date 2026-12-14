@@ -6,8 +6,10 @@
 <title>Knitly, la pochette de téléphone en maille</title>
 <meta name="description" content="La pochette Knitly : une bande de maille en double épaisseur, une fente au milieu, le téléphone glisse à l'intérieur. Deux longueurs, 40 et 80 cm.">
 <link rel="canonical" href="https://knitly.fr/">
-<link rel="icon" type="image/png" href="img/knitly-icon.png">
-<link rel="apple-touch-icon" href="img/knitly-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#f3f2ef">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knitly">
@@ -15,15 +17,17 @@
 <meta property="og:title" content="Knitly, la pochette de téléphone en maille">
 <meta property="og:description" content="Une bande de maille en double épaisseur, une fente au milieu : le téléphone glisse à l'intérieur. Dès 19,90 €.">
 <meta property="og:url" content="https://knitly.fr/">
-<meta property="og:image" content="https://knitly.fr/img/partage.jpg">
+<meta property="og:image" content="https://knitly.fr/img/partage-knitly.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="La pochette Knitly rose, un téléphone glissé dans sa fente">
+<meta property="og:image:alt" content="Logo Knitly : pochettes de téléphone en maille">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://knitly.fr/img/partage.jpg">
+<meta name="twitter:image" content="https://knitly.fr/img/partage-knitly.jpg">
+<meta name="twitter:title" content="Knitly, la pochette de téléphone en maille">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
- {"@type":"Organization","name":"Knitly","url":"https://knitly.fr/","logo":"https://knitly.fr/img/knitly-icon.png","sameAs":["https://www.instagram.com/studio_knitly/"]},
+ {"@type":"Organization","name":"Knitly","url":"https://knitly.fr/","logo":"https://knitly.fr/img/icone-512.png","sameAs":["https://www.instagram.com/studio_knitly/"]},
  {"@type":"Product","name":"Pochette de téléphone en maille Knitly, 40 cm","brand":{"@type":"Brand","name":"Knitly"},
   "description":"Bande tricotée en double épaisseur avec une fente au milieu, pour porter son téléphone à la main, au poignet ou accroché à un sac.",
   "image":["https://knitly.fr/img/partage.jpg"],
@@ -198,7 +202,6 @@ body.sans-notes .note{display:none}
 .formats{display:grid;gap:44px}
 .format figure{margin:0 0 20px;position:relative}
 .format figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.provisoire{position:absolute;left:12px;top:12px;background:var(--papier);color:var(--encre);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
 .format h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .format h3 span{font-stretch:100%;font-size:18px;font-weight:600;letter-spacing:0}
 .usages{list-style:none;padding:0;margin:16px 0}
@@ -434,7 +437,7 @@ th{font-weight:600;width:38%}
     </figure>
     <div class="formats">
       <article class="format">
-        <figure><img src="img/provisoire-court.webp" width="1000" height="1000" loading="lazy" alt="Une femme marche le long d'un canal, la pochette 40 cm tenue à la main"><span class="provisoire">Photo provisoire</span></figure>
+        <figure><img src="img/portee-court.webp" width="1000" height="1000" loading="lazy" alt="Une femme marche le long d'un canal, la pochette 40 cm tenue à la main"></figure>
         <h3>Court, 40 cm <span>19,90 €</span></h3>
         <ul class="usages">
           <li>Au poignet ou à l'avant-bras.</li>
@@ -446,7 +449,7 @@ th{font-weight:600;width:38%}
         <a class="bouton" href="#acheter" data-format="court">Choisir le 40 cm</a>
       </article>
       <article class="format">
-        <figure><img src="img/provisoire-long.webp" width="1000" height="1000" loading="lazy" alt="Une femme au marché, la pochette 80 cm portée en bandoulière"><span class="provisoire">Photo provisoire</span></figure>
+        <figure><img src="img/portee-long.webp" width="1000" height="1000" loading="lazy" alt="Une femme au marché, la pochette 80 cm portée en bandoulière"></figure>
         <h3>Long, 80 cm <span>27,90 €</span></h3>
         <ul class="usages">
           <li>En bandoulière, en travers du corps.</li>
@@ -565,7 +568,7 @@ th{font-weight:600;width:38%}
     <p class="marque-pied">Knitly</p>
     <div class="pied-grille">
       <p style="margin:0">Pochettes de téléphone en maille.</p>
-      <p style="margin:0"><a href="mailto:contact@knitly.fr">contact@knitly.fr</a><br><a href="https://www.instagram.com/studio_knitly/">Instagram @studio_knitly</a></p>
+      <p style="margin:0"><a href="mailto:contact@knitly.fr">contact@knitly.fr</a><br><a href="https://www.instagram.com/studio_knitly/">Instagram</a></p>
       <p style="margin:0"><a href="livraison-retours.html">Livraison et retours</a></p>
     </div>
     <p class="legal">© 2026 Knitly · <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a id="confidentialite" href="confidentialite.html">Confidentialité</a></p>
@@ -673,6 +676,30 @@ $('#ronds').addEventListener('click', (e) => {
 });
 for (const a of $$('[data-format]')) a.addEventListener('click', () => choisir({ format: a.dataset.format }));
 for (const b of $$('.pastille')) b.addEventListener('click', () => choisir({ coloris: b.dataset.id }));
+// stock en direct (js/boutique.js) : disponibilités redessinées dès qu'il arrive,
+// y compris les phrases fixes de la page (cartes 40/80 cm, chapeau du nuancier)
+function textesStock() {
+  const et = (l) => l.reduce((a, n, i) => a + (i ? (i === l.length - 1 ? ' et ' : ', ') : '') + n, '');
+  for (const k of Object.keys(FORMATS)) {
+    const lien = $('.format [data-format="' + k + '"]'), p = lien && lien.closest('.format').querySelector('.etat');
+    if (!p) continue;
+    const l = COLORIS.filter((c) => dispo(c, k)).map((c) => c.nom);
+    p.className = 'etat ' + (l.length ? 'oui' : 'non');
+    p.textContent = l.length ? 'Disponible en ' + et(l) : 'En commande, arrive prochainement';
+    lien.textContent = l.length ? 'Choisir le ' + FORMATS[k].nom : 'Être prévenu·e de son arrivée';
+    lien.classList.toggle('clair', !l.length);
+  }
+  const libres = COLORIS.filter((c) => libre(c)), n = libres.length, reste = COLORIS.length - n;
+  const depart = libres.map((c) => c.id + ':' + Object.keys(FORMATS).filter((k) => dispo(c, k))).join() === 'neon_rose:court,volt:court';
+  if (depart) return;   // situation de départ : le texte écrit dans la page reste tel quel
+  const mots = ['Aucun', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit'];
+  $('#t-col').textContent = !n ? 'Huit coloris, tous en commande.' : !reste ? 'Les huit coloris, disponibles.'
+    : mots[n] + ' coloris aujourd\'hui, ' + mots[reste].toLowerCase() + ' autre' + (reste > 1 ? 's' : '') + ' bientôt.';
+  $('#t-col').nextElementSibling.textContent = !n ? 'Laissez votre e-mail sur le coloris qui vous plaît : nous vous écrivons dès son arrivée.'
+    : (n > 1 ? 'Disponibles' : 'Disponible') + ' aujourd\'hui : ' + libres.map((c) => c.nom + ' en ' + et(Object.keys(FORMATS).filter((k) => dispo(c, k)).map((k) => FORMATS[k].nom))).join(', ') + '.'
+      + (reste ? ' Les autres sont en commande : laissez votre e-mail, nous vous écrivons dès leur arrivée.' : '');
+}
+addEventListener('knitly:stock', () => { achat(); textesStock(); });
 
 // intention d'achat : l'offre de bienvenue s'affiche ici, pas en fenêtre à l'arrivée
 $('#ajouter').addEventListener('click', () => {

@@ -14,10 +14,13 @@
 //
 //  KNITLY5 : codes UNIQUES à usage unique (KNITLY5-XXXXXXYYYYYY), envoyés par
 //  l'email de bienvenue (subscribe.js). Ici : signature vérifiée (PROMO_SECRET,
-//  sinon ADMIN_KEY) puis refus si un paiement RÉUSSI porte déjà ce code
-//  (recherche Stripe). Le code générique « KNITLY5 » seul est refusé.
-//  Limite connue : l'index de recherche Stripe a ~1 min de retard ; deux paiements
-//  quasi simultanés avec le même code pourraient tous deux passer.
+//  sinon ADMIN_KEY), puis refus si ce code a déjà servi OU si une commande
+//  confirmée existe déjà avec le même email, téléphone ou adresse de livraison
+//  (netlify/lib/client.js). Le code générique « KNITLY5 » seul est refusé.
+//
+//  Stock : recalculé à chaque paiement depuis les paiements Stripe confirmés
+//  (netlify/lib/stock.js). Si Stripe ne répond pas, le paiement est refusé
+//  plutôt que de vendre une pochette peut-être épuisée.
 // ============================================================
 
 const PRICES = { court: 1990, grand: 2790 };
@@ -26,15 +29,10 @@ const COLOR_NAMES = {
   shadow: 'Shadow', volt: 'Volt', glacial: 'Glacial', neon_rose: 'Neon Rose',
 };
 const SHIPPING_FLAT = 499;
-// Stock vendable : MÊMES valeurs que js/boutique.js (outils/tests-regles.cjs
-// vérifie qu'elles concordent). Un article à 0, ou une quantité au-delà du
-// stock, est refusé ici même si le navigateur l'envoie (panier ancien ou modifié).
-const STOCK = {
-  neon_rose: { court: 3, grand: 0 }, volt: { court: 3, grand: 0 },
-  ember: { court: 0, grand: 0 }, klein: { court: 0, grand: 0 }, aura: { court: 0, grand: 0 },
-  cognac: { court: 0, grand: 0 }, shadow: { court: 0, grand: 0 }, glacial: { court: 0, grand: 0 },
-};
 const crypto = require('crypto');
+const { stripeApi } = require('../lib/stripe.js');
+const { stockActuel } = require('../lib/stock.js');
+const { empreintes, verifierBienvenue } = require('../lib/client.js');
 const K5_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const K5_RE = /^KNITLY5-([2-9A-HJKMNP-Z]{6})([2-9A-HJKMNP-Z]{6})$/;
 function k5Sig(nonce, secret){
@@ -57,30 +55,6 @@ function parseId(id){
   const color = String(id).slice(0, String(id).length - format.length - 1);
   if (!PRICES[format] || !COLOR_NAMES[color]) return null;
   return { color, format };
-}
-
-function encodeForm(obj, prefix, out){
-  out = out || [];
-  for (const key in obj){
-    const val = obj[key];
-    const k = prefix ? `${prefix}[${key}]` : key;
-    if (val === null || val === undefined) continue;
-    if (Array.isArray(val)) val.forEach((v, i) => out.push(`${encodeURIComponent(k + '[' + i + ']')}=${encodeURIComponent(v)}`));
-    else if (typeof val === 'object') encodeForm(val, k, out);
-    else out.push(`${encodeURIComponent(k)}=${encodeURIComponent(val)}`);
-  }
-  return out;
-}
-
-async function stripeApi(method, path, secret, params){
-  const res = await fetch('https://api.stripe.com/v1/' + path, {
-    method,
-    headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: method === 'GET' ? undefined : encodeForm(params || {}).join('&'),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error ? data.error.message : 'Stripe error');
-  return data;
 }
 
 const json = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) });
@@ -112,6 +86,10 @@ exports.handler = async (event) => {
   const promo   = String(body.promo || '').toUpperCase().slice(0, 20);
   const duoFlag = body.duo === true;
   const email   = typeof body.email === 'string' && EMAIL_RE.test(body.email.trim()) ? body.email.trim() : undefined;
+  const tel     = typeof body.tel === 'string' ? body.tel.slice(0, 40) : '';
+  const a       = body.adresse && typeof body.adresse === 'object' ? body.adresse : {};
+  const adresse = { line1: String(a.line1 || '').slice(0, 200), postal_code: String(a.postal_code || '').slice(0, 20), country: String(a.country || '').slice(0, 2) };
+  const empr    = empreintes({ email, tel, adresse });
 
   let subtotal = 0, unitCount = 0, cheapestUnit = Infinity;
   const refParts = [], names = [], perId = new Map();
@@ -129,9 +107,16 @@ exports.handler = async (event) => {
   }
   if (subtotal <= 0) return json(400, { error: 'Panier vide ou invalide' });
 
-  // Disponibilité : chaque article, toutes lignes confondues, dans la limite du stock.
-  for (const [, { parsed, qty }] of perId){
-    const reste = (STOCK[parsed.color] && STOCK[parsed.color][parsed.format]) || 0;
+  // Disponibilité : chaque article, toutes lignes confondues, dans la limite du
+  // stock recalculé depuis les paiements Stripe confirmés.
+  let stock;
+  try { stock = (await stockActuel(secret)).stock; }
+  catch(err){
+    console.error('[payment-intent] stock illisible', err && err.message);
+    return json(503, { error: 'Le paiement est momentanément indisponible (vérification du stock impossible). Réessayez dans un instant. Aucun débit effectué.' });
+  }
+  for (const [id, { parsed, qty }] of perId){
+    const reste = stock[id] || 0;
     if (qty > reste){
       const nom = COLOR_NAMES[parsed.color] + (parsed.format === 'court' ? ', 40 cm' : ', 80 cm');
       return json(409, { stockRejected: true, error: (reste > 0
@@ -149,15 +134,20 @@ exports.handler = async (event) => {
     if (!k5Valid(promo, promoSecret)){
       return json(409, { error: 'Code de bienvenue invalide. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
     }
-    try {
-      const q = encodeURIComponent(`metadata['promo']:'${promo}' AND status:'succeeded'`);
-      const found = await stripeApi('GET', 'payment_intents/search?limit=1&query=' + q, secret);
-      if (found && Array.isArray(found.data) && found.data.length){
-        return json(409, { error: 'Ce code de bienvenue a déjà été utilisé. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
-      }
-    } catch(err){
+    if (!email){
+      return json(409, { error: 'Indiquez votre adresse email pour utiliser le code de bienvenue. Aucun débit effectué.', promoRejected: true });
+    }
+    let v;
+    try { v = await verifierBienvenue(secret, promo, empr, String(body.piId || '')); }
+    catch(err){
       console.error('[payment-intent] vérification KNITLY5 impossible', err && err.message);
       return json(409, { error: 'Vérification du code impossible pour le moment. Réessayez ou retirez le code. Aucun débit effectué.', promoRejected: true });
+    }
+    if (v === 'code-deja-utilise'){
+      return json(409, { error: 'Ce code de bienvenue a déjà été utilisé. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
+    }
+    if (v !== 'ok'){
+      return json(409, { error: 'Le code de bienvenue est réservé à une première commande. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
     }
     discount = 500; discountLabel = 'KNITLY5';
   }
@@ -172,6 +162,10 @@ exports.handler = async (event) => {
     'metadata[discount]': String(discount),
     'metadata[shipping]': String(shipping),
     'metadata[source]': 'knitly-site',
+    // empreintes du client (code de bienvenue réservé à la première commande)
+    'metadata[client_email]': empr.email || '',
+    'metadata[client_tel]': empr.tel || '',
+    'metadata[client_adresse]': empr.adresse || '',
   };
   if (email) fields.receipt_email = email;
 
@@ -190,8 +184,8 @@ exports.handler = async (event) => {
       pi = await stripeApi('POST', 'payment_intents', secret, {
         ...fields,
         currency: 'eur',
-        // Carte (+ Apple Pay & Google Pay, qui passent par « card ») et Revolut Pay.
-        payment_method_types: body.cardOnly === true ? ['card'] : ['card', 'revolut_pay'],
+        // Carte, Apple Pay et Google Pay (les deux portefeuilles passent par « card »).
+        payment_method_types: ['card'],
       });
     }
     return json(200, { id: pi.id, clientSecret: pi.client_secret, amount, subtotal, discount, discountLabel, shipping, isDuo });
@@ -201,5 +195,5 @@ exports.handler = async (event) => {
   }
 };
 
-// Pour les tests (outils/tests-regles.cjs) : stock lu par le serveur.
-exports._test = { STOCK };
+// Pour les tests (outils/tests-regles.cjs).
+exports._test = { stock: require('../lib/stock.js'), client: require('../lib/client.js') };

@@ -146,6 +146,8 @@
             </ul>
           </div>
         </div>`;
+      // l'observateur du récapitulatif disparu se déclencherait encore et réafficherait la barre
+      if (io) { io.disconnect(); io = null; }
       $('#collant').classList.add('cache');
       return;
     }
@@ -213,5 +215,7 @@
 
   window.addEventListener('knitly:panier', () => { if (!document.activeElement || !contenu.contains(document.activeElement)) rendre(); });
   window.addEventListener('pageshow', (ev) => { if (ev.persisted) { retires = K.nettoyer(); rendre(); } });
+  // stock en direct arrivé après l'affichage : articles épuisés retirés, suggestions à jour
+  window.addEventListener('knitly:stock', (ev) => { const r = (ev.detail && ev.detail.retires) || []; if (r.length) retires = r; rendre(); });
   rendre();
 })();

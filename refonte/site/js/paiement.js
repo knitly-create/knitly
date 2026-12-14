@@ -21,7 +21,7 @@
 // ============================================================
 
 let stripe = null, elements = null, paymentEl = null, expressEl = null;
-let stripePk = '', paymentMode = 'loading', paying = false, pkPromise = null, initToken = 0, pmTypes = ['card', 'revolut_pay'];
+let stripePk = '', paymentMode = 'loading', paying = false, pkPromise = null, initToken = 0, pmTypes = ['card'];   // carte, Apple Pay, Google Pay
 let paymentReady = false, demoMode = false;   // compatibilité avec checkout.html
 const SHIP_COUNTRIES = ['FR', 'BE', 'CH', 'LU', 'MC'];
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
@@ -140,8 +140,6 @@ async function initPayment(){
     paymentEl.on('loaderror', (e) => {
       console.error('[paiement] Payment Element', e && e.error);
       const m = (e && e.error && e.error.message) || '';
-      // Revolut Pay non activé sur ce compte / ce mode → on garde la carte (+ Apple/Google Pay).
-      if (pmTypes.length > 1 && /revolut/i.test(m)){ pmTypes = ['card']; host.dataset.mounted = ''; initPayment(); return; }
       showUnavailable(host, 'Le formulaire de paiement n’a pas pu se charger' + (e && e.error && e.error.message ? ' : ' + e.error.message : '.'));
     });
     paymentEl.mount(host);
@@ -157,7 +155,8 @@ async function initPayment(){
 }
 
 // Crée (ou réutilise) le PaymentIntent côté serveur, au moment du paiement.
-async function createIntent(email){
+// tel et adresse servent seulement à réserver le code de bienvenue à la première commande.
+async function createIntent(email, tel, adresse){
   const cfg = window.KNITLY_PAYMENT_CONFIG || {};
   const t = expectedTotals();
   let prev = null;
@@ -172,6 +171,8 @@ async function createIntent(email){
         promo: (state.promo || '').toUpperCase(),
         duo: !!(window.isDuoOffer && window.isDuoOffer()),
         email: EMAIL_OK.test(email || '') ? email : undefined,
+        tel: tel || undefined,
+        adresse: adresse || undefined,
         piId: prev && prev.id, clientSecret: prev && prev.secret,
         pkMode: stripePk.indexOf('pk_live_') === 0 ? 'live' : 'test',
         cardOnly: pmTypes.length === 1,
@@ -182,8 +183,9 @@ async function createIntent(email){
   if (res.status === 404) throw new Error('Paiement indisponible : le serveur de paiement n’est pas déployé à cette adresse. Aucun débit n’a été effectué.');
   if (data && data.promoRejected){
     try { sessionStorage.removeItem('knitly-pi'); } catch(_){}
-    if (window.clearPromoCheckout) window.clearPromoCheckout(true, 'Code retiré : il n’est pas valable. Vous pouvez payer sans code.');
-    throw new Error('Le code promo n’était pas valable, il a été retiré. Vérifiez le nouveau total, puis relancez le paiement. Aucun débit effectué.');
+    const raison = (data.error || 'Ce code n’est pas valable.').replace(/\s*Retirez-le pour continuer\.?/, '').replace(/\s*Aucun débit effectué\.?/, '').trim();
+    if (window.clearPromoCheckout) window.clearPromoCheckout(true, 'Code retiré. ' + raison + ' Vous pouvez payer sans code.');
+    throw new Error(raison + ' Le code a été retiré : vérifiez le nouveau total, puis relancez le paiement. Aucun débit effectué.');
   }
   if (!res.ok || !data || !data.clientSecret) throw new Error((data && data.error) || MSG_SERVER);
   try { sessionStorage.setItem('knitly-pi', JSON.stringify({ id: data.id, secret: data.clientSecret })); } catch(_){}
@@ -253,7 +255,7 @@ function mountExpressCheckout(){
       const { error: submitError } = await elements.submit();
       if (submitError) throw new Error(submitError.message || 'Paiement refusé.');
       window.captureEmail(email);
-      const intent = await createIntent(email);
+      const intent = await createIntent(email, phone, { line1: a.line1, postal_code: a.postal_code, country: a.country });
       const { error } = await stripe.confirmPayment({
         elements,
         clientSecret: intent.clientSecret,
@@ -301,7 +303,7 @@ async function payNow(){
   try {
     const { error: submitError } = await elements.submit();
     if (submitError) throw new Error(submitError.message || 'Vérifiez vos informations de paiement.');
-    const intent = await createIntent(info.email);
+    const intent = await createIntent(info.email, info.phone, { line1: info.addr, postal_code: info.zip, country: countryCode(info.country) });
     const { error } = await stripe.confirmPayment({
       elements,
       clientSecret: intent.clientSecret,

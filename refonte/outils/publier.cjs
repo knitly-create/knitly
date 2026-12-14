@@ -47,7 +47,7 @@ const RETRAITS = [
   // caractéristique non renseignée : la ligne disparaît plutôt que d'afficher « À compléter »
   [/^[ \t]*<tr><th scope="row">Fabrication<\/th><td><span class="slot-texte">À compléter<\/span><\/td><\/tr>[ \t]*\r?\n/m, 'fabrication'],
 ];
-const INTERDITS = [/Version de test/i, /Note de (maquette|version)/i, /notes bleues/i, /À compléter/i, /class="maquette/, /class="note"/, /id="notes"/];
+const INTERDITS = [/Photo provisoire/i, /class="provisoire"/, /@studio_knitly</i, /Version de test/i, /Note de (maquette|version)/i, /notes bleues/i, /À compléter/i, /class="maquette/, /class="note"/, /id="notes"/];
 
 const bilan = [];
 for (const n of fs.readdirSync(sortie).filter((f) => f.endsWith('.html'))) {

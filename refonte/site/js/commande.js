@@ -297,6 +297,14 @@ function demarrerCommande() {
   initPayment();
   // Panier modifié dans un autre onglet : nouveau total, même formulaire Stripe.
   addEventListener('knitly:panier', () => { if (!K.lignes().length) { rendreVide(); return; } rendreRecap(); initPayment(); });
+  // Stock en direct : un article épuisé entre-temps est retiré, et la personne le voit.
+  addEventListener('knitly:stock', (ev) => {
+    const r = (ev.detail && ev.detail.retires) || [];
+    if (!r.length) return;
+    if (!K.lignes().length) rendreVide();
+    else { rendreRecap(); initPayment(); }   // total et montant du paiement recalculés
+    $('#contenu').insertAdjacentHTML('afterbegin', `<p class="retires" role="status">Retiré de votre panier car il n'est plus disponible : ${e(r.join(', '))}.</p>`);
+  });
   // Retour arrière depuis Stripe : bouton réactivé, montant resynchronisé (comme checkout.html).
   addEventListener('pageshow', (ev) => { if (ev.persisted) { paying = false; setPayLoading(false); rendreRecap(); initPayment(); } });
 }

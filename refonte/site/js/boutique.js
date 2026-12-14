@@ -148,6 +148,34 @@
     return { ok: false, message: 'La demande n\'a pas pu être envoyée. Écrivez-nous à contact@knitly.fr en précisant ' + article + ', nous vous préviendrons.' };
   }
 
+  // ---- stock en direct : la fonction « stock » le recalcule depuis les paiements
+  // Stripe confirmés. Si elle répond, ses chiffres remplacent ceux de COLORIS
+  // (valeurs de secours) ; le panier est ramené au stock et les pages se
+  // redessinent (événement « knitly:stock »). Sinon, rien ne change ici : le
+  // serveur de paiement revérifie de toute façon le stock avant tout débit.
+  let stockDirect = null;
+  function chargerStock() {
+    if (stockDirect || typeof fetch === 'undefined') return stockDirect;
+    stockDirect = (async () => {
+      try {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const minuteur = setTimeout(() => { if (ctrl) ctrl.abort(); }, 4000);
+        const r = await fetch('/.netlify/functions/stock', { signal: ctrl ? ctrl.signal : undefined });
+        clearTimeout(minuteur);
+        const d = r.ok ? await r.json() : null;
+        if (!d || d.source !== 'stripe' || !d.stock) return false;
+        let change = false;
+        for (const c of COLORIS) for (const f of Object.keys(FORMATS)) {
+          const n = d.stock[idArticle(c.id, f)];
+          if (Number.isInteger(n) && n >= 0 && c.stock[f] !== n) { c.stock[f] = n; change = true; }
+        }
+        if (change) { const retires = nettoyer(); g.dispatchEvent(new CustomEvent('knitly:stock', { detail: { retires } })); }
+        return true;
+      } catch (e) { return false; }
+    })();
+    return stockDirect;
+  }
+
   // ---- barre : lien panier avec le nombre d'articles
   function majCompteur() {
     if (typeof document === 'undefined') return;
@@ -168,9 +196,9 @@
   }
   const echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, inscrire, inscrit, prevenir, majCompteur, echapper, lire, ecrire };
+  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, inscrire, inscrit, prevenir, majCompteur, echapper, lire, ecrire, chargerStock };
   if (typeof document !== 'undefined') {
-    const go = () => { majCompteur(); notes(); };
+    const go = () => { majCompteur(); notes(); chargerStock(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
     g.addEventListener('storage', (e) => { if (e.key === CLE.panier) { majCompteur(); g.dispatchEvent(new CustomEvent('knitly:panier')); } });
   }

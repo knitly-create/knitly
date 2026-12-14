@@ -8,7 +8,9 @@ Rien n'a été déployé, et aucune configuration n'a été modifiée : ni Strip
 
 | Module | Rôle |
 |---|---|
-| `netlify/functions/create-payment-intent.js` | Recalcule le total côté serveur et crée le paiement Stripe. Vérifie le code KNITLY5 (signature et usage unique). Refuse les clés live et test mélangées. **Finalisation :** vérifie aussi le stock, compte le Duo sur des pochettes réellement différentes, et décrit la longueur « Long 80 cm ». |
+| `netlify/functions/create-payment-intent.js` | Recalcule le total côté serveur et crée le paiement Stripe. Vérifie le code KNITLY5 (signature et usage unique). Refuse les clés live et test mélangées. **Finalisation :** vérifie aussi le stock, compte le Duo sur des pochettes réellement différentes, et décrit la longueur « Long 80 cm ». **Aperçu :** stock lu en direct dans Stripe (§ 2 ter) ; code de bienvenue réservé à une première commande (§ 2 quater) ; carte, Apple Pay et Google Pay seulement (Revolut Pay retiré). |
+| `netlify/functions/stock.js` (nouveau) | Donne le stock en direct au navigateur (lecture seule, mis en cache 20 s par Netlify). Sans clé Stripe, il répond « indisponible » et le site garde les valeurs écrites dans `js/boutique.js`. |
+| `netlify/lib/` (nouveau) | Code partagé par les fonctions : `stripe.js` (appels et recherches Stripe), `stock.js` (inventaire et calcul du stock), `client.js` (contrôle du code de bienvenue). Non publié : `/netlify/*` répond 404. |
 | `netlify/functions/stripe-webhook.js` | Reçoit `payment_intent.succeeded` (signé). Attribue le numéro KN-…, l'enregistre dans Stripe, puis envoie les e-mails client et boutique via Brevo. **Finalisation :** seul le libellé « Grand 80 cm » devient « Long 80 cm ». |
 | `netlify/functions/subscribe.js` | Inscription Brevo et e-mail de bienvenue contenant le code personnel KNITLY5. |
 | `netlify/functions/public-config.js` | Fournit la clé publique Stripe (variable Netlify). |
@@ -30,7 +32,7 @@ Rien n'a été déployé, et aucune configuration n'a été modifiée : ni Strip
 | `js/confirmation.js` | script de `account.html` | Même règle : « confirmé » seulement si Stripe renvoie `succeeded`, et le panier n'est vidé qu'à ce moment-là. La clé est désormais lue par `public-config`, ce qui corrige l'ancienne page en mode test. |
 | `js/boutique.js` | partie panier de `site.js` | Même stockage (`knitly-cart`, `knitly-promo`, `knitly-duo`), mêmes identifiants (`<coloris>_court` / `_grand`). Une seule liste de stock pour toutes les pages. |
 | `account.html`, `checkout.html` | anciennes adresses | Renvoient vers les nouvelles pages en gardant les paramètres de Stripe, utile pour un paiement commencé sur l'ancien site. |
-| `index.html` | maquette validée v2 | Design inchangé. Ajouts : en-tête de document (`viewport`, icône, aperçu de partage `img/partage.jpg`, données Google), lien Panier, vrai ajout au panier, vraie inscription, vraies alertes « Me prévenir », liens légaux réels. Correction : un bloc masqué de la maquette (alerte, formulaire d'offre) restait visible ; une règle `[hidden]` le masque désormais. |
+| `index.html` | maquette validée v2 | Design inchangé. Ajouts : en-tête de document (`viewport`, icône, aperçu de partage, données Google), lien Panier, vrai ajout au panier, vraie inscription, vraies alertes « Me prévenir », liens légaux réels. Correction : un bloc masqué de la maquette (alerte, formulaire d'offre) restait visible ; une règle `[hidden]` le masque désormais. |
 
 Nouvelles pages, dans la DA de la maquette : `panier.html`, `commande.html`, `confirmation.html`, `css/commun.css`, `js/panier.js`.
 
@@ -43,6 +45,35 @@ Nouvelles pages, dans la DA de la maquette : `panier.html`, `commande.html`, `co
 La mise en ligne remplace le site actuel. L'ancien déploiement reste dans l'historique Netlify et se republie en un clic (Deploys, choisir l'ancien, « Publish deploy »).
 
 **Mis en ligne le 14/12/2026 à 16 h 28 (heure de Paris), avec ton accord** : déploiement Netlify `6b200b04d95bbd1442ca0470`, en production sur `knitly.fr`. Les 8 fonctions ont exactement la même empreinte que dans le déploiement précédent : elles n'ont pas changé. Pour revenir à l'ancien site : déploiement `6b1d9c24ab32f7309048db26` (12/12/2026), « Publish deploy ».
+
+## 2 ter. Stock automatique (aperçu)
+
+Le stock n'est plus écrit à la main après chaque vente. Il est recalculé à chaque demande :
+
+> stock = inventaire de départ + réassorts − pochettes des paiements **confirmés** par Stripe + pochettes des commandes **remboursées en totalité**
+
+- Paiement refusé, abandonné ou annulé : jamais déduit. Paiement « en cours » (virement, 3D Secure lent) : réservé tant qu'il est en cours.
+- Remboursement total depuis le tableau de bord Stripe : les pochettes reviennent en stock toutes seules.
+- Remboursement partiel, ou colis perdu : métadonnée `stock_retour` sur le paiement (Stripe → le paiement → Métadonnées) : `oui` (tout revient), `non` (rien ne revient), `volt_courtx1` (seulement ces pochettes).
+- **Réassort** : une ligne dans `entrees`, en haut de `netlify/lib/stock.js` (date, article, quantité), puis republier. **Recomptage complet** : changer `depuis` et `initial`, vider `entrees`. Le mode d'emploi est en tête du fichier.
+- Inventaire de départ : Neon Rose 40 cm × 3 et Volt 40 cm × 3, au 14/12/2026. Seul paiement réussi avant cette date sur le compte : ta commande test Ember du 11/12 (remboursée), hors calcul.
+- Au paiement, le serveur relit le stock dans Stripe. S'il n'y arrive pas, il refuse le paiement (« momentanément indisponible », aucun débit) plutôt que de risquer une survente.
+- Dans le navigateur, le panier retire de lui-même une pochette devenue épuisée, avec un message, et la page d'accueil met à jour « Disponible en… ».
+- Limite : deux clientes qui paient la dernière pièce à la même seconde peuvent toutes deux passer (Stripe n'offre pas de verrou). Le calcul signale alors une survente dans les journaux de la fonction ; il faut rembourser l'une des deux.
+
+## 2 quater. Code de bienvenue KNITLY5 : une seule fois par cliente (aperçu)
+
+Le code est refusé **avant le paiement** si :
+1. ce code personnel a déjà servi (paiement réussi ou en cours), ou
+2. une commande a déjà été payée sur knitly.fr avec **la même adresse e-mail, le même téléphone ou la même adresse de livraison**, remboursée ou non.
+
+Les variantes courantes sont ramenées à une seule forme avant comparaison : majuscules, `+alias` et points des adresses Gmail, `+33`/`0033`/`06…`, abréviations d'adresse (`bd`, `av`, `r`…). Seules des empreintes irréversibles (condensés) de ces trois données sont enregistrées dans les métadonnées Stripe de la commande, jamais en clair (mention ajoutée à la page Confidentialité ; CGV art. 4 précisées).
+
+Limites : quelqu'un qui change à la fois d'e-mail, de téléphone **et** d'adresse peut réutiliser un autre code. La carte bancaire n'est pas contrôlée avant paiement (il faudrait refondre l'étape de paiement, Apple Pay et Google Pay compris : écarté pour ne pas toucher au paiement qui fonctionne). Les commandes passées avant la mise en ligne n'ont pas d'empreintes : elles sont comparées directement à l'e-mail et au téléphone en clair jusqu'au 31/01/2027 (`EMPREINTES_DEPUIS` dans `netlify/lib/client.js`). **Si la mise en ligne a lieu après cette date, la repousser d'abord.**
+
+## 2 quinquies. Logo et image de partage (aperçu)
+
+Symbole « K·Y » : un K dont le chevron reprend le V de la maille jersey ; couché, il se lit comme un Y : la première et la dernière lettre de KNITLY dans un seul signe. Mot KNITLY en Instrument Sans (licence libre OFL), lettres vectorisées. Fichiers dans `img/logo/` : symbole, nom, logo complet, chacun en encre et en crème. Utilisé pour : `favicon.svg`, `favicon.ico` (16, 32, 48 px), `img/apple-touch-icon.png`, `img/icone-192.png`, `img/icone-512.png`, `site.webmanifest` et l'image de partage `img/partage-knitly.jpg` (1200 × 630), déclarée sur toutes les pages publiques. Les anciens fichiers `img/knitly-icon.png` et `img/partage.jpg` restent en place (liens déjà partagés). L'en-tête du site garde le mot « Knitly » de la maquette validée.
 
 ## 3. Variables d'environnement Netlify
 
@@ -63,8 +94,8 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 
 ## 4. Vérifié ici, sans réseau Stripe
 
-- `node refonte/outils/tests-regles.cjs` : **21 sur 21** (13 au départ, plus 8 sur le stock et le Duo). Les totaux du navigateur et ceux de la vraie fonction serveur concordent (une pochette, duo, duo + code, code valide, faux code, code déjà utilisé, clés mélangées, prix envoyé par le navigateur ignoré…).
-- `NODE_PATH=$(npm root -g) node refonte/outils/demo-parcours.cjs <dossier>` : **71 sur 71** sur la version de test ; avec `KNITLY_SITE=publication`, **103 sur 103** sur la version publiable (finalisation : panier vide, pages d'information, ancien paiement désactivé) (contrôles en plus : aucune mention de test visible, fichiers servis). Parcours complet : produit, panier, code de bienvenue, commande, confirmation, puis webhook signé et e-mails. Également testés : offre duo, refus de carte, Stripe bloqué, panne serveur, clés mélangées, Suisse, statuts « en cours » et « non finalisé », anciennes adresses, alertes « Me prévenir » (envoi réussi et envoi impossible). Testé en largeur 360, 390, 768, 1024 et 1440 px.
+- `node refonte/outils/tests-regles.cjs` : **44 sur 44** (aperçu : stock en direct, remboursements, `stock_retour`, panne Stripe, code de bienvenue par e-mail, téléphone et adresse, carte seule). Les totaux du navigateur et ceux de la vraie fonction serveur concordent (une pochette, duo, duo + code, code valide, faux code, code déjà utilisé, clés mélangées, prix envoyé par le navigateur ignoré…).
+- `NODE_PATH=$(npm root -g) node refonte/outils/demo-parcours.cjs <dossier>` : **109 sur 109** sur la version de test ; avec `KNITLY_SITE=publication`, **120 sur 120** sur la version publiable (aperçu : stock épuisé pendant une visite, remboursement, logo, lien Instagram, aucune « Photo provisoire ») (finalisation : panier vide, pages d'information, ancien paiement désactivé) (contrôles en plus : aucune mention de test visible, fichiers servis). Parcours complet : produit, panier, code de bienvenue, commande, confirmation, puis webhook signé et e-mails. Également testés : offre duo, refus de carte, Stripe bloqué, panne serveur, clés mélangées, Suisse, statuts « en cours » et « non finalisé », anciennes adresses, alertes « Me prévenir » (envoi réussi et envoi impossible). Testé en largeur 360, 390, 768, 1024 et 1440 px.
   Ce qui est réel dans ce banc : les pages et les fonctions Netlify d'origine. Ce qui est imité : les réponses de Stripe et de Brevo. La doublure de Stripe.js n'existe que dans `outils/` et s'affiche en jaune sur les captures.
 
 ## 5. À vérifier avec un accès réel à Stripe (mode test)
@@ -73,7 +104,7 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 2. Un paiement avec la carte 4242 4242 4242 4242, puis le retour sur la confirmation.
 3. Un paiement avec 3D Secure (carte 4000 0027 6000 3184).
 4. Apple Pay (iPhone, Safari, une carte dans Cartes) et Google Pay (Android, Chrome) sur de vrais appareils, une fois le site publié sur `knitly.fr`.
-5. Revolut Pay : activé ou non sur le compte. Sinon, le script repasse automatiquement en carte seule.
+5. Revolut Pay : **retiré** du paiement et des CGV (aperçu), faute de confirmation de son fonctionnement.
 6. La réception du webhook signé par Stripe, et les deux e-mails Brevo réellement envoyés.
 7. La recherche Stripe de l'usage unique du code KNITLY5 sur de vrais paiements.
 
@@ -82,7 +113,7 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 - **Apple Pay / Google Pay — corrigé le 14/12/2026, avec ton accord** : `knitly.fr` est maintenant enregistré comme domaine de paiement, en live (`pmd_1UmarZJ6kdVisBATeEwwKPyK`) et en test (`pmd_1UmaraJ6kdVisBATSRpwhiTV`). Statut « actif » pour Apple Pay et Google Pay. Apple Pay et Google Pay sont activés dans la configuration des moyens de paiement (live). `www.knitly.fr` n'est pas enregistré : Netlify renvoie `www` vers `knitly.fr` avant l'affichage de la page, les boutons s'affichent donc sur `knitly.fr`. Les boutons n'apparaissent pas sur les adresses de prévisualisation Netlify (`…--studio-knitly.netlify.app`), qui ne sont pas enregistrées.
 - **Webhook de test** : il pointe vers `studio-knitly.netlify.app`, que `netlify.toml` redirige (301) vers `knitly.fr`. Stripe ne suit pas les redirections : en mode test, la confirmation par e-mail échoue probablement.
 - `create-checkout.js` : **corrigé (finalisation)**, désactivé.
-- Stock côté serveur : **corrigé (finalisation)**. Le stock est écrit à deux endroits : `js/boutique.js` (affichage) et `netlify/functions/create-payment-intent.js` (paiement). `tests-regles.cjs` échoue s'ils diffèrent. Il ne baisse pas tout seul après une vente : à mettre à jour à la main (les deux lignes) après chaque vente ou réassort.
+- Stock : **automatique (aperçu)**, voir § 2 ter. `js/boutique.js` ne garde que les valeurs de départ, affichées avant l'arrivée du stock en direct ; `tests-regles.cjs` échoue si elles diffèrent de l'inventaire.
 - **Anciens liens de paiement Stripe** : deux liens « Knitly Court » et « Knitly Grand » (`buy.stripe.com/bJefZi…`, `buy.stripe.com/bJe14o…`) sont toujours actifs chez Stripe. Ils ne demandent ni coloris, ni adresse, ni frais de port, et acceptent jusqu'à 99 pièces. Le site ne les publie plus. Les désactiver demande ton accord (réglage Stripe).
-- **Code de bienvenue** : les CGV disent « sur la première commande ». Le serveur garantit un seul usage par code, pas qu'il s'agit de la première commande de la personne.
+- **Code de bienvenue** : **corrigé (aperçu)**, voir § 2 quater.
 - Les e-mails de commande et de bienvenue gardent l'ancien design (refonte prévue plus tard).
