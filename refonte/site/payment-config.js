@@ -20,8 +20,8 @@ window.KNITLY_PAYMENT_CONFIG = {
   // ----- ANCIENS LIENS DE PAIEMENT STRIPE (Payment Links) : RETIRÉS -----
   // Le site ne s'en sert plus (paiement intégré ci-dessous). Ces liens ne
   // demandaient ni coloris, ni adresse de livraison, ni frais de port : ils ne
-  // sont plus publiés dans ce fichier public. Ils restent actifs chez Stripe
-  // tant qu'on ne les désactive pas (voir RACCORDEMENT.md).
+  // sont plus publiés dans ce fichier public, et ont été désactivés chez Stripe
+  // le 14/12/2026 (voir RACCORDEMENT.md).
   paymentLinks: {},
 
   // ----- CODES PROMO STRIPE (optionnel) -----
