@@ -16,7 +16,8 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
-const SITE = path.join(__dirname, '..', 'site');
+// KNITLY_SITE=publication pour vérifier la version publiable (sans bandeau ni notes)
+const SITE = path.join(__dirname, '..', process.env.KNITLY_SITE || 'site');
 const PORT = 8811, BASE = 'http://localhost:' + PORT;
 const SORTIE = path.resolve(process.argv[2] || path.join(__dirname, 'demo'));
 fs.mkdirSync(SORTIE, { recursive: true });
@@ -160,6 +161,7 @@ async function attendrePaiementPret(page) {
     const code = mailBienvenue && mailBienvenue.html.match(/KNITLY5-[2-9A-HJKMNP-Z]{12}/)[0];
     verifier('Inscription : fonction subscribe → e-mail de bienvenue avec un code personnel', !!code, code || 'aucun e-mail');
     verifier('Inscription : message honnête affiché', (await texte(page, '#offre-msg')).includes('arrive par e-mail'));
+    verifier('Inscription : formulaire refermé, liens « Voir le panier » proposés', !(await page.isVisible('#form-offre')) && await page.isVisible('#suite-panier'));
     await capture(page, '02-produit-inscription-390', false);
     await page.click('#suite-panier .bouton');
     await page.waitForURL('**/panier.html');
@@ -377,6 +379,66 @@ async function attendrePaiementPret(page) {
     }
     verifier(vue.width + ' px : aucun débordement horizontal (produit, panier, commande, confirmation)', mesures.every((x) => x.endsWith(' 0 px')), mesures.join(', '));
     verifier(vue.width + ' px : aucune erreur JavaScript', page.erreurs.length === 0, page.erreurs.join(' | '));
+    await ctx.close();
+  }
+
+  // ===== 5. Alertes « me prévenir » : vraie demande envoyée au studio
+  console.log('\n5. Alertes de retour en stock');
+  {
+    const { ctx, page } = await contexte(nav, { width: 390, height: 844 });
+    await page.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+    const inscriptionsAvant = JOURNAL.filter((x) => x === 'POST api.brevo.com/v3/contacts').length;
+    verifier('Nuancier : aucune alerte affichée quand le coloris choisi est disponible', !(await page.isVisible('#prevenir')));
+    await page.locator('#acheter').scrollIntoViewIfNeeded();
+    await page.click('#ronds .rond[data-id="klein"]');
+    verifier('Coloris en commande : bouton « Être prévenu·e », pas d\'ajout au panier possible', (await texte(page, '#ajouter')).includes('prévenu'));
+    await page.click('#ajouter');
+    verifier('Alerte : promesse honnête (un seul e-mail, aucune réduction promise)', (await texte(page, '#moment')).includes('une seule fois') && !(await texte(page, '#moment')).includes('5 €'));
+    let n = MAILS.length;
+    await page.fill('#email-offre', 'alerte.test@example.com');
+    await page.click('#form-offre [type=submit]');
+    await page.waitForFunction(() => document.querySelector('#offre-msg').textContent.length > 0, null, { timeout: 8000 });
+    const m1 = MAILS.slice(n).find((x) => x.a === 'contact@example.com');
+    verifier('Alerte (module d\'achat) : demande reçue par le studio, article et adresse indiqués', !!m1 && m1.objet.includes('Alerte retour en stock : Klein, 40 cm') && m1.html.includes('alerte.test@example.com'), m1 ? m1.objet : 'aucun e-mail');
+    verifier('Alerte (module d\'achat) : confirmation affichée', (await texte(page, '#offre-msg')).includes('C\'est noté'), await texte(page, '#offre-msg'));
+    verifier('Alerte (module d\'achat) : formulaire refermé après l\'envoi', !(await page.isVisible('#form-offre')));
+    await capture(page, '19-alerte-achat-390', false);
+    await page.locator('#coloris').scrollIntoViewIfNeeded();
+    await page.click('#nuancier .nuance[data-id="ember"]');
+    verifier('Nuancier : alerte ouverte sous un coloris en commande', await page.isVisible('#prevenir'));
+    n = MAILS.length;
+    await page.fill('#email-prevenir', 'nuancier.test@example.com');
+    await page.click('#prevenir [type=submit]');
+    await page.waitForFunction(() => document.querySelector('#prevenir-msg').textContent.length > 0, null, { timeout: 8000 });
+    const m2 = MAILS.slice(n).find((x) => x.a === 'contact@example.com');
+    verifier('Alerte (nuancier) : demande reçue par le studio pour Ember, toutes longueurs', !!m2 && /Alerte retour en stock : Ember$/.test(m2.objet) && m2.html.includes('40 ou 80 cm'), m2 ? m2.objet : 'aucun e-mail');
+    await capture(page, '20-alerte-nuancier-390', false);
+    verifier('Alertes : personne n\'est inscrit à la newsletter sans l\'avoir demandé', JOURNAL.filter((x) => x === 'POST api.brevo.com/v3/contacts').length === inscriptionsAvant);
+    // envoi impossible (Brevo non configuré) : message de secours, rien n'est perdu en silence
+    const cle = process.env.BREVO_API_KEY; process.env.BREVO_API_KEY = '';
+    await page.click('#nuancier .nuance[data-id="aura"]');
+    await page.fill('#email-prevenir', 'secours.test@example.com');
+    await page.click('#prevenir [type=submit]');
+    await page.waitForFunction(() => /contact@knitly/.test(document.querySelector('#prevenir-msg').textContent), null, { timeout: 8000 }).catch(() => {});
+    process.env.BREVO_API_KEY = cle;
+    verifier('Alerte impossible à envoyer : la personne est invitée à écrire à contact@knitly.fr', (await texte(page, '#prevenir-msg')).includes('contact@knitly.fr'), await texte(page, '#prevenir-msg'));
+    verifier('Aucune erreur JavaScript (alertes)', page.erreurs.length === 0, page.erreurs.join(' | '));
+    await ctx.close();
+  }
+
+  // ===== 6. Version publiée : rien de la version de test ne reste visible
+  if ((process.env.KNITLY_SITE || 'site') === 'publication') {
+    console.log('\n6. Version publiable');
+    const { ctx, page } = await contexte(nav, { width: 390, height: 844 });
+    for (const p of ['index.html', 'panier.html', 'commande.html', 'confirmation.html']) {
+      await page.goto(BASE + '/' + p, { waitUntil: 'domcontentloaded' });
+      const restes = await page.evaluate(() => document.querySelectorAll('.maquette, .note, #notes').length + (/version de test|à compléter/i.test(document.body.innerText) ? 100 : 0));
+      verifier(p + ' : ni bandeau, ni notes, ni « à compléter »', restes === 0, String(restes));
+    }
+    for (const u of ['/img/knitly-icon.png', '/img/partage.jpg', '/assets/hero-trio.jpg', '/assets/stripe/knitly-icon.png', '/cgv.html', '/livraison-retours.html', '/expedier.html']) {
+      const r = await page.request.get(BASE + u);
+      verifier('Fichier servi : ' + u, r.status() === 200, String(r.status()));
+    }
     await ctx.close();
   }
 

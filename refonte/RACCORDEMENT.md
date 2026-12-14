@@ -30,9 +30,17 @@ Rien n'a été déployé, et aucune configuration n'a été modifiée : ni Strip
 | `js/confirmation.js` | script de `account.html` | Même règle : « confirmé » seulement si Stripe renvoie `succeeded`, et le panier n'est vidé qu'à ce moment-là. La clé est désormais lue par `public-config`, ce qui corrige l'ancienne page en mode test. |
 | `js/boutique.js` | partie panier de `site.js` | Même stockage (`knitly-cart`, `knitly-promo`, `knitly-duo`), mêmes identifiants (`<coloris>_court` / `_grand`). Une seule liste de stock pour toutes les pages. |
 | `account.html`, `checkout.html` | anciennes adresses | Renvoient vers les nouvelles pages en gardant les paramètres de Stripe, utile pour un paiement commencé sur l'ancien site. |
-| `index.html` | maquette validée v2 | Design inchangé. Ajouts : en-tête de document (`viewport`, absent de la maquette), lien Panier, vrai ajout au panier, vraie inscription, liens légaux réels. |
+| `index.html` | maquette validée v2 | Design inchangé. Ajouts : en-tête de document (`viewport`, icône, aperçu de partage `img/partage.jpg`, données Google), lien Panier, vrai ajout au panier, vraie inscription, vraies alertes « Me prévenir », liens légaux réels. Correction : un bloc masqué de la maquette (alerte, formulaire d'offre) restait visible ; une règle `[hidden]` le masque désormais. |
 
 Nouvelles pages, dans la DA de la maquette : `panier.html`, `commande.html`, `confirmation.html`, `css/commun.css`, `js/panier.js`.
+
+**Alerte de retour en stock** (« Me prévenir ») : elle passe par la fonction `contact` existante, inchangée. La demande arrive dans la boîte du studio (`CONTACT_INBOX`), objet « Alerte retour en stock : Klein, 40 cm », avec l'adresse de la personne en « répondre à ». Personne n'est inscrit à la newsletter sans l'avoir demandé. Il faut écrire soi-même aux personnes à l'arrivée du stock : la promesse affichée est « un seul e-mail, à son arrivée ».
+
+## 2 bis. Version publiable
+
+`node refonte/outils/publier.cjs` fabrique `refonte/publication/` à partir de `refonte/site/` : même code, sans le bandeau « Version de test », sans les notes bleues et sans la ligne « Fabrication : À compléter ». Le dossier `assets/` du site en ligne y est recopié pour que les anciens liens (images déjà partagées, icône) répondent toujours. Le script s'arrête si une mention de test reste. Ce dossier est généré : il n'est pas suivi par git.
+
+La mise en ligne remplace le site actuel. L'ancien déploiement reste dans l'historique Netlify et se republie en un clic (Deploys, choisir l'ancien, « Publish deploy »).
 
 ## 3. Variables d'environnement Netlify
 
@@ -54,7 +62,7 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 ## 4. Vérifié ici, sans réseau Stripe
 
 - `node refonte/outils/tests-regles.cjs` : **13 sur 13**. Les totaux du navigateur et ceux de la vraie fonction serveur concordent (une pochette, duo, duo + code, code valide, faux code, code déjà utilisé, clés mélangées, prix envoyé par le navigateur ignoré…).
-- `NODE_PATH=$(npm root -g) node refonte/outils/demo-parcours.cjs <dossier>` : **59 sur 59**. Parcours complet : produit, panier, code de bienvenue, commande, confirmation, puis webhook signé et e-mails. Également testés : offre duo, refus de carte, Stripe bloqué, panne serveur, clés mélangées, Suisse, statuts « en cours » et « non finalisé », anciennes adresses. Testé en largeur 360, 390, 768, 1024 et 1440 px.
+- `NODE_PATH=$(npm root -g) node refonte/outils/demo-parcours.cjs <dossier>` : **71 sur 71** sur la version de test ; avec `KNITLY_SITE=publication`, **82 sur 82** sur la version publiable (contrôles en plus : aucune mention de test visible, fichiers servis). Parcours complet : produit, panier, code de bienvenue, commande, confirmation, puis webhook signé et e-mails. Également testés : offre duo, refus de carte, Stripe bloqué, panne serveur, clés mélangées, Suisse, statuts « en cours » et « non finalisé », anciennes adresses, alertes « Me prévenir » (envoi réussi et envoi impossible). Testé en largeur 360, 390, 768, 1024 et 1440 px.
   Ce qui est réel dans ce banc : les pages et les fonctions Netlify d'origine. Ce qui est imité : les réponses de Stripe et de Brevo. La doublure de Stripe.js n'existe que dans `outils/` et s'affiche en jaune sur les captures.
 
 ## 5. À vérifier avec un accès réel à Stripe (mode test)
@@ -62,15 +70,16 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 1. L'affichage du vrai formulaire carte (Payment Element) et l'apparence du thème.
 2. Un paiement avec la carte 4242 4242 4242 4242, puis le retour sur la confirmation.
 3. Un paiement avec 3D Secure (carte 4000 0027 6000 3184).
-4. Apple Pay et Google Pay sur de vrais appareils (domaine enregistré obligatoire, voir 6).
+4. Apple Pay (iPhone, Safari, une carte dans Cartes) et Google Pay (Android, Chrome) sur de vrais appareils, une fois le site publié sur `knitly.fr`.
 5. Revolut Pay : activé ou non sur le compte. Sinon, le script repasse automatiquement en carte seule.
 6. La réception du webhook signé par Stripe, et les deux e-mails Brevo réellement envoyés.
 7. La recherche Stripe de l'usage unique du code KNITLY5 sur de vrais paiements.
 
 ## 6. Points relevés dans la configuration actuelle (rien n'a été modifié)
 
-- **Apple Pay / Google Pay** : seuls `studio-knitly.netlify.app`, `checkout.stripe.com` et `buy.stripe.com` sont enregistrés comme domaines de paiement (live et test). **`knitly.fr` n'y figure pas**, alors que le site en ligne redirige vers `knitly.fr`. Les boutons risquent donc de ne pas s'afficher sur le site actuel. Correction : Stripe, Paramètres, Domaines des moyens de paiement, ajouter `knitly.fr`. À faire avec ton accord.
+- **Apple Pay / Google Pay — corrigé le 14/12/2026, avec ton accord** : `knitly.fr` est maintenant enregistré comme domaine de paiement, en live (`pmd_1UmarZJ6kdVisBATeEwwKPyK`) et en test (`pmd_1UmaraJ6kdVisBATSRpwhiTV`). Statut « actif » pour Apple Pay et Google Pay. Apple Pay et Google Pay sont activés dans la configuration des moyens de paiement (live). `www.knitly.fr` n'est pas enregistré : Netlify renvoie `www` vers `knitly.fr` avant l'affichage de la page, les boutons s'affichent donc sur `knitly.fr`. Les boutons n'apparaissent pas sur les adresses de prévisualisation Netlify (`…--studio-knitly.netlify.app`), qui ne sont pas enregistrées.
 - **Webhook de test** : il pointe vers `studio-knitly.netlify.app`, que `netlify.toml` redirige (301) vers `knitly.fr`. Stripe ne suit pas les redirections : en mode test, la confirmation par e-mail échoue probablement.
 - `create-checkout.js` (ancienne fonction) accepte encore le code générique « KNITLY5 ». Les nouvelles pages ne l'appellent pas.
 - Le stock n'est pas vérifié côté serveur. Le navigateur le limite, mais le serveur accepterait un coloris « en commande ».
-- L'alerte de retour en stock (« Me prévenir ») n'existe pas sur le site en ligne. Sur la version de test, elle n'envoie rien et le dit.
+- Le stock affiché (3 pièces par coloris disponible) est écrit dans `js/boutique.js` : il ne baisse pas tout seul après une vente. À mettre à jour à la main après chaque vente ou réassort, sinon une 4ᵉ pièce peut être vendue.
+- Les e-mails de commande et de bienvenue gardent l'ancien design (refonte prévue plus tard).

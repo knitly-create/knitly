@@ -120,6 +120,34 @@
   }
   const inscrit = () => lire(CLE.inscrit, '') === '1';
 
+  // ---- alerte de retour en stock : passe par la fonction « contact » existante,
+  // inchangée. La demande arrive dans la boîte du studio (CONTACT_INBOX), avec
+  // l'adresse de la personne en « répondre à ». Aucune inscription à la newsletter.
+  async function prevenir(email, piege, colorisId, format) {
+    email = String(email || '').trim();
+    if (!EMAIL_RE.test(email)) return { ok: false, message: 'Cette adresse e-mail ne semble pas valide.' };
+    const c = trouver(colorisId), f = FORMATS[format];
+    const article = f ? c.nom + ', ' + f.nom : c.nom;   // sans longueur : le coloris, en 40 ou 80 cm
+    let r, d = null;
+    try {
+      r = await fetch('/.netlify/functions/contact', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email, website: piege || '',
+          subject: 'Alerte retour en stock : ' + article,
+          message: 'Demande envoyée depuis la page produit.\n\nArticle : ' + article + ' (' + (f ? idArticle(c.id, format) : c.id + ', 40 ou 80 cm') + ')\n'
+            + 'Adresse à prévenir : ' + email + '\n\nPromesse affichée au client : un seul e-mail, à l\'arrivée de cet article. '
+            + 'Répondez à ce message pour lui écrire directement.',
+        }),
+      });
+      d = await r.json().catch(() => null);
+    } catch (e) { return { ok: false, message: 'Connexion impossible pour le moment. Réessayez dans un instant.' }; }
+    if (r.status === 429) return { ok: false, message: 'Trop de demandes. Réessayez un peu plus tard.' };
+    if (r.ok && d && d.sent) return { ok: true, message: 'C\'est noté : nous vous écrirons à ' + email + ' dès que ' + article + ' sera disponible.' };
+    if (r.status === 400 && d && /mail/i.test(d.error || '')) return { ok: false, message: 'Cette adresse e-mail ne semble pas valide.' };
+    return { ok: false, message: 'La demande n\'a pas pu être envoyée. Écrivez-nous à contact@knitly.fr en précisant ' + article + ', nous vous préviendrons.' };
+  }
+
   // ---- barre : lien panier avec le nombre d'articles
   function majCompteur() {
     if (typeof document === 'undefined') return;
@@ -140,7 +168,7 @@
   }
   const echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, inscrire, inscrit, majCompteur, echapper, lire, ecrire };
+  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, inscrire, inscrit, prevenir, majCompteur, echapper, lire, ecrire };
   if (typeof document !== 'undefined') {
     const go = () => { majCompteur(); notes(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();

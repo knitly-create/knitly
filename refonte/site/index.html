@@ -5,6 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Knitly, la pochette de téléphone en maille</title>
 <meta name="description" content="La pochette Knitly : une bande de maille en double épaisseur, une fente au milieu, le téléphone glisse à l'intérieur. Deux longueurs, 40 et 80 cm.">
+<link rel="canonical" href="https://knitly.fr/">
+<link rel="icon" type="image/png" href="img/knitly-icon.png">
+<link rel="apple-touch-icon" href="img/knitly-icon.png">
+<meta name="theme-color" content="#f3f2ef">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knitly">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Knitly, la pochette de téléphone en maille">
+<meta property="og:description" content="Une bande de maille en double épaisseur, une fente au milieu : le téléphone glisse à l'intérieur. Dès 19,90 €.">
+<meta property="og:url" content="https://knitly.fr/">
+<meta property="og:image" content="https://knitly.fr/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="La pochette Knitly rose, un téléphone glissé dans sa fente">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://knitly.fr/img/partage.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","name":"Knitly","url":"https://knitly.fr/","logo":"https://knitly.fr/img/knitly-icon.png","sameAs":["https://www.instagram.com/studio_knitly/"]},
+ {"@type":"Product","name":"Pochette de téléphone en maille Knitly, 40 cm","brand":{"@type":"Brand","name":"Knitly"},
+  "description":"Bande tricotée en double épaisseur avec une fente au milieu, pour porter son téléphone à la main, au poignet ou accroché à un sac.",
+  "image":["https://knitly.fr/img/partage.jpg"],
+  "offers":{"@type":"Offer","price":"19.90","priceCurrency":"EUR","availability":"https://schema.org/InStock","url":"https://knitly.fr/"}}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
@@ -278,14 +303,15 @@ th{font-weight:600;width:38%}
 .lien-panier[hidden]{display:none}
 @media(max-width:519px){html.a-panier .barre .prix{display:none}}   /* place pour le lien Panier sur téléphone */
 .moment .suite{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
-.moment .suite[hidden]{display:none}
+/* un élément masqué (attribut hidden) reste masqué, même si sa règle lui donne un display */
+[hidden]{display:none!important}
 .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
 <body>
 
 <div class="maquette g"><span>Version de test du nouveau site, non publiée. Les notes bleues sont pour toi.</span><button id="notes" type="button" aria-pressed="true">Masquer les notes</button></div>
-<div class="offre g" role="note">Une petite attention : <strong>−5 € sur votre première commande</strong> en vous inscrivant. <a href="#offre-info">Comment ça marche</a></div>
+<div class="offre g" role="note">Une petite attention : <strong>−5 € sur votre première commande</strong> en vous inscrivant. <a href="#faq-offre">Comment ça marche</a></div>
 
 <header class="barre g">
   <div class="in">
@@ -448,6 +474,7 @@ th{font-weight:600;width:38%}
       <p class="titre" id="prevenir-titre"></p>
       <label class="vh" for="email-prevenir">Votre e-mail</label>
       <input id="email-prevenir" type="email" placeholder="Votre e-mail" autocomplete="email" required>
+      <input class="piege" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="bouton" type="submit">Me prévenir</button>
       <p class="petit" id="prevenir-msg" style="flex-basis:100%;margin:0" aria-live="polite"></p>
       <p class="rgpd">Un seul e-mail, à son arrivée. <a href="confidentialite.html">Confidentialité</a></p>
@@ -484,14 +511,14 @@ th{font-weight:600;width:38%}
         <div class="suite" id="suite-panier" hidden><a class="bouton" href="panier.html">Voir le panier</a><a class="lien" href="#coloris">Continuer mes achats</a></div>
         <button class="sans" id="sans" type="button">Continuer sans réduction</button>
         <p class="petit" id="offre-msg" style="margin:8px 0 0" aria-live="polite"></p>
-        <p class="rgpd" style="margin-top:6px">Désinscription en un clic. <a href="confidentialite.html">Confidentialité</a></p>
+        <p class="rgpd" style="margin-top:6px"><span id="moment-rgpd">Désinscription en un clic.</span> <a href="confidentialite.html">Confidentialité</a></p>
         <p class="note"><b>Note de version de test.</b> La pochette est vraiment ajoutée au panier (dans la limite du stock). L'offre arrive ici, au moment d'acheter, jamais en fenêtre à l'arrivée, et seulement si la personne n'est pas déjà inscrite. L'inscription passe par la fonction « subscribe » du site en ligne, inchangée : le code personnel KNITLY5 part par e-mail via Brevo, et se saisit dans le panier.</p>
       </div>
       <p class="duo">Deux pochettes différentes dans le panier : <strong>−20 % sur la moins chère</strong> et la livraison offerte.</p>
       <ul class="confiance">
         <li>Livraison 4,99 € en France, Belgique, Suisse, Luxembourg et Monaco, en 5 à 6 jours ouvrés.</li>
         <li>Retours acceptés sous 14 jours.</li>
-        <li>Paiement sécurisé par Stripe.</li>
+        <li>Paiement sécurisé par Stripe : carte bancaire, Apple Pay ou Google Pay.</li>
       </ul>
     </div>
   </div>
@@ -524,7 +551,7 @@ th{font-weight:600;width:38%}
         <details><summary>Quelle longueur choisir ?</summary><p>Le 40 cm se tient à la main, au poignet ou accroché à un sac par sa boucle. Le 80 cm se porte en bandoulière ou sur une épaule. Le 40 cm n'est pas fait pour être porté en bandoulière.</p></details>
         <details><summary>La couture est-elle un défaut ?</summary><p>Non. La bande est fermée par une seule couture droite, sur sa partie haute, dans une zone qui ne porte pas l'essentiel du poids du téléphone. Elle fait partie de la fabrication.</p></details>
         <details><summary>Quand arrivent les autres coloris et le 80 cm ?</summary><p>Ils sont en commande et arrivent prochainement. Vous pouvez déjà voir chaque coloris en aperçu : laissez votre e-mail sur celui qui vous plaît, nous vous écrivons dès qu'il est disponible. Pendant les fêtes, les délais peuvent s'allonger.</p></details>
-        <details><summary>Comment fonctionne l'offre de bienvenue ?</summary><p>En vous inscrivant avec votre e-mail, vous recevez 5 € de réduction sur votre première commande, à partir de 19,90 € d'achat.</p></details>
+        <details id="faq-offre"><summary>Comment fonctionne l'offre de bienvenue ?</summary><p>En vous inscrivant avec votre e-mail, vous recevez 5 € de réduction sur votre première commande, à partir de 19,90 € d'achat.</p></details>
         <details><summary>Livraison et retours</summary><p>Livraison 4,99 € en France, Belgique, Suisse, Luxembourg et Monaco, en 5 à 6 jours ouvrés. Offerte avec deux pochettes différentes. Retours acceptés sous 14 jours.</p></details>
         <details><summary>Comment entretenir la pochette ?</summary><p>À la main uniquement, à l'eau froide ou tiède, 30 °C maximum, avec une lessive douce et sans assouplissant. Pressez sans tordre et séchez à plat ou suspendue, à l'ombre. Ni sèche-linge, ni fer, ni vapeur, ni nettoyage à sec.</p></details>
       </div>
@@ -538,8 +565,8 @@ th{font-weight:600;width:38%}
     <p class="marque-pied">Knitly</p>
     <div class="pied-grille">
       <p style="margin:0">Pochettes de téléphone en maille.</p>
-      <p style="margin:0">contact@knitly.fr<br><a href="https://www.instagram.com/studio_knitly/">Instagram @studio_knitly</a></p>
-      <p style="margin:0"><a href="#questions">Livraison et retours</a></p>
+      <p style="margin:0"><a href="mailto:contact@knitly.fr">contact@knitly.fr</a><br><a href="https://www.instagram.com/studio_knitly/">Instagram @studio_knitly</a></p>
+      <p style="margin:0"><a href="livraison-retours.html">Livraison et retours</a></p>
     </div>
     <p class="legal">© 2026 Knitly · <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a id="confidentialite" href="confidentialite.html">Confidentialité</a></p>
     <p class="note"><b>Note de maquette.</b> Le SIRET n'apparaît plus ici : avec ton nom, il sera seulement dans la page Mentions légales et dans les CGV. Les liens légaux sont réduits à cette petite ligne grise, tout en bas. Je ne peux pas les cacher davantage : la loi impose qu'ils restent accessibles depuis chaque page (explication dans mon message).</p>
@@ -654,8 +681,9 @@ $('#ajouter').addEventListener('click', () => {
   if ($('#ajouter').dataset.mode === 'prevenir') {
     const c = trouver(etat.coloris);
     m.querySelector('h3').textContent = 'Nous vous prévenons à son arrivée';
-    m.querySelector('p').textContent = c.nom + ' en ' + FORMATS[etat.format].nom + " est en commande. Laissez votre e-mail : un seul message, dès qu'il est disponible. Et 5 € offerts sur votre première commande.";
+    m.querySelector('p').textContent = c.nom + ' en ' + FORMATS[etat.format].nom + " est en commande. Laissez votre e-mail : nous vous écrivons une seule fois, dès qu'il est disponible.";
     m.querySelector('[type=submit]').textContent = 'Me prévenir';
+    $('#moment-rgpd').textContent = 'Un seul e-mail, à son arrivée.';
     form.hidden = false; sans.hidden = true; suite.hidden = true;
   } else {
     // ajout réel au panier, limité au stock
@@ -669,6 +697,7 @@ $('#ajouter').addEventListener('click', () => {
     const q = K.quantite(K.idArticle(etat.coloris, etat.format));
     if (r.ok && q > 1) m.querySelector('p').textContent += ' ' + q + ' pièces dans votre panier.';
     m.querySelector('[type=submit]').textContent = 'Recevoir mes 5 €';
+    $('#moment-rgpd').textContent = 'Désinscription en un clic.';
     form.hidden = !offre; sans.hidden = !offre; suite.hidden = offre;
   }
   m.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -676,17 +705,37 @@ $('#ajouter').addEventListener('click', () => {
 // inscription réelle (fonction « subscribe » du site en ligne) ; le code arrive par e-mail
 $('#form-offre').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if ($('#ajouter').dataset.mode === 'prevenir') { $('#offre-msg').textContent = "Version de test : l'alerte de retour en stock n'existe pas encore sur le site en ligne. Rien n'est envoyé."; return; }
-  const b = e.target.querySelector('[type=submit]'); b.disabled = true;
+  const b = e.target.querySelector('[type=submit]');
+  if ($('#ajouter').dataset.mode === 'prevenir') {
+    b.disabled = true;
+    const a = await K.prevenir($('#email-offre').value, e.target.website.value, etat.coloris, etat.format);
+    b.disabled = false;
+    $('#offre-msg').textContent = a.message;
+    if (a.ok) e.target.hidden = true;
+    return;
+  }
+  b.disabled = true;
   const r = await K.inscrire($('#email-offre').value, e.target.website.value, 'achat');
   b.disabled = false;
   $('#offre-msg').textContent = r.message;
   if (r.ok) { e.target.hidden = true; $('#sans').hidden = true; $('#suite-panier').hidden = false; }
 });
 $('#sans').addEventListener('click', () => { location.href = 'panier.html'; });
-$('#prevenir').addEventListener('submit', (e) => { e.preventDefault(); $('#prevenir-msg').textContent = "Version de test : l'alerte de retour en stock n'existe pas encore sur le site en ligne. Rien n'est envoyé."; });
+// alerte de retour en stock : demande réelle, envoyée au studio (fonction « contact »)
+$('#prevenir').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = e.target.querySelector('[type=submit]'); b.disabled = true;
+  // le nuancier ne propose l'alerte que pour un coloris en commande dans toutes les longueurs
+  const a = await K.prevenir($('#email-prevenir').value, e.target.website.value, etat.coloris, null);
+  b.disabled = false;
+  $('#prevenir-msg').textContent = a.message;
+  if (a.ok) $('#email-prevenir').value = '';
+});
 
-// notes de version de test : bouton géré par js/boutique.js (même code que la maquette)
+// interrupteur des notes : géré par js/boutique.js (même code que la maquette)
+// bandeau de l'offre : ouvre la réponse de la FAQ qui l'explique
+for (const l of $$('a[href="#faq-offre"]')) l.addEventListener('click', () => { $('#faq-offre').open = true; });
+if (location.hash === '#faq-offre') $('#faq-offre').open = true;
 
 // la fente : la 3D se charge à l'approche ; le défilement de la page pilote l'insertion
 const sec = $('#fente'), vue = $('#vue3d'), posters = $$('#vue3d img'), leg = $$('.legende'), barres = $$('.progression i');

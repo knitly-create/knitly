@@ -94,3 +94,6 @@ body.sans-notes .note{display:none}
 @media(min-width:800px){.pied-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation-duration:.01ms!important}}
+
+/* un élément masqué (attribut hidden) reste masqué, même si sa règle lui donne un display */
+[hidden]{display:none!important}
