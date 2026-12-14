@@ -2,7 +2,7 @@
 
 Plateforme : **Netlify, inchangée**. Le dossier `refonte/site/` se publie exactement comme le site en ligne : même `netlify.toml` (publication `.`, fonctions `netlify/functions`), mêmes fonctions, mêmes variables d'environnement, même compte Stripe.
 
-Rien n'a été déployé, et aucune configuration n'a été modifiée : ni Stripe, ni Netlify, ni Brevo.
+Mis en ligne sur knitly.fr le 14/12/2026 (voir § 2 septies). Aucune variable d'environnement ni réglage Brevo modifié ; côté Stripe, seuls les deux anciens liens de paiement ont été désactivés et le webhook de test redirigé.
 
 ## 1. Modules repris sans aucune modification (fichiers identiques)
 
@@ -83,6 +83,16 @@ Symbole « K·Y » : un K dont le chevron reprend le V de la maille jersey ; cou
 - Fabrication : `node refonte/outils/publier.cjs && node refonte/outils/copie-apercu.cjs` → `refonte/apercu/` (non suivi). Différences avec la version publiable : en-tête `X-Robots-Tag: noindex, nofollow`, balises de partage pointées vers l'adresse de l'aperçu.
 - Aucune variable d'environnement sur ce projet : aucun paiement possible (le serveur refuse avant tout appel à Stripe), pas d'e-mails, stock en direct remplacé par les valeurs de départ. Pour y faire des paiements **de test** : sur knitly-apercu, ajouter `STRIPE_SECRET_KEY` = `sk_test_…`, `STRIPE_PUBLISHABLE_KEY` = `pk_test_…`, `STRIPE_WEBHOOK_SECRET` = secret du webhook de test (Stripe, mode test → Webhooks → révéler), `PROMO_SECRET`, et les variables Brevo si l'on veut les e-mails ; puis redéployer.
 - **Webhook de test** `we_1UT8rEJ6kdVisBATyz6Ee0Mu` : adresse corrigée le 14/12/2026 vers `https://knitly-apercu.netlify.app/.netlify/functions/stripe-webhook` (son secret ne change pas). Le webhook live (`knitly.fr`) n'a pas été modifié.
+
+## 2 septies. Mise en production du 14/12/2026 (19 h 25, heure de Paris), à ta demande
+
+- Déploiement **`6b20349d36fe113d03b4c424`** sur `studio-knitly` → knitly.fr, fabriqué depuis `refonte/publication/` (pas depuis la copie d'aperçu). Commit `79fe6a9`.
+- Comparé avant envoi avec la version qui était en ligne (`6b200ccd0dc5920f97790526`, commit `007f677`) : 34 fichiers différents (pages, panier, paiement, logo, stock) ; seules les photos `provisoire-*.webp` disparaissent (renommées `portee-*.webp`).
+- Variables d'environnement de production non touchées (clés Stripe live, webhook, Brevo, ADMIN_KEY). Webhook live et domaine de paiement Apple Pay / Google Pay de knitly.fr inchangés et actifs.
+- Contrôles avant envoi : 44/44 règles, 120/120 contrôles navigateur, fonctions empaquetées comme chez Netlify puis exécutées (stock, paiement, article épuisé refusé), requêtes de stock exécutées sur le compte Stripe live (aucun paiement depuis l'inventaire).
+- Contrôles après envoi (journaux Netlify, visiteurs réels) : pages, icônes et 3D servies en 200 ; fonction `stock` en 200 sans erreur, lecture Stripe en direct. Seules erreurs : robots qui cherchent WordPress.
+- **Retour arrière** si besoin : Netlify → studio-knitly → Deploys → `6b200ccd…` → « Publish deploy ».
+- Reste à faire hors site : le logo et la couleur orange des reçus Stripe (Stripe → Paramètres → Image de marque) ; les e-mails (phase séparée).
 
 ## 3. Variables d'environnement Netlify
 
