@@ -7,25 +7,30 @@
 // La définition (pixels calculés par pixel d'écran) est l'autre moitié de la qualité : un téléphone à écran ×3 rendu
 // à ×1 montre une image étirée trois fois dans chaque sens, donc floue, quel que soit le niveau.
 export const NIVEAUX = {
-  ultra: { ordre: 3, relief: true, rpx: 5, rmax: 8, ombre: 2048, ombreEch: 16, ao: true, aoEch: 16, msaa: 4 },
-  haut: { ordre: 2, relief: true, rpx: 7, rmax: 6, ombre: 1024, ombreEch: 16, ao: true, aoEch: 12, msaa: 4 },
-  moyen: { ordre: 1, relief: true, rpx: 10, rmax: 3, ombre: 1024, ombreEch: 8, ao: false, aoEch: 0, msaa: 4 },
-  bas: { ordre: 0, relief: false, rpx: 12, rmax: 1, ombre: 512, ombreEch: 6, ao: false, aoEch: 0, msaa: 4 },
+// tris : plafond de triangles du relief. À mi-distance toute la pochette est dans le champ et le relief fin y montait à
+// 430 000 triangles (iPhone 15 Pro, haut ×1,5 : 25 images/s pendant le test prolongé) ; au-delà du plafond on garde des
+// carreaux un peu plus grands, la carte de normales porte le détail des mailles à cette distance.
+  ultra: { ordre: 3, relief: true, rpx: 5, rmax: 8, tris: 500000, ombre: 2048, ombreEch: 16, ao: true, aoEch: 16, msaa: 4 },
+  haut: { ordre: 2, relief: true, rpx: 7, rmax: 6, tris: 200000, ombre: 1024, ombreEch: 16, ao: true, aoEch: 12, msaa: 4 },
+  moyen: { ordre: 1, relief: true, rpx: 10, rmax: 3, tris: 160000, ombre: 1024, ombreEch: 8, ao: false, aoEch: 0, msaa: 4 },
+  bas: { ordre: 0, relief: false, rpx: 12, rmax: 1, tris: 0, ombre: 512, ombreEch: 6, ao: false, aoEch: 0, msaa: 4 },
 };
 export const ORDRE = ['bas', 'moyen', 'haut', 'ultra'];
 
 // échelle des crans, du plus léger au plus beau : niveau + définition. La définition est plafonnée par la densité de
 // l'écran (inutile de calculer plus de pixels qu'il n'en affiche) ; les crans devenus identiques sont fusionnés.
-// haut ×1,5 et ×1,75 : crans intermédiaires ajoutés après le banc sur iPhone 15 Pro (moyen ×1,5 fluide, haut ×2 à 36 i/s en gros plan)
+// rangés par coût mesuré sur iPhone 15 Pro. moyen ×2, haut ×1,5 et ×1,75 : crans intermédiaires ajoutés après les bancs
+// (l'occlusion coûte 13 ms sur 20 en gros plan en haut ×1,75 : moyen ×2 donne la netteté sans elle)
 const ECHELLE = [
-  { niveau: 'bas', ratio: 1 }, { niveau: 'moyen', ratio: 1.5 }, { niveau: 'haut', ratio: 1.5 }, { niveau: 'haut', ratio: 1.75 },
-  { niveau: 'haut', ratio: 2 }, { niveau: 'ultra', ratio: 2 }, { niveau: 'ultra', ratio: 2.5 }, { niveau: 'ultra', ratio: 3 },
+  { niveau: 'bas', ratio: 1 }, { niveau: 'moyen', ratio: 1.5 }, { niveau: 'moyen', ratio: 2 }, { niveau: 'haut', ratio: 1.5 },
+  { niveau: 'haut', ratio: 1.75 }, { niveau: 'haut', ratio: 2 }, { niveau: 'ultra', ratio: 2 }, { niveau: 'ultra', ratio: 2.5 },
+  { niveau: 'ultra', ratio: 3 },
 ];
 export function echelle(dpr) {
   const d = Math.max(1, dpr || 1), out = [];
   for (const c of ECHELLE) {
     const r = Math.min(c.ratio, d), id = `${c.niveau} ×${+r.toFixed(2)}`;
-    if (out.length && out[out.length - 1].id === id) continue;
+    if (out.some((x) => x.id === id)) continue;
     out.push({ niveau: c.niveau, ratio: r, id });
   }
   return out;
@@ -115,7 +120,7 @@ export class Mesure {
 // chaud. Une image toutes les 33 ms n'y dit rien de la puce : avant le premier geste, on ne descend que sous 20 images/s ;
 // après, si une descente ne rend pas l'animation plus rapide, c'était cette limite : on remonte et on garde la qualité.
 export class Gouverneur {
-  constructor() { this.interagi = false; this.essai = null; this.plafond = false; this.journal = []; }
+  constructor() { this.interagi = false; this.essai = null; this.plafond = false; this.reverifie = false; this.journal = []; }
   noter(t, texte) { this.journal.push({ t: Math.round(t), texte }); if (this.journal.length > 40) this.journal.shift(); }
   // s : mesure au cran actuel ; renvoie 'descendre', 'remonter' (la descente n'a rien gagné) ou null
   decider(s, indice) {
@@ -124,6 +129,9 @@ export class Gouverneur {
       if (s.n < 20) return null;
       const e = this.essai; this.essai = null;
       if (Mesure.cale30(e) && Mesure.cale30(s)) { this.plafond = true; return 'remonter'; }
+      // calé sur 33 ms au cran du dessus, 60 images/s ici : la limite du navigateur a pu se lever entre-temps (iPhone,
+      // juste après le premier geste). Une seule fois, on remonte pour reprendre la mesure au cran du dessus.
+      if (Mesure.cale30(e) && s.mediane <= 17.6 && !this.reverifie) { this.reverifie = true; return 'remonter'; }
       return null;
     }
     const limite = this.plafond || !this.interagi ? 50 : 25;      // ms : < 20 images/s avant le geste ou sous la limite, < 40 après

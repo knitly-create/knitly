@@ -66,7 +66,7 @@ export async function lancerBancComplet(k, info) {
   const D = k.court ? 0.3 : 1;                             // ?banc=court : version raccourcie (essais automatiques)
   const LONG = k.court ? 24000 : 300000;
   const crans = k.balayage();
-  const parCran = 14500 * D, total = crans.length * parCran + LONG + 6000;
+  const parCran = 19500 * D, total = crans.length * parCran + LONG + 6000;
   let fait = 0;
   const avance = (ms, texte) => { fait += ms; info(texte, Math.min(1, fait / total), Math.max(0, total - fait)); };
   const etat0 = k.sauver();
@@ -97,6 +97,12 @@ export async function lancerBancComplet(k, info) {
     const th0 = k.rig.th;
     segs.push(await mesurer('rotation pendant l’insertion', 4000 * D, (u) => { k.t((1 - lisse(u)) * (k.nf - 1)); k.rig.th = th0 + u * TOUR; }));
     const cout = { insertion: k.cout ? k.cout('insertion') : null };
+    // insertion vue de plus près (pochette entière dans le champ, relief fin partout) : le cas le plus lourd, que le
+    // test prolongé avait révélé (iPhone 15 Pro, haut ×1,5 : 60 images/s sur les séquences, 25 pendant les 5 minutes)
+    const d0 = k.rig.d; k.rig.d = d0 * 0.3; k.t(0, true); await chauffer(500 * D + 200);
+    segs.push(await mesurer('insertion de près', 4000 * D, (u) => { k.t(lisse(u) * (k.nf - 1)); k.rig.th = th0 + TOUR + u * TOUR * 0.5; }));
+    cout.pres = k.cout ? k.cout('insertion') : null;
+    k.rig.d = d0;
     k.t(k.nf - 1); k.mailles(); await chauffer(700 * D + 200);
     const th1 = k.rig.th;
     segs.push(await mesurer('zoom mailles', 3000 * D, (u) => { k.rig.th = th1 + Math.sin(u * TOUR) * 0.5; }));
@@ -190,7 +196,7 @@ export function texteComplet(r) {
   for (const c of r.crans) {
     if (c.non_essaye) { l.push(`${c.id} : non essayé (les deux crans précédents étaient déjà sous 30 images/s)`); continue; }
     const pire = c.segments.reduce((m, s) => (s && (!m || s.ips < m.ips) ? s : m), null);
-    l.push(`${c.id} (${c.toile[0]}×${c.toile[1]} px) : ${pire && pire.ips >= 1 ? pire.ips : 'moins d’1'} images/s au plus bas${c.fluide ? ', fluide' : ', insuffisant'}${c.cout_ms && c.cout_ms.mailles != null ? ` · image calculée en ${c.cout_ms.insertion} ms (insertion), ${c.cout_ms.mailles} ms (gros plan)` : ''}`);
+    l.push(`${c.id} (${c.toile[0]}×${c.toile[1]} px) : ${pire && pire.ips >= 1 ? pire.ips : 'moins d’1'} images/s au plus bas${c.fluide ? ', fluide' : ', insuffisant'}${c.cout_ms && c.cout_ms.mailles != null ? ` · image calculée en ${c.cout_ms.insertion} ms (insertion), ${c.cout_ms.pres} ms (de près), ${c.cout_ms.mailles} ms (gros plan)` : ''}`);
   }
   if (r.long) {
     const L = r.long;

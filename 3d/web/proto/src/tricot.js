@@ -79,6 +79,20 @@ export class Pochette {
   }
 
   // n : subdivisions par arête ; frustum : THREE.Frustum de la caméra (null = tout). Renvoie le nombre de triangles dessinés.
+  // nombre de grands triangles du relief dans le champ (même test que majRelief), sans rien écrire
+  visiblesRelief(frustum) {
+    const R = this.rel3d, P = this.sim, I = R.I, pl = frustum.planes, rad = 0.012;
+    let k = 0;
+    for (let t = 0; t < R.nt; t++) {
+      const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3;
+      const x = (P[a] + P[b] + P[c]) / 3, y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3;
+      let dedans = true;
+      for (let q = 0; q < 6; q++) { const p = pl[q]; if (p.normal.x * x + p.normal.y * y + p.normal.z * z + p.constant < -rad) { dedans = false; break; } }
+      if (dedans) k++;
+    }
+    return k;
+  }
+  get nbRelief() { return this.rel3d.nt; }
   majRelief(n, frustum) {
     const R = this.rel3d, geo = this.geoRel;
     if (n !== R.n) {

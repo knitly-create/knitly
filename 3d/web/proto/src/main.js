@@ -559,7 +559,8 @@ for (const ev of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
   window.addEventListener(ev, () => {
     if (gouv.interagi) return;
     // le premier geste lève la limite du cadre non touché : les images d'avant ne disent rien de la puce
-    gouv.interagi = true; mesure.vider(); gouv.noter(performance.now(), 'premier geste');
+    // sur iPhone la levée n'est pas immédiate (29 images/s mesurées une seconde après le geste) : 3 s sans décision
+    gouv.interagi = true; mesure.vider(); attenteNiv = performance.now() + 3000; gouv.noter(performance.now(), 'premier geste');
   }, { capture: true, passive: true });
 }
 const banc = { continu: false, prec: 0, intervalles: [], actif: false };
@@ -574,9 +575,12 @@ function surveillerNiveau(now) {
     gouv.de = cran;
     appliquerCran(cran - 1, `mesuré : ${ips} images/s`);
     gouv.noter(now, `descente vers ${ech[cran].id} : ${ips} images/s mesurées`);
-  } else {
+  } else if (gouv.plafond) {
     appliquerCran(gouv.de, `limite du navigateur à ${ips} images/s : qualité conservée`);
     gouv.noter(now, `remontée vers ${ech[cran].id} : la descente n'a rien gagné (${ips} images/s), limite du navigateur`);
+  } else {
+    appliquerCran(gouv.de, 'nouvelle mesure après la levée de la limite du navigateur');
+    gouv.noter(now, `remontée vers ${ech[cran].id} : ${ips} images/s un cran plus bas, la limite à 30 images/s s'est levée ; nouvelle mesure`);
   }
   attenteNiv = now + 2500;
 }
@@ -632,6 +636,12 @@ function majRelief() {
   if (!meshes.relief.visible) return;
   let n = NIV_CARREAU.find((k) => k >= Math.min(rmax, px / rpx)) || rmax;
   camera.updateMatrixWorld(); mPS.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(mPS);
+  // plafond de triangles du niveau : carreaux plus grands tant qu'il serait dépassé (vue à mi-distance, pochette entière)
+  const tmax = +(Q_.get('tris') || NIV.tris || 0);
+  if (tmax && n > 1) {
+    const kc = n >= 3 ? poche.visiblesRelief(frustum) : 0;
+    while (n > 1 && (n >= 3 ? kc : poche.nbRelief) * n * n > tmax) n = NIV_CARREAU[NIV_CARREAU.indexOf(n) - 1];
+  }
   relief.tris = poche.majRelief(n, n >= 3 ? frustum : null); relief.n = n;
   // hauteur filtrée à la taille des petits triangles (1024 texels par tuile de 1,36 cm, arête moyenne 0,244 cm)
   meshes.relief.material.userData.u.uLod.value = Math.max(0, Math.log2(1024 * 0.244 / 1.36 / n) - 0.5);

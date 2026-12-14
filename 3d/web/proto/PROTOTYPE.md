@@ -65,8 +65,14 @@ le niveau : c'était le défaut vu sur iPhone 15 Pro (rapport du 14/12 : niveau 
 | bas | non (normales seules) | 512 | non | MSAA 4 |
 
 Échelle des crans, du plus léger au plus beau, définition plafonnée par celle de l'écran (les crans identiques sont
-fusionnés) : bas ×1, moyen ×1,5, haut ×1,5, haut ×1,75, haut ×2, ultra ×2, ultra ×2,5, ultra ×3. Sur un écran ×1 : bas,
-moyen, haut, ultra en ×1. Haut ×1,5 et ×1,75 ont été ajoutés après le premier banc sur iPhone 15 Pro. Toute l'image passe par une cible hors écran multiéchantillonnée (mêmes tons et même fond à tous les niveaux) ; la
+fusionnés), rangés par coût mesuré sur iPhone : bas ×1, moyen ×1,5, moyen ×2, haut ×1,5, haut ×1,75, haut ×2, ultra ×2,
+ultra ×2,5, ultra ×3. Sur un écran ×1 : bas, moyen, haut, ultra en ×1. Moyen ×2, haut ×1,5 et ×1,75 ont été ajoutés
+après les bancs sur iPhone 15 Pro.
+
+Plafond de triangles du relief (`tris` : ultra 500 000, haut 200 000, moyen 160 000). À mi-distance toute la pochette
+est dans le champ et le relief fin y montait à 430 000 triangles : c'est ce qui faisait tomber haut ×1,5 à 25 images/s
+pendant le test prolongé sur iPhone. Au-delà du plafond, les carreaux grossissent d'un cran (la carte de normales porte
+le détail à cette distance) ; en gros plan le relief reste au plus fin (haut : carreaux de 6, 118 000 triangles). Toute l'image passe par une cible hors écran multiéchantillonnée (mêmes tons et même fond à tous les niveaux) ; la
 toile elle-même n'a plus d'antialiasing (sur un écran ×3, son tampon inutile coûtait environ 80 Mo).
 
 Banc complet sur iPhone 15 Pro (app Claude, 14/12, appareil froid à la fin) :
@@ -80,8 +86,13 @@ Banc complet sur iPhone 15 Pro (app Claude, 14/12, appareil froid à la fin) :
 | ultra ×2,5 | 17 | 12 | 10 | trop lourd |
 | ultra ×3 | 11 | 10 | 9 | trop lourd |
 
+Second banc (crans intermédiaires, coût réel d'une image attendue jusqu'au bout) : moyen ×1,5 : 8 ms ; haut ×1,5 : 14 ms
+(16 en gros plan) ; haut ×1,75 : 17-20 ms ; haut ×2 : 21-24 ms. Décomposition du gros plan en haut ×1,75 : 20 ms, 7 ms
+sans occlusion, 19 ms avec un relief moins fin : sur iPhone, l'occlusion (GTAO) est la dépense principale. Haut ×1,5
+fluide sur les séquences mais 25 images/s pendant les 5 minutes (relief à mi-distance, corrigé par le plafond).
+
 Départ (`choisirDepart`) : iPhone à écran ×3 de 393 points et plus (14 Pro et suivants) : `DEPART_IPHONE_RECENT`
-(moyen ×1,5, mesuré fluide ; à relever d'après le second banc avec les crans intermédiaires) ; autres iPhone :
+(moyen ×1,5, mesuré fluide ; à relever d'après le troisième banc) ; autres iPhone :
 haut ×2 ; iPad : ultra ×2 ; Adreno 730+ : ultra ×2 ; Adreno 640+ et Mali/Immortalis récents : haut ×2 ; ordinateur
 avec carte dédiée ou puce Apple M : ultra ; graphique intégré : haut ; rendu logiciel ou ≤ 2 Go : bas.
 
@@ -92,7 +103,9 @@ avant le premier geste, on ne descend que sous 20 images/s ; après, sous 40 ima
 descente ne rend pas l'animation plus rapide **et** que les images restent calées sur 33 ms (médiane 32-35 ms, 95 %
 sous 36,5 ms : la signature de la limite), on remonte et on garde la qualité. Sur iPhone, une puce trop lente donne des
 écarts dispersés (ultra ×2 en gros plan : médiane 34 ms, 95 % sous 41 ms) : la première version les prenait pour la
-limite et remontait à tort. Jamais de
+limite et remontait à tort. Après le premier geste, 3 s sans décision (sur iPhone la limite ne se lève pas tout de
+suite : 29 images/s mesurées une seconde après, d'où une descente à tort vers bas ×1 au second banc) ; et si une
+descente décidée sur des images calées à 33 ms donne 60 images/s, on remonte une fois pour mesurer de nouveau. Jamais de
 remontée « pour essayer ». Le journal des décisions figure dans les rapports. Reproduit et vérifié en limitant
 l'animation à 30 images/s dans le navigateur de test : sans geste, le cran reste ; avec gestes, descente puis remontée.
 
@@ -123,7 +136,7 @@ studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres
   sur le bloc photo ; images/s, médiane, 95e centile, saccades, chargement. « Enregistrer le rapport » (claude.ai) ou
   « Copier le rapport ».
 - **Banc complet** (environ 7 min, sans intervention) : chaque cran de l'appareil est mesuré sur le même parcours
-  (insertion, rotation pendant l'insertion, zoom mailles) ; sur un écran ×1, ultra en ×2 (suréchantillonné) en plus ;
+  (insertion, rotation pendant l'insertion, insertion vue de plus près, zoom mailles) ; sur un écran ×1, ultra en ×2 (suréchantillonné) en plus ;
   sur un écran ×3, ultra ×3 avec antialiasing ×2 en plus. Une capture est prise à chaque cran à une vue fixe (caméra
   héros Blender, image 228, cadre 4:3 de 520×390 points, définition du cran), plus les gros plans mailles et
   objectifs (image 292, caméras de la planche Cycles v3) au cran le plus léger et au cran retenu. Cran retenu : le plus
