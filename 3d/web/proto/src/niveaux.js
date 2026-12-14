@@ -49,11 +49,14 @@ export function choisirNiveau(a) {
 export class Mesure {
   constructor() { this.iv = []; this.derniere = 0; }
   image(t, rendue) {
-    if (rendue && this.derniere && t - this.derniere < 250) { this.iv.push(t - this.derniere); if (this.iv.length > 240) this.iv.shift(); }
+    // deux images rendues à la suite : l'écart est le vrai coût d'une image, même très lent (un appareil à 3 images/s doit
+    // pouvoir descendre de niveau) ; la mesure est vidée quand l'onglet est masqué ; au-delà de 5 s c'est une pause, pas une mesure
+    if (rendue && this.derniere && t - this.derniere < 5000) { this.iv.push(t - this.derniere); if (this.iv.length > 240) this.iv.shift(); }
     this.derniere = rendue ? t : 0;
   }
   stats(n = 90) {
-    const v = this.iv.slice(-n).sort((a, b) => a - b); if (v.length < 20) return null;
+    const v = this.iv.slice(-n).sort((a, b) => a - b), duree = v.reduce((s, x) => s + x, 0);
+    if (v.length < 20 && !(v.length >= 6 && duree > 2500)) return null;     // 20 images, ou 6 images lentes sur 2,5 s
     const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
     return { n: v.length, mediane: q(0.5), p95: q(0.95), saccades: v.filter((x) => x > 50).length };
   }

@@ -46,7 +46,9 @@ let appareil = null, NIV = NIVEAUX.haut, nomNiv = 'haut', raisonNiv = '';
 const NIV_FORCE = NIVEAUX[Q_.get('niveau')] ? Q_.get('niveau') : (TEST ? 'ultra' : null);
 if (rendu) {
   appareil = lireAppareil(rendu.getContext());
-  const c = NIV_FORCE ? { niveau: NIV_FORCE, raison: 'imposé' } : choisirNiveau(appareil);
+  // ?niveau= impose un niveau (pas de descente) ; ?depart= fixe seulement le niveau de départ (essai de la descente automatique)
+  const dep = NIVEAUX[Q_.get('depart')] ? Q_.get('depart') : null;
+  const c = NIV_FORCE ? { niveau: NIV_FORCE, raison: 'imposé' } : dep ? { niveau: dep, raison: 'départ imposé' } : choisirNiveau(appareil);
   nomNiv = c.niveau; raisonNiv = c.raison; NIV = NIVEAUX[nomNiv];
 }
 // rendu en virgule flottante (ombre VSM, chaîne HDR de l'occlusion) : WebGL2 + EXT_color_buffer_half_float ou _float ;
@@ -300,6 +302,10 @@ function placerCamera(dt) {
   cur.th += (rig.th - cur.th) * k; cur.ph += (rig.ph - cur.ph) * k; cur.d *= Math.pow(rig.d / cur.d, k); cur.cible.lerp(rig.cible, k);
   camera.position.setFromSpherical(new THREE.Spherical(cur.d, cur.ph, cur.th)).add(cur.cible);
   camera.lookAt(cur.cible);
+  // plan proche proportionnel à la distance : la précision de profondeur reste la même de la vue d'ensemble au gros plan
+  // (sinon le logo et le verre du dos, à quelques centièmes de millimètre, se disputent les pixels de loin)
+  const near = THREE.MathUtils.clamp(cur.d * 0.04, 0.002, 0.04);
+  if (Math.abs(near - camera.near) > camera.near * 0.02) { camera.near = near; camera.updateProjectionMatrix(); }
   return Math.abs(rig.th - cur.th) + Math.abs(rig.ph - cur.ph) + Math.abs(Math.log(rig.d / cur.d)) + rig.cible.distanceTo(cur.cible) * 20 > 1e-4;
 }
 
@@ -367,7 +373,14 @@ function installerControles() {
   };
   canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
   canvas.addEventListener('wheel', (e) => {
-    if (mode === 'libre' || e.ctrlKey) { e.preventDefault(); zoomer(Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012)), e.clientX, e.clientY); masquerAide(); }
+    // Ctrl + molette : pincement du pavé tactile (petits pas continus) ou Ctrl + molette d'une souris (crans de 100 px) ;
+    // chaque événement est borné pour que le zoom reste précis quel que soit le périphérique
+    if (mode === 'libre' || e.ctrlKey) {
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      const z = e.ctrlKey ? THREE.MathUtils.clamp(dy * 0.01, -0.22, 0.22) : THREE.MathUtils.clamp(dy * 0.0015, -0.18, 0.18);
+      zoomer(Math.exp(z), e.clientX, e.clientY); masquerAide();
+    }
   }, { passive: false });
   canvas.addEventListener('dblclick', (e) => zoomPoint(e.clientX, e.clientY));
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -468,6 +481,7 @@ function boucle() {
 // au démarrage on rend une quarantaine d'images identiques (invisible) pour mesurer ; ensuite la mesure continue pendant
 // le défilement et la rotation. Sous ~40 images/s (médiane), on descend d'un niveau ; jamais de remontée automatique.
 const mesure = new Mesure(); let chauffe = 0, attenteNiv = 0;
+document.addEventListener('visibilitychange', () => mesure.vider());
 const banc = { continu: false, prec: 0, intervalles: [], actif: false };
 const chargement = { premiere_ms: null, complet_ms: null, octets: 0 };
 function surveillerNiveau(now) {
@@ -589,6 +603,8 @@ async function demarrer() {
       o.castShadow = false;
     }
     if (m.transmission > 0) m.transmission = 0;
+    // logo poli posé sur le verre dépoli : toujours devant lui
+    if (m.name.startsWith('logo')) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }
     ajouterOmbreCle(m, uOmbre);
   });
   poche.evaluer(Math.min(tCible, dispo - 1), dispo); tAnim = poche.t; poseTelephone(tAnim);
@@ -735,7 +751,9 @@ function installerInterface() {
   const zoomCentre = (f) => { const r = canvas.getBoundingClientRect(); zoomer(f, r.left + r.width / 2, r.top + zone.haut + (r.height - zone.haut - zone.bas) / 2); masquerAide(); };
   $('#z-plus').addEventListener('click', () => zoomCentre(0.8));
   $('#z-moins').addEventListener('click', () => zoomCentre(1.25));
-  canvas.addEventListener('keydown', (e) => {
+  window.addEventListener('keydown', (e) => {
+    // clavier : partout sauf dans la réglette (ses flèches font avancer l'insertion) ; Ctrl/Cmd +/- reste le zoom du navigateur
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target && e.target.tagName === 'INPUT')) return;
     const k = e.key, pas = 0.12;
     if (k === 'ArrowLeft') rig.th += pas; else if (k === 'ArrowRight') rig.th -= pas;
     else if ((k === 'ArrowUp' || k === 'ArrowDown') && mode === 'libre') rig.ph += k === 'ArrowUp' ? -pas : pas;
