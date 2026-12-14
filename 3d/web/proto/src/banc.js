@@ -84,7 +84,10 @@ export async function lancerBancComplet(k, info) {
     catch (e) { res.captures.push({ vue, cran: cran.id, erreur: String(e && e.message || e) }); }
   };
 
+  let lourds = 0;
   for (const [i, c] of crans.entries()) {
+    // deux crans de suite sous 30 images/s : les suivants, plus lourds encore, ne sont pas essayés (temps gagné)
+    if (lourds >= 2) { res.crans.push({ id: c.id, niveau: c.niveau, ratio: c.ratio, non_essaye: 'trop lourd' }); avance(parCran, `Cran ${i + 1} sur ${crans.length} : ${c.id} non essayé (trop lourd)`); continue; }
     avance(0, `Cran ${i + 1} sur ${crans.length} : ${c.id}`);
     k.appliquer(c);
     k.vue('ensemble'); k.t(0, true);
@@ -93,15 +96,23 @@ export async function lancerBancComplet(k, info) {
     segs.push(await mesurer('insertion', 5000 * D, (u) => k.t(lisse(u) * (k.nf - 1))));
     const th0 = k.rig.th;
     segs.push(await mesurer('rotation pendant l’insertion', 4000 * D, (u) => { k.t((1 - lisse(u)) * (k.nf - 1)); k.rig.th = th0 + u * TOUR; }));
+    const cout = { insertion: k.cout ? k.cout('insertion') : null };
     k.t(k.nf - 1); k.mailles(); await chauffer(700 * D + 200);
     const th1 = k.rig.th;
     segs.push(await mesurer('zoom mailles', 3000 * D, (u) => { k.rig.th = th1 + Math.sin(u * TOUR) * 0.5; }));
-    res.crans.push({ id: c.id, niveau: c.niveau, ratio: c.ratio, toile: k.toile(), memoire: k.memoire(), segments: segs, fluide: segs.every(fluide) });
+    cout.mailles = k.cout ? k.cout('mailles') : null;
+    const r = { id: c.id, niveau: c.niveau, ratio: c.ratio, toile: k.toile(), memoire: k.memoire(), segments: segs, cout_ms: cout, fluide: segs.every(fluide) };
+    // premier cran trop lourd : ce qui pèse dans le gros plan, pour savoir quoi alléger sans perdre la définition
+    if (!r.fluide && !res.decomposition && k.decomposer) res.decomposition = { cran: c.id, ...k.decomposer() };
+    res.crans.push(r);
+    lourds = Math.min(...segs.map((x) => x.ips || 0)) < 30 ? lourds + 1 : 0;
     await capturer('heros', c);
     if (i === 0) { await capturer('mailles', c); await capturer('objectifs', c); }
     avance(parCran, `Cran ${i + 1} sur ${crans.length} mesuré : ${c.id}`);
   }
-  // cran retenu : le plus beau qui reste fluide partout ; aucun ne l'est : le plus léger
+  // cran retenu : le plus beau qui reste fluide partout ; aucun ne l'est : le plus léger. Le coût mesuré image par image
+  // (cout_ms) est relevé pour le réglage définitif (marge sous 16,7 ms), pas utilisé ici : la lecture d'un pixel ajoute
+  // une attente propre à chaque navigateur. Le test prolongé de 5 minutes vérifie la tenue à la chaleur.
   let ib = 0; res.crans.forEach((r, i) => { if (r.fluide) ib = i; });
   res.choix = res.crans[ib].id;
   k.appliquer(crans[ib]);
@@ -161,7 +172,7 @@ export function rapportComplet(k, res, ressenti) {
     memoire_go: a.memoire, coeurs: a.coeurs, texture_max: a.maxTex,
     css: [k.rendu.domElement.clientWidth, k.rendu.domElement.clientHeight],
     depart: n.journal && n.journal[0] ? n.journal[0].texte : null, journal: n.journal,
-    crans: res.crans, choix: res.choix, long: res.long,
+    crans: res.crans, choix: res.choix, long: res.long, decomposition: res.decomposition || null,
     captures: res.captures.map((c) => ({ vue: c.vue, cran: c.cran, w: c.w || null, h: c.h || null, octets: c.blob ? c.blob.size : null, erreur: c.erreur || null })),
     chargement: k.chargement, ressources: k.ressources(), ressenti,
   };
@@ -177,8 +188,9 @@ export function texteRapport(r) {
 export function texteComplet(r) {
   const l = [`Cran retenu : ${r.choix}`];
   for (const c of r.crans) {
+    if (c.non_essaye) { l.push(`${c.id} : non essayé (les deux crans précédents étaient déjà sous 30 images/s)`); continue; }
     const pire = c.segments.reduce((m, s) => (s && (!m || s.ips < m.ips) ? s : m), null);
-    l.push(`${c.id} (${c.toile[0]}×${c.toile[1]} px) : ${pire && pire.ips >= 1 ? pire.ips : 'moins d’1'} images/s au plus bas${c.fluide ? ', fluide' : ', insuffisant'}`);
+    l.push(`${c.id} (${c.toile[0]}×${c.toile[1]} px) : ${pire && pire.ips >= 1 ? pire.ips : 'moins d’1'} images/s au plus bas${c.fluide ? ', fluide' : ', insuffisant'}${c.cout_ms && c.cout_ms.mailles != null ? ` · image calculée en ${c.cout_ms.insertion} ms (insertion), ${c.cout_ms.mailles} ms (gros plan)` : ''}`);
   }
   if (r.long) {
     const L = r.long;

@@ -65,11 +65,23 @@ le niveau : c'était le défaut vu sur iPhone 15 Pro (rapport du 14/12 : niveau 
 | bas | non (normales seules) | 512 | non | MSAA 4 |
 
 Échelle des crans, du plus léger au plus beau, définition plafonnée par celle de l'écran (les crans identiques sont
-fusionnés) : bas ×1, moyen ×1,5, haut ×2, ultra ×2, ultra ×2,5, ultra ×3. Sur un écran ×1 : bas, moyen, haut, ultra en
-×1. Toute l'image passe par une cible hors écran multiéchantillonnée (mêmes tons et même fond à tous les niveaux) ; la
+fusionnés) : bas ×1, moyen ×1,5, haut ×1,5, haut ×1,75, haut ×2, ultra ×2, ultra ×2,5, ultra ×3. Sur un écran ×1 : bas,
+moyen, haut, ultra en ×1. Haut ×1,5 et ×1,75 ont été ajoutés après le premier banc sur iPhone 15 Pro. Toute l'image passe par une cible hors écran multiéchantillonnée (mêmes tons et même fond à tous les niveaux) ; la
 toile elle-même n'a plus d'antialiasing (sur un écran ×3, son tampon inutile coûtait environ 80 Mo).
 
-Départ (`choisirDepart`) : iPhone à écran ×3 de 393 points et plus (14 Pro et suivants) : ultra ×3 ; autres iPhone :
+Banc complet sur iPhone 15 Pro (app Claude, 14/12, appareil froid à la fin) :
+
+| cran | insertion | rotation | gros plan mailles | verdict |
+|---|---|---|---|---|
+| bas ×1 | 60 | 60 | 60 | fluide, flou |
+| moyen ×1,5 | 60 | 60 | 60 | fluide ; 5 min à 59,8-60 i/s |
+| haut ×2 | 51 | 54 | 36 | trop lourd en gros plan |
+| ultra ×2 | 40 | 42 | 29 | trop lourd |
+| ultra ×2,5 | 17 | 12 | 10 | trop lourd |
+| ultra ×3 | 11 | 10 | 9 | trop lourd |
+
+Départ (`choisirDepart`) : iPhone à écran ×3 de 393 points et plus (14 Pro et suivants) : `DEPART_IPHONE_RECENT`
+(moyen ×1,5, mesuré fluide ; à relever d'après le second banc avec les crans intermédiaires) ; autres iPhone :
 haut ×2 ; iPad : ultra ×2 ; Adreno 730+ : ultra ×2 ; Adreno 640+ et Mali/Immortalis récents : haut ×2 ; ordinateur
 avec carte dédiée ou puce Apple M : ultra ; graphique intégré : haut ; rendu logiciel ou ≤ 2 Go : bas.
 
@@ -77,7 +89,10 @@ Descente (`Gouverneur`) : Safari limite volontairement l'animation à 30 images/
 origine tant qu'on ne l'a pas touché (la page dans claude.ai), en mode économie d'énergie et quand le téléphone chauffe.
 C'est ce qui avait fait descendre l'iPhone de haut à bas (29 images/s mesurées au démarrage, 60 ensuite). Désormais :
 avant le premier geste, on ne descend que sous 20 images/s ; après, sous 40 images/s on descend d'un cran, et si la
-descente ne rend pas l'animation plus rapide (limite du navigateur), on remonte et on garde la qualité. Jamais de
+descente ne rend pas l'animation plus rapide **et** que les images restent calées sur 33 ms (médiane 32-35 ms, 95 %
+sous 36,5 ms : la signature de la limite), on remonte et on garde la qualité. Sur iPhone, une puce trop lente donne des
+écarts dispersés (ultra ×2 en gros plan : médiane 34 ms, 95 % sous 41 ms) : la première version les prenait pour la
+limite et remontait à tort. Jamais de
 remontée « pour essayer ». Le journal des décisions figure dans les rapports. Reproduit et vérifié en limitant
 l'animation à 30 images/s dans le navigateur de test : sans geste, le cran reste ; avec gestes, descente puis remontée.
 
@@ -112,7 +127,11 @@ studio par sonde en harmoniques sphériques lue sur deux captures 8 bits, ombres
   sur un écran ×3, ultra ×3 avec antialiasing ×2 en plus. Une capture est prise à chaque cran à une vue fixe (caméra
   héros Blender, image 228, cadre 4:3 de 520×390 points, définition du cran), plus les gros plans mailles et
   objectifs (image 292, caméras de la planche Cycles v3) au cran le plus léger et au cran retenu. Cran retenu : le plus
-  beau qui tient 60 images/s (médiane ≤ 17,6 ms, 95 % sous 25 ms, au plus 2 à-coups par séquence). Puis 5 minutes
+  beau qui tient 60 images/s (médiane ≤ 17,6 ms, 95 % sous 25 ms, au plus 2 à-coups par séquence). Pour chaque cran, le
+  coût réel d'une image est aussi relevé (images rendues à la suite, chacune attendue jusqu'au bout) : à 60 images/s
+  l'écran ne dit pas la marge, ce coût la dit. Au premier cran trop lourd, le gros plan est décomposé (sans occlusion,
+  relief moins fin) pour savoir quoi alléger. Après deux crans de suite sous 30 images/s, les suivants ne sont pas
+  essayés. Puis 5 minutes
   d'affilée à ce cran (insertion aller-retour, rotation continue, rapprochements) par tranches de 15 s : stabilité,
   échauffement, limite à 30 images/s éventuelle. Mémoire graphique estimée, étapes et fichiers du chargement. Le
   rapport (collection `rapports`) puis les captures (stockage de fichiers de l'artefact) s'enregistrent seuls à la fin ;

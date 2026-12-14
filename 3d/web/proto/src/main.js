@@ -836,6 +836,40 @@ function capturerVue(nom) {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return { blob: new Blob([u8], { type: 'image/jpeg' }), w, h: hh };
 }
+// coût réel d'une image (banc d'essai). À 60 images/s, l'écart entre images bute sur la synchronisation de l'écran
+// (16,7 ms) et ne dit rien de la marge : ici chaque image est attendue jusqu'au bout (lecture d'un pixel) avant la
+// suivante. Même travail qu'une image de l'animation : pose du téléphone et ombre (insertion), relief, rendu complet.
+const PIX = new Uint8Array(4);
+function coutGPU(nom, n = 12) {
+  const gl = rendu.getContext(), v = [], t0 = tAnim, th0 = rig.th;
+  for (let i = 0; i < n + 3; i++) {
+    if (nom === 'insertion') tCible = tAnim = (NF - 1) * (0.15 + 0.7 * i / (n + 2));
+    else { rig.th = th0 + 0.01 * i; cur.th = rig.th; }
+    const d = performance.now();
+    if (poche.evaluer(tAnim, dispo)) { poseTelephone(tAnim); rendu.shadowMap.needsUpdate = true; }
+    placerCamera(0.016); majRelief(); dessiner();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, PIX);
+    if (i >= 3) v.push(performance.now() - d);
+  }
+  if (nom === 'insertion') { tCible = tAnim = t0; poche.evaluer(tAnim, dispo); poseTelephone(tAnim); rendu.shadowMap.needsUpdate = true; }
+  else { rig.th = cur.th = th0; }
+  demande();
+  v.sort((a, b) => a - b);
+  return +v[Math.floor(v.length / 2)].toFixed(1);
+}
+// ce qui pèse dans le gros plan : occlusion, finesse du relief (banc d'essai, au cran juste trop lourd)
+function decomposerCout() {
+  const r = { tel_quel: coutGPU('mailles') };
+  if (AO) { AO = false; majOcclusion(); r.sans_occlusion = coutGPU('mailles'); AO = AO_OK && NIV.ao; majOcclusion(); }
+  const rm = NIV.rmax;
+  if (RELIEF3D && rm > 3) {
+    NIV.rmax = 3; r.relief_moyen = coutGPU('mailles');
+    if (AO) { AO = false; majOcclusion(); r.sans_occlusion_relief_moyen = coutGPU('mailles'); AO = AO_OK && NIV.ao; majOcclusion(); }
+    NIV.rmax = rm;
+  }
+  majRelief(); demande();
+  return r;
+}
 // crans essayés par le banc : toute l'échelle de l'appareil ; sur un écran ×1, en plus, ultra calculé en ×2
 // (suréchantillonnage : plus de détail dans les mailles lointaines, si la carte graphique le permet)
 function balayage() {
@@ -878,6 +912,8 @@ function installerBanc() {
     mailles: allerMailles, objectifs: allerObjectifs,
     appliquer: (c) => appliquerConfig(c.niveau, c.ratio, 'banc d’essai', c.aa || 4),
     balayage, capturer: async (v) => capturerVue(v), memoire: memoireEstimee, ressources,
+    cout: (nom) => { try { return coutGPU(nom); } catch (e) { return null; } },
+    decomposer: () => { try { return decomposerCout(); } catch (e) { return null; } },
     toile: () => [rendu.domElement.width, rendu.domElement.height],
   };
   const bouton = (txt, cls, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = txt; b.addEventListener('click', f); return b; };

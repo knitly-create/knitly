@@ -16,9 +16,10 @@ export const ORDRE = ['bas', 'moyen', 'haut', 'ultra'];
 
 // échelle des crans, du plus léger au plus beau : niveau + définition. La définition est plafonnée par la densité de
 // l'écran (inutile de calculer plus de pixels qu'il n'en affiche) ; les crans devenus identiques sont fusionnés.
+// haut ×1,5 et ×1,75 : crans intermédiaires ajoutés après le banc sur iPhone 15 Pro (moyen ×1,5 fluide, haut ×2 à 36 i/s en gros plan)
 const ECHELLE = [
-  { niveau: 'bas', ratio: 1 }, { niveau: 'moyen', ratio: 1.5 }, { niveau: 'haut', ratio: 2 },
-  { niveau: 'ultra', ratio: 2 }, { niveau: 'ultra', ratio: 2.5 }, { niveau: 'ultra', ratio: 3 },
+  { niveau: 'bas', ratio: 1 }, { niveau: 'moyen', ratio: 1.5 }, { niveau: 'haut', ratio: 1.5 }, { niveau: 'haut', ratio: 1.75 },
+  { niveau: 'haut', ratio: 2 }, { niveau: 'ultra', ratio: 2 }, { niveau: 'ultra', ratio: 2.5 }, { niveau: 'ultra', ratio: 3 },
 ];
 export function echelle(dpr) {
   const d = Math.max(1, dpr || 1), out = [];
@@ -51,8 +52,9 @@ export function lireAppareil(gl) {
   };
 }
 
-// définition de départ des iPhone récents (réglée d'après le banc d'essai sur iPhone 15 Pro)
-export const CRAN_IPHONE_RECENT = 3;
+// départ des iPhone récents, réglé d'après le banc d'essai sur iPhone 15 Pro (14 décembre 2026) : ultra ×3 à 10 images/s,
+// haut ×2 à 36 images/s en gros plan, moyen ×1,5 à 60 images/s pendant 5 minutes (appareil froid)
+export const DEPART_IPHONE_RECENT = { niveau: 'moyen', ratio: 1.5 };
 
 // premier choix, avant toute mesure : { niveau, ratio, raison } ; la mesure peut ensuite descendre d'un cran
 export function choisirDepart(a) {
@@ -64,7 +66,7 @@ export function choisirDepart(a) {
     // en ×3 = iPhone 14 Pro et suivants (puces A16 et plus récentes)
     if (/apple/.test(g)) {
       const cote = a.ecran ? Math.min(a.ecran[0], a.ecran[1]) : 0;
-      if (d >= 3 && cote >= 393) return { niveau: 'ultra', ratio: CRAN_IPHONE_RECENT, raison: 'iPhone récent (écran ×3, 393 points et plus)' };
+      if (d >= 3 && cote >= 393) return { ...DEPART_IPHONE_RECENT, raison: 'iPhone récent (écran ×3, 393 points et plus)' };
       if (cote >= 744) return { niveau: 'ultra', ratio: 2, raison: 'iPad' };
       return { niveau: 'haut', ratio: 2, raison: 'iPhone' };
     }
@@ -100,6 +102,11 @@ export class Mesure {
     const q = (p) => v[Math.min(v.length - 1, Math.floor(p * v.length))];
     return { n: v.length, mediane: q(0.5), p95: q(0.95), saccades: v.filter((x) => x > 50).length };
   }
+  // images calées sur la limite de 30 images/s du navigateur : 33 ms presque toujours. Une puce simplement trop lente
+  // à ce cran donne des écarts plus dispersés (iPhone 15 Pro en ultra ×2, gros plan : médiane 34 ms, 95 % sous 41 ms)
+  static cale30(s) {
+    return !!s && s.mediane >= 32 && s.mediane <= 35 && s.p95 <= 36.5;
+  }
   vider() { this.iv = []; this.derniere = 0; }
 }
 
@@ -116,11 +123,11 @@ export class Gouverneur {
     if (this.essai) {
       if (s.n < 20) return null;
       const e = this.essai; this.essai = null;
-      if (s.mediane >= e.mediane * 0.85 && e.mediane >= 30 && e.mediane <= 37) { this.plafond = true; return 'remonter'; }
+      if (Mesure.cale30(e) && Mesure.cale30(s)) { this.plafond = true; return 'remonter'; }
       return null;
     }
     const limite = this.plafond || !this.interagi ? 50 : 25;      // ms : < 20 images/s avant le geste ou sous la limite, < 40 après
-    if (s.mediane > limite && indice > 0) { this.essai = { mediane: s.mediane }; return 'descendre'; }
+    if (s.mediane > limite && indice > 0) { this.essai = { mediane: s.mediane, p95: s.p95 }; return 'descendre'; }
     return null;
   }
 }
