@@ -1,3 +1,4 @@
+import { unzlibSync } from 'fflate';
 // Chargement des données de l'insertion validée (exporter_insertion.py).
 // Les .png sont de vrais PNG qui transportent des octets : on les décode ici (inflate), sans canevas,
 // pour restituer les octets exactement (pas de gestion des couleurs, pas de limite de taille de canevas).
@@ -17,7 +18,9 @@ export async function telecharger(url, surOctets) {
   return out;
 }
 
+// DecompressionStream (natif, rapide) : Chrome 80, Firefox 113, Safari 16.4 ; avant, fflate (inclus dans app.js, ~8 Ko)
 async function inflate(z) {
+  if (typeof DecompressionStream === 'undefined') return unzlibSync(z);
   const flux = new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'));
   return new Uint8Array(await new Response(flux).arrayBuffer());
 }
