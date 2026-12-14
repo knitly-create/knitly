@@ -75,6 +75,15 @@ Limites : quelqu'un qui change à la fois d'e-mail, de téléphone **et** d'adre
 
 Symbole « K·Y » : un K dont le chevron reprend le V de la maille jersey ; couché, il se lit comme un Y : la première et la dernière lettre de KNITLY dans un seul signe. Mot KNITLY en Instrument Sans (licence libre OFL), lettres vectorisées. Fichiers dans `img/logo/` : symbole, nom, logo complet, chacun en encre et en crème. Utilisé pour : `favicon.svg`, `favicon.ico` (16, 32, 48 px), `img/apple-touch-icon.png`, `img/icone-192.png`, `img/icone-512.png`, `site.webmanifest` et l'image de partage `img/partage-knitly.jpg` (1200 × 630), déclarée sur toutes les pages publiques. Les anciens fichiers `img/knitly-icon.png` et `img/partage.jpg` restent en place (liens déjà partagés). L'en-tête du site garde le mot « Knitly » de la maquette validée.
 
+**Dates des pages légales** : CGV « En vigueur au 14 décembre 2026 » et Confidentialité « Dernière mise à jour : 14 décembre 2026 » (Revolut Pay retiré, règle du code de bienvenue, empreintes). À remplacer par la date réelle de mise en ligne.
+
+## 2 sexies. Copie d'aperçu (projet Netlify séparé)
+
+- Projet **knitly-apercu** (`cf5953b6-6c5b-40b0-b62c-40a311cdb8dd`), adresse **https://knitly-apercu.netlify.app**. Le projet `studio-knitly` (knitly.fr) n'a pas été touché.
+- Fabrication : `node refonte/outils/publier.cjs && node refonte/outils/copie-apercu.cjs` → `refonte/apercu/` (non suivi). Différences avec la version publiable : en-tête `X-Robots-Tag: noindex, nofollow`, balises de partage pointées vers l'adresse de l'aperçu.
+- Aucune variable d'environnement sur ce projet : aucun paiement possible (le serveur refuse avant tout appel à Stripe), pas d'e-mails, stock en direct remplacé par les valeurs de départ. Pour y faire des paiements **de test** : sur knitly-apercu, ajouter `STRIPE_SECRET_KEY` = `sk_test_…`, `STRIPE_PUBLISHABLE_KEY` = `pk_test_…`, `STRIPE_WEBHOOK_SECRET` = secret du webhook de test (Stripe, mode test → Webhooks → révéler), `PROMO_SECRET`, et les variables Brevo si l'on veut les e-mails ; puis redéployer.
+- **Webhook de test** `we_1UT8rEJ6kdVisBATyz6Ee0Mu` : adresse corrigée le 14/12/2026 vers `https://knitly-apercu.netlify.app/.netlify/functions/stripe-webhook` (son secret ne change pas). Le webhook live (`knitly.fr`) n'a pas été modifié.
+
 ## 3. Variables d'environnement Netlify
 
 Elles existent déjà sur le site en ligne : il n'y a rien à créer.
@@ -111,9 +120,9 @@ Le webhook live pointe vers `https://knitly.fr/.netlify/functions/stripe-webhook
 ## 6. Points relevés dans la configuration actuelle (rien n'a été modifié)
 
 - **Apple Pay / Google Pay — corrigé le 14/12/2026, avec ton accord** : `knitly.fr` est maintenant enregistré comme domaine de paiement, en live (`pmd_1UmarZJ6kdVisBATeEwwKPyK`) et en test (`pmd_1UmaraJ6kdVisBATSRpwhiTV`). Statut « actif » pour Apple Pay et Google Pay. Apple Pay et Google Pay sont activés dans la configuration des moyens de paiement (live). `www.knitly.fr` n'est pas enregistré : Netlify renvoie `www` vers `knitly.fr` avant l'affichage de la page, les boutons s'affichent donc sur `knitly.fr`. Les boutons n'apparaissent pas sur les adresses de prévisualisation Netlify (`…--studio-knitly.netlify.app`), qui ne sont pas enregistrées.
-- **Webhook de test** : il pointe vers `studio-knitly.netlify.app`, que `netlify.toml` redirige (301) vers `knitly.fr`. Stripe ne suit pas les redirections : en mode test, la confirmation par e-mail échoue probablement.
+- **Webhook de test** : **corrigé le 14/12/2026** (il pointait vers `studio-knitly.netlify.app`, redirigé vers `knitly.fr`) : il vise maintenant la copie d'aperçu, voir § 2 sexies.
 - `create-checkout.js` : **corrigé (finalisation)**, désactivé.
 - Stock : **automatique (aperçu)**, voir § 2 ter. `js/boutique.js` ne garde que les valeurs de départ, affichées avant l'arrivée du stock en direct ; `tests-regles.cjs` échoue si elles diffèrent de l'inventaire.
-- **Anciens liens de paiement Stripe** : deux liens « Knitly Court » et « Knitly Grand » (`buy.stripe.com/bJefZi…`, `buy.stripe.com/bJe14o…`) sont toujours actifs chez Stripe. Ils ne demandent ni coloris, ni adresse, ni frais de port, et acceptent jusqu'à 99 pièces. Le site ne les publie plus. Les désactiver demande ton accord (réglage Stripe).
+- **Anciens liens de paiement Stripe** : **désactivés le 14/12/2026** (avec ton accord conditionnel). « Knitly Court » (`plink_1TYHZMJ6kdVisBATvmliawXX`) et « Knitly Grand » (`plink_1TYHZKJ6kdVisBAToPdq5vP9`) : 24 sessions ouvertes au total, toutes expirées sans paiement, la dernière le 14/06/2026 ; aucun fichier du site en ligne ne les utilise. Ils ne demandaient ni coloris, ni adresse, ni frais de port, et acceptaient 99 pièces. Le lien affiche maintenant « Ce lien de paiement n'est plus utilisé. Les pochettes Knitly se commandent sur knitly.fr. » Réactivable en un clic (Stripe → Liens de paiement). Les 5 autres liens du compte (autres produits) n'ont pas été touchés.
 - **Code de bienvenue** : **corrigé (aperçu)**, voir § 2 quater.
 - Les e-mails de commande et de bienvenue gardent l'ancien design (refonte prévue plus tard).
