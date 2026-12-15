@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-15T00:24:10+00:00",
+ "modele": "gemini-3-pro-image",
+ "format": "4:5",
+ "taille": "2K",
+ "references": [
+  "01-lina-reference-visage.jpg",
+  "02-lina-face.jpg",
+  "03-lina-trois-quarts.jpg",
+  "05-lina-en-pied.jpg",
+  "p1-a-plat-fente.jpg",
+  "p2-telephone-glisse.jpg",
+  "p3-en-main.jpg",
+  "p4-maille.jpg",
+  "w1-poignet.jpg",
+  "w2-poignet.jpg"
+ ],
+ "scene": "scenes/pochette-1-marais.txt",
+ "texte": "The four attached reference images all show Lina, Knitly's virtual ambassador (image 1 is the master reference; images 2 to 4 are her approved front, three-quarter and full-body views). Photograph exactly this same woman. Her face must be strictly identical to the references: oval face with high cheekbones and a clean jawline, light green-hazel almond-shaped eyes, soft natural slightly arched eyebrows, straight nose with a softly rounded tip, full lips with a defined cupid's bow, light olive-tan skin with a natural rosy flush and faint freckles across the nose and cheeks, natural facial asymmetry, age 29. Hair: collarbone-length sleek chocolate-brown long bob, side part on her left, soft movement at the ends, a few natural flyaways. Slim natural build, about 1.70 m tall. Makeup lightly enhanced but natural: a touch of mascara, groomed brows, rosy-nude lips with a subtle sheen. Small gold hoop earrings. No glasses. Do not beautify, reshape, slim, smooth or age her: she must be instantly recognizable as the same real person. Images 5 to 8 are real photographs of the actual Knitly pouch in Neon Rose, 40 cm long: it is the only product in the picture and it must be reproduced exactly as it is in those photos (ignore the wooden table, the hand and the blue phone case). Images 9 and 10 show only HOW a similar knitted band is worn on the forearm: copy the way it is worn, never its colour, its knit, its tab or label, its shape, and never the people or their clothes. The product: a flat double-layer knitted band 8.5 cm wide and 40 cm long, constant width, straight finished ends, fine ribs running along its length with small rows of tiny eyelets between them, about twelve ribs across, satin yarn with a soft sheen, vivid raspberry pink (#ed3574 in neutral daylight). An eye-shaped slit about 18 cm long runs along the middle of the band, starting 4 cm from one end, cut through both layers, with rolled finished edges. A smartphone sits between the two knitted layers in the lower part: that part is flat and slightly rigid, the phone's rectangular outline faintly visible through the knit, and the top of its camera shows in the small eye at the bottom of the slit. How it is worn, as in images 9 and 10: her right forearm passes through the slit; the short end of the band rests on top of her forearm just above the wrist, the two sides of the slit wrap around her forearm, and below the forearm the band closes again and its lower part, with the phone inside, hangs straight down about 25 cm, the bottom of the slit forming a small eye just under her arm.\nScene: a quiet street in Le Marais, Paris, on a weekday morning: narrow cobbled street, pale limestone façades, dark painted shop fronts with no readable signs, a few out-of-focus passers-by. Lina walks towards the camera at a relaxed pace, mid-step, her right forearm bent at the elbow and held loosely in front of her waist, the way one carries a small bag on the forearm, her left arm relaxed by her side; she looks slightly off-camera with a calm, natural closed-lip expression, her face exactly as in the references. Outfit: cream fine-knit crew-neck sweater, ink-black tailored wool blazer worn open, dark raw-denim straight jeans, black leather loafers. Framing: vertical, from head to just below the knees, eye level, 50mm lens; the pouch in sharp focus and large enough to read its ribs and slit. Light: soft overcast daylight, neutral white balance, so the pink and her skin tone read true. Shot like a real fashion editorial by a professional photographer on a 35mm or 50mm lens, natural available light only, Kodak Portra 400 film look with fine grain, true-to-life colour. Real skin with visible pores, fine texture, faint freckles, tiny natural imperfections and a subtle natural shine; no airbrushing, no smoothing, no plastic or waxy skin, no AI look, no over-sharpening, no HDR. Realistic hands with five fingers, realistic fabric texture and wrinkles. The knitted pouch is the real product from the product photos: same proportions, same ribs, same slit, same colour, same soft drape; do not redesign, simplify, beautify or recolour it; no tab, no label, no logo, no metal hardware, no extra strap. It obeys gravity and the weight of the phone, with natural folds, slight stretching where it bears weight, and contact shadows consistent with the scene light. No text, no logos, no brand names, no watermark, no other bag or handbag, no phone visible other than the one inside the pouch.",
+ "usage": {
+  "promptTokenCount": 3613,
+  "candidatesTokenCount": 1415,
+  "totalTokenCount": 5291,
+  "cachedContentTokenCount": 1165,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 1033
+   },
+   {
+    "modality": "IMAGE",
+    "tokenCount": 2580
+   }
+  ],
+  "cacheTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 333
+   },
+   {
+    "modality": "IMAGE",
+    "tokenCount": 832
+   }
+  ],
+  "candidatesTokensDetails": [
+   {
+    "modality": "IMAGE",
+    "tokenCount": 1120
+   }
+  ],
+  "thoughtsTokenCount": 263,
+  "serviceTier": "standard"
+ },
+ "cout_estime_usd": 0.1483
+}

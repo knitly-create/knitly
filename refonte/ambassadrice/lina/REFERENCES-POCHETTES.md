@@ -91,3 +91,17 @@ Prendre ces photos à la lumière du jour, près d'une fenêtre ou dehors à l'o
 - La taille doit être juste par rapport au corps : 8,5 cm de large, environ la largeur de quatre doigts.
 - Le tricot tombe avec le poids du téléphone. Les ombres de contact doivent être cohérentes avec la lumière de la scène.
 - Chaque image est contrôlée en zoom sur la pochette (forme, fente, côtes, couleur) en plus du contrôle du visage.
+
+## 6. Références de port (ajoutées le 15/12)
+
+La fondatrice a envoyé 8 photos d'inspiration : bandes tricotées d'autres marques, portées à l'avant-bras, à la main ou en bandoulière. Elles servent **uniquement** à montrer la façon de porter : l'avant-bras passe dans la fente et le bas de la bande pend. On n'en copie jamais le produit, la marque, les personnes ni les vêtements. Elles ne sont ni publiées ni rangées dans le dépôt. Pour le test 1, on en a utilisé deux recadrages, sans visage et avec l'étiquette de marque masquée.
+
+## 7. Test 1 (15/12) : rejeté au contrôle
+
+Toutes les références avaient été envoyées en une seule fois (4 de Lina, 4 de la pochette, 2 de port). Résultat :
+- le visage n'était plus celui de Lina ;
+- la pochette était inventée : côtes grosses comme un bonnet, rose pâle, pas de fente, une ouverture d'appareil photo comme sur une coque.
+
+Méthode corrigée :
+1. Générer d'abord Lina seule dans la scène, avec ses seules références, la méthode qui marche.
+2. Ajouter ensuite la pochette par retouche de cette image, avec seulement les vraies photos de la pochette et une photo de port.
