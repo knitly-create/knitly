@@ -75,4 +75,4 @@ Le détail (outil, contrôle, anti-gaspillage) est dans `METHODE-GENERATION.md`.
 
 - 14/12/2026 : visage choisi parmi 3 directions (n° 2). Fiche personnage générée ; la vue en pied a été refaite une fois.
 - 14/12/2026 : références validées et verrouillées. 3 tests de cohérence générés (`tests-coherence/`).
-- 15/12/2026 : Lina confirmée ambassadrice officielle. Tests rue et intérieur validés ; terrasse refaite avec un sourire léger (`lina-test-2-terrasse-v2.jpg`), à valider. Direction artistique validée.
+- 15/12/2026 : Lina confirmée ambassadrice officielle. Tests rue et intérieur validés ; terrasse refaite avec un sourire léger (`lina-test-2-terrasse-v2.jpg`), validée le 15/12. Direction artistique et documentation validées.

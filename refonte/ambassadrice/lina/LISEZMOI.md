@@ -20,12 +20,13 @@ Lina est l'ambassadrice virtuelle officielle de Knitly. Elle a été validée pa
 | `tests-coherence/` | Les tests de cohérence, avec leurs contrôles du visage |
 | `journal-generations.csv` | Toutes les générations : date, fichier, coût estimé, statut |
 | `PLAN-BIBLIOTHEQUE.md` | Plan proposé pour la bibliothèque photos (non validé) |
+| `REFERENCES-POCHETTES.md` | Inventaire des références de la pochette : vraies photos, rendus 3D, images à écarter, photos manquantes |
 | `../outils/generer_lina.py` | L'outil de génération (simulation par défaut) |
 | `../archives/` | Ancienne piste « Inès », abandonnée |
 
 ## État au 15/12/2026
 
 - Identité, références et direction artistique : **validées**.
-- Tests de cohérence : rue et intérieur **validés** ; terrasse refaite avec un sourire léger (v2), **à valider**.
-- En attente : les photos de référence réelles des pochettes. Aucune image avec une pochette avant leur réception.
+- Tests de cohérence : rue, intérieur et terrasse v2 (sourire léger) **validés**. Documentation complète **validée** le 15/12.
+- Références de la pochette inventoriées (`REFERENCES-POCHETTES.md`) : 6 vraies photos du Neon Rose 40 cm retrouvées. En attente : 4 photos de la pochette portée au poignet et à plat en lumière du jour. Aucune image avec une pochette avant leur réception.
 - Le site n'est pas modifié.
