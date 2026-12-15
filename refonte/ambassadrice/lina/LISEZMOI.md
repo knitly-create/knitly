@@ -20,6 +20,7 @@ Lina est l'ambassadrice virtuelle officielle de Knitly. Elle a été validée pa
 | `tests-coherence/` | Les tests de cohérence, avec leurs contrôles du visage |
 | `journal-generations.csv` | Toutes les générations : date, fichier, coût estimé, statut |
 | `PLAN-BIBLIOTHEQUE.md` | Plan proposé pour la bibliothèque photos (non validé) |
+| `METHODE-INTEGRATION-POCHETTE.md` | Méthode corrigée pour porter la pochette : image validée + rendu 3D du vrai produit, contrôles (proposée, non validée) |
 | `REFERENCES-POCHETTES.md` | Inventaire des références de la pochette : vraies photos, rendus 3D, images à écarter, photos manquantes |
 | `../outils/generer_lina.py` | L'outil de génération (simulation par défaut) |
 | `../archives/` | Ancienne piste « Inès », abandonnée |

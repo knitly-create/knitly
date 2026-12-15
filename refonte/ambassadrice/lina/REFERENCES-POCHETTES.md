@@ -102,6 +102,4 @@ Toutes les références avaient été envoyées en une seule fois (4 de Lina, 4 
 - le visage n'était plus celui de Lina ;
 - la pochette était inventée : côtes grosses comme un bonnet, rose pâle, pas de fente, une ouverture d'appareil photo comme sur une coque.
 
-Méthode corrigée :
-1. Générer d'abord Lina seule dans la scène, avec ses seules références, la méthode qui marche.
-2. Ajouter ensuite la pochette par retouche de cette image, avec seulement les vraies photos de la pochette et une photo de port.
+Méthode corrigée : voir `METHODE-INTEGRATION-POCHETTE.md`. L'IA ne dessine plus ni le visage ni la pochette : on part d'une image validée de Lina et on y compose le rendu du modèle 3D validé. La retouche IA en 2 étapes proposée juste après le test 1 est abandonnée.

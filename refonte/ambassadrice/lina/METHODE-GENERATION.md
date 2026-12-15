@@ -75,3 +75,7 @@ Il ne contient rien sur son visage : c'est le rôle du bloc d'identité.
 ## 7. Coûts constatés
 
 Environ 0,14 $ par image en 2K : 1 120 jetons d'image à 120 $ par million, d'après des sources tierces, à vérifier sur la facture Google. Chaque appel prend environ 16 secondes. Le détail est dans `journal-generations.csv`.
+
+## Images avec une pochette
+
+Ne pas utiliser ce générateur pour dessiner une pochette (échec du test 1, 15/12). Suivre `METHODE-INTEGRATION-POCHETTE.md` : on part d'une image validée, la pochette vient du modèle 3D validé, et le visage n'est jamais régénéré.
