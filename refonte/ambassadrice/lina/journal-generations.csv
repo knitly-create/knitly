@@ -14,3 +14,4 @@ date,fichier,modele,format,cout_estime_usd,statut
 2026-12-14,tests-coherence/lina-test-3-interieur.jpg,gemini-3-pro-image,4:5,0.140,validée le 15/12
 2026-12-14T23:48:29+00:00,tests-coherence/lina-test-2-terrasse-v2.jpg,gemini-3-pro-image,4:5,0.142,validée le 15/12
 2026-12-15T00:24:10+00:00,tests-pochette/lina-pochette-1-marais.jpg,gemini-3-pro-image,4:5,0.148,rejetée au contrôle (visage différent de Lina, pochette inventée)
+2026-12-19,tests-pochette/lina-pochette-2-terrasse-v2.jpg,rendu 3D Blender (sans IA),4:5,0.000,non validable (pochette cachée par la main et le jean dans cette pose)

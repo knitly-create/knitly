@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-19",
+ "methode": "METHODE-INTEGRATION-POCHETTE.md : photo validée (terrasse v2) + rendu 3D du modèle validé V3d (ed3574), aucune génération IA",
+ "photo_source": "tests-coherence/lina-test-2-terrasse-v2.jpg (inchangée hors de la zone de la pochette ; visage : 0 pixel modifié)",
+ "rendu": "3d/render/pochette_portee.py (simulation tissu sur l'avant-bras, caméra calée 50 mm), 256 échantillons, 200 000 fibres",
+ "composition": "3d/render/compo_portee.py (main et jean de la photo au premier plan, ombres limitées au voisinage de la pochette)",
+ "cout_usd": 0,
+ "statut": "non validable : rendu fidèle mais pochette illisible dans cette pose (la main gauche cache le haut et la fente, le jean coupe le bas à 8 cm sous le bras ; le relief + fibres paraît trop duveteux à cette distance)"
+}
