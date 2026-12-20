@@ -518,8 +518,8 @@ async function attendrePaiementPret(page) {
     verifier('Accueil : plus aucune mention « Photo provisoire »', !accueil.provisoire);
     verifier('Pied de page : le lien affiche « Instagram » et ouvre le compte de la marque', JSON.stringify(accueil.insta) === '["Instagram https://www.instagram.com/studio_knitly/"]', JSON.stringify(accueil.insta));
     verifier('Logo : favicon SVG + ICO et icône Apple déclarés', accueil.icone);
-    verifier('Image de partage : la composition au logo', accueil.og === 'https://knitly.fr/img/partage-knitly.jpg', accueil.og);
-    for (const f of ['/favicon.svg', '/favicon.ico', '/img/apple-touch-icon.png', '/img/partage-knitly.jpg', '/site.webmanifest', '/img/logo/knitly-logo.svg']) {
+    verifier('Image de partage : la composition au logo', accueil.og === 'https://knitly.fr/img/partage-logo-knitly.jpg', accueil.og);
+    for (const f of ['/favicon.svg', '/favicon.ico', '/img/apple-touch-icon.png', '/img/partage-logo-knitly.jpg', '/site.webmanifest', '/img/logo/knitly-logo.svg']) {
       const r = await page.request.get(BASE + f);
       verifier('Fichier du logo servi : ' + f, r.status() === 200 && (await r.body()).length > 100, String(r.status()));
     }
@@ -557,9 +557,14 @@ async function attendrePaiementPret(page) {
       const restes = await page.evaluate(() => document.querySelectorAll('.maquette, .note, #notes').length + (/version de test|à compléter/i.test(document.body.innerText) ? 100 : 0));
       verifier(p + ' : ni bandeau, ni notes, ni « à compléter »', restes === 0, String(restes));
     }
-    for (const u of ['/img/knitly-icon.png', '/img/partage.jpg', '/assets/hero-trio.jpg', '/assets/stripe/knitly-icon.png', '/cgv.html', '/livraison-retours.html', '/expedier.html']) {
+    for (const u of ['/img/knitly-icon.png', '/img/partage.jpg', '/assets/stripe/knitly-icon.png', '/cgv.html', '/livraison-retours.html', '/expedier.html']) {
       const r = await page.request.get(BASE + u);
       verifier('Fichier servi : ' + u, r.status() === 200, String(r.status()));
+    }
+    // photo trouvée sur internet (ancien aperçu de lien) : retirée à la demande de la marque
+    for (const u of ['/assets/hero-trio.jpg', '/assets/trio.jpg', '/assets/trio-bands.jpg']) {
+      const r = await page.request.get(BASE + u);
+      verifier('Photo retirée : ' + u, r.status() === 404, String(r.status()));
     }
     await ctx.close();
   }
