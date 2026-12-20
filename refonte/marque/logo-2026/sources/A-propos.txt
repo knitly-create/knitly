@@ -1,0 +1,10 @@
+Sources du logo Knitly (décembre 2026)
+
+- logolib.py : dessin du mot "knitly" et du point de tricot (fonctions shape, wordmark, stitch).
+- systeme.py : génère tous les SVG (logos, monogramme, stickers, photos de profil, motif) dans un dossier livrable/.
+- export.js : exporte les SVG en PNG haute définition (Playwright).
+
+Police : Fraunces Italic (Google Fonts, licence SIL Open Font License),
+fichier variable "Fraunces-Italic[SOFT,WONK,opsz,wght].ttf" du dépôt github.com/google/fonts (ofl/fraunces),
+figé avec fontTools sur SOFT=100, WONK=1, opsz=144, wght=520 et enregistré sous le nom fraunces-logo.ttf.
+Les fichiers SVG livrés n'ont pas besoin de la police : les lettres sont déjà vectorisées.

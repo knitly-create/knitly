@@ -1,0 +1,25 @@
+LOGO KNITLY - FICHIERS
+
+Couleurs
+- Noir encre : #16140F
+- Rose néon : #ED3574
+- Crème : #F3F0E9
+
+Le détail du logo : le point du "i" est un point de tricot rose, un V de maille comme la fente de la pochette.
+
+Quel fichier pour quoi
+- logo-knitly-noir-rose : logo principal, sur fond clair (boîtes crème ou kraft, cartes, site).
+- logo-knitly-creme-rose : sur fond noir ou foncé.
+- logo-knitly-noir : une seule couleur (tampon, impression à 1 couleur, boîte rose).
+- logo-knitly-blanc : une seule couleur blanche, sur fond foncé ou photo.
+- monogramme : le "k" seul, pour les petits formats (étiquette, fermeture de boîte, broderie).
+- sticker-creme / sticker-rose / sticker-noir : stickers ronds, avec "porte ton téléphone comme un bijou" et knitly.fr.
+- profil-creme / profil-noir : photo de profil Instagram et Facebook (1080 x 1080).
+- motif-maille : motif de points de tricot pour papier de soie, intérieur de boîte, carte de remerciement.
+
+Pour l'imprimeur
+- Envoie les fichiers .SVG : ce sont des fichiers vectoriels, nets à toutes les tailles. Les lettres sont déjà dessinées, aucune police n'est nécessaire.
+- Les .PNG sont en haute définition avec fond transparent (logos, monogramme, stickers).
+- Taille conseillée d'un sticker rond : 5 cm à 8 cm de diamètre.
+
+Typographie : Fraunces (licence libre SIL Open Font License, utilisable en logo).
