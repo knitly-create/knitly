@@ -479,8 +479,6 @@ function zoomPoint(cx, cy) {
 
 // ------------------------------------------------------------------ défilement et chronologie
 let tCible = 0, tAnim = 0, NF = 292, dispo = 0;
-// amorti du défilement : durée de lissage (s) un peu plus longue au doigt, où le défilement arrive moins régulièrement
-const amorti = { v: 0, ecrit: 0, duree: matchMedia('(pointer: coarse)').matches ? 0.2 : 0.16 };
 function lireDefilement() {
   if (mode !== 'defile' || !TEST) return;   // site : la page parente envoie la progression
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -546,19 +544,8 @@ function boucle() {
   suivreEnsemble();
   let bouge = placerCamera(dt);
   const tMax = Math.max(0, dispo - 1), tc = Math.min(tCible, tMax);
-  const tPrec = tAnim;
-  if (tAnim !== amorti.ecrit) amorti.v = 0;       // image imposée ailleurs (vue, capture, démarrage) : on repart sans élan
-  if (TEST) { tAnim = tc; amorti.v = 0; }
-  else {
-    // ressort amorti critique (SmoothDamp) : la vitesse de l'animation reste continue même quand le défilement arrive
-    // par à-coups (doigt, barre d'outils de Safari, messages de la page) ; stable quel que soit l'écart entre deux images
-    const w = 2 / amorti.duree, x = w * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-    const ch = tAnim - tc, tmp = (amorti.v + w * ch) * dt;
-    amorti.v = (amorti.v - w * tmp) * ex; tAnim = tc + (ch + tmp) * ex;
-    if ((tc - tPrec > 0) === (tAnim > tc)) { tAnim = tc; amorti.v = 0; }        // jamais au-delà de la cible
-    if (Math.abs(tc - tAnim) < 0.002 && Math.abs(amorti.v) < 0.05) { tAnim = tc; amorti.v = 0; }
-  }
-  amorti.ecrit = tAnim;
+  const k = TEST ? 1 : 1 - Math.exp(-dt * 7);
+  const tPrec = tAnim; tAnim += (tc - tAnim) * k; if (Math.abs(tc - tAnim) < 0.002) tAnim = tc;
   if (poche && poche.evaluer(tAnim, dispo)) { poseTelephone(tAnim); rendu.shadowMap.needsUpdate = true; bouge = true; majChrono(); }
   else if (tPrec !== tAnim) majChrono();
   if (chauffe > 0) { chauffe--; aRendre = true; }
