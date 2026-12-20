@@ -8,3 +8,5 @@ Police : Fraunces Italic (Google Fonts, licence SIL Open Font License),
 fichier variable "Fraunces-Italic[SOFT,WONK,opsz,wght].ttf" du dépôt github.com/google/fonts (ofl/fraunces),
 figé avec fontTools sur SOFT=100, WONK=1, opsz=144, wght=520 et enregistré sous le nom fraunces-logo.ttf.
 Les fichiers SVG livrés n'ont pas besoin de la police : les lettres sont déjà vectorisées.
+
+Logo + compte Instagram (emballages) : sources/instagram.py, compte @studio_knitly en Instrument Sans Medium (OFL, fichier IS-500.ttf), largeur 62 % du mot.
