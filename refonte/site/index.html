@@ -56,6 +56,8 @@ h3{font-size:clamp(24px,2.3vw,30px);line-height:1.08}
 p{margin:0 0 14px;max-width:62ch}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
+/* photos : pas de menu « enregistrer l'image » à l'appui long ni de glisser-déposer (protection simple, le texte reste sélectionnable) */
+main img{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
 .g{padding-left:max(5vw,20px,env(safe-area-inset-left,0px));padding-right:max(5vw,20px,env(safe-area-inset-right,0px))}
 .in{max-width:1280px;margin:0 auto}
 .sous{color:var(--gris)}
@@ -139,7 +141,7 @@ body.sans-notes .note{display:none}
 .manip{min-height:40px;font-size:15px;padding:0 16px}
 .progression{display:flex;gap:6px;margin-top:14px}
 .progression span{height:4px;flex:1;border-radius:2px;background:rgba(22,20,15,.15);overflow:hidden}
-.progression span i{display:block;height:100%;width:0;background:var(--encre)}
+.progression span i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--encre)}
 .fente.fixe{height:auto}
 .fente.fixe .scene{position:relative;top:0;height:auto;display:block;background:var(--pierre)}
 .fixe-grille{display:none}
@@ -771,7 +773,9 @@ let p = 0, attente = false, mode = 'defile';
 function envoyer(o) { if (iframe.el && iframe.el.contentWindow) try { iframe.el.contentWindow.postMessage(Object.assign({ knit: 1 }, o), location.origin); } catch (e) {} }
 function progression() {
   attente = false;
-  const r = sec.getBoundingClientRect(), course = sec.offsetHeight - innerHeight * 0.92;
+  // hauteur de référence stable : sur téléphone, innerHeight change quand la barre d'outils du navigateur se replie,
+  // ce qui faisait sauter l'animation en plein défilement ; clientHeight (petit viewport) ne bouge pas
+  const r = sec.getBoundingClientRect(), course = sec.offsetHeight - (document.documentElement.clientHeight || innerHeight) * 0.92;
   const brut = Math.min(1, Math.max(0, -r.top / Math.max(1, course)));
   p = Math.min(1, Math.max(0, (brut - 0.05) / 0.85));
   if (mode === 'defile') envoyer({ p });
@@ -780,7 +784,7 @@ function progression() {
   let actif = 0; leg.forEach((l, k) => { if (p >= +l.dataset.de) actif = k; });
   leg.forEach((l, k) => l.classList.toggle('on', k === actif));
   const bornes = [0, 0.34, 0.72, 1];
-  barres.forEach((b, k) => { b.style.width = Math.round(Math.min(1, Math.max(0, (p - bornes[k]) / (bornes[k + 1] - bornes[k]))) * 100) + '%'; });
+  barres.forEach((b, k) => { b.style.transform = 'scaleX(' + Math.min(1, Math.max(0, (p - bornes[k]) / (bornes[k + 1] - bornes[k]))).toFixed(3) + ')'; });
 }
 addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(progression); } }, { passive: true });
 addEventListener('resize', progression);
@@ -815,6 +819,11 @@ else {
   }, { rootMargin: '120% 0px 120% 0px' });
   io.observe(sec);
 }
+
+// photos : clic droit et glisser-déposer bloqués sur les images du contenu (pas sur les liens)
+const photo = (e) => e.target instanceof HTMLImageElement && e.target.closest('main') && !e.target.closest('a');
+document.addEventListener('contextmenu', (e) => { if (photo(e)) e.preventDefault(); });
+document.addEventListener('dragstart', (e) => { if (photo(e)) e.preventDefault(); });
 
 // démarrage
 teinte(etat.coloris); achat(); progression();
