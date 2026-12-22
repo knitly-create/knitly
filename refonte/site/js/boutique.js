@@ -12,7 +12,7 @@
   const N = { ton: 'neutre', expo: 0.78, blanc: 0.1 };
   // mult : multiplicateurs de la 3D, recalés pour le tricot en côtes (sillons plus creux) : même luminosité qu'avant
   const COLORIS = [
-    { id: 'neon_rose', nom: 'Neon Rose', hex: '#ed3574', fic: 'rose', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'ff3a9d', mult: [1.9, 1.9, 1.9] } },   // 3D : rose flashy des vraies pochettes
+    { id: 'neon_rose', nom: 'Neon Rose', hex: '#ed1d75', fic: 'rose', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'ff3a9d', mult: [1.9, 1.9, 1.9] } },   // 3D : rose flashy des vraies pochettes
     { id: 'volt', nom: 'Volt', hex: '#dde600', fic: 'jaune', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'e6f000', mult: [2.48, 2.37, 0] } },
     { id: 'ember', nom: 'Ember', hex: '#e8501a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: 'e8501a', mult: [2.4, 2.4, 2.4] } },
     { id: 'klein', nom: 'Klein', hex: '#1a3bff', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a3bff', mult: [2.4, 2.4, 2.4] } },

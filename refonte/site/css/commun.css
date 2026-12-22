@@ -3,7 +3,7 @@
    Repris tels quels de la maquette validée (refonte/maquette/index.html) :
    mêmes jetons, même police, mêmes boutons, même barre, même pied de page.
    ============================================================ */
-:root{color-scheme:light;--teinte:#ed3574;--pierre:#cbc8c3;--pierre2:#e2dfda;--papier:#f3f2ef;--encre:#16140f;--gris:#4a4741;--trait:#cfccc6;--note:#dde6ef;--noteink:#1d2b3a;--ok:#1f6b45;--erreur:#a4281b;--barre:56px}
+:root{color-scheme:light;--teinte:#ed1d75;--pierre:#cbc8c3;--pierre2:#e2dfda;--papier:#f3f2ef;--encre:#16140f;--gris:#4a4741;--trait:#cfccc6;--note:#dde6ef;--noteink:#1d2b3a;--ok:#1f6b45;--erreur:#a4281b;--barre:56px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barre) + 8px)}
 body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
