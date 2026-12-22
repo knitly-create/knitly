@@ -1,0 +1,11 @@
+CASQUETTE KNITLY (décidé le 22/12/2026, pas encore commandée)
+
+- Casquette noire, fermeture arrière à pressions (snapback), une seule couleur.
+- Devant, au centre : le « k » seul (monogramme), brodé, environ 5 cm de haut, fil crème, cœur rose.
+- Derrière, juste au-dessus de l'ouverture : « knitly » en petit, brodé, fil crème, cœur rose sur le i.
+- Fichiers à envoyer au fournisseur : ../logo-2026/monogramme-creme-rose.svg (devant), ../logo-2026/logo-knitly-creme-rose.svg (derrière).
+- Demander un aperçu de broderie avant fabrication ; le cœur doit faire au moins 1 cm.
+- Commander d'abord une seule casquette pour vérifier tissu, broderie et fermeture.
+
+apercu-casquette.png : aperçu simple (dessin), à joindre à ChatGPT avec les deux logos pour faire une vraie photo.
+faire-apercu.py : refait l'aperçu (python3 faire-apercu.py page.html, puis capture de la page).

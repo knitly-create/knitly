@@ -1,0 +1,27 @@
+MAQUETTE SPORT 2 — CE QUI RESTE AVANT LA MISE EN LIGNE (22/12/2026)
+
+Règle du propriétaire : rien n'est mis en ligne tant que la photo du coffret n'est pas là.
+Ensuite, une seule mise en ligne, après son « oui ».
+
+Fait et validé
+- Page d'accueil sport : photos, 6 coloris (Volt, Neon Rose, Ember, Klein, Cognac, Shadow ; Aura et Glacial masqués),
+  longueur arrondie, « pas encore disponible », étiquettes « en stock » mises à jour avec le stock, pied sans logo.
+- Images allégées en .webp (mêmes dimensions) ; les .png d'origine sont gardés à côté.
+- Version publiable testée : 44 règles OK, panier OK, 3D, aucune image cassée, aucune erreur.
+
+Reste à faire : le coffret
+- Contenu décidé : pochette 80 cm (Volt, Neon Rose ou Ember, au choix), casquette noire brodée (voir
+  refonte/marque/casquette), petit gobelet isotherme en inox avec paille (pas une grande gourde), les 3 autocollants.
+- Gobelet : demander au fournisseur la déclaration de conformité « contact alimentaire » (règlement CE 1935/2004),
+  inox 18/8 (304), couvercle et paille sans BPA.
+- Photo du coffret à faire avec ChatGPT (génération bloquée jusqu'au 23/12, 7 h) : remplacer le dessin actuel.
+- Mettre à jour le texte du coffret et son prix (44,90 € = prix d'exemple, « Bientôt disponible »).
+- À décider : ligne « Et une petite surprise » (chocolats emballés, dans un sachet séparé de la pochette) ;
+  panier et autres pages en noir ou laissés clairs.
+
+Préparer la mise en ligne (copie du site en ligne, jamais la branche entière : le commit f7977dd n'est pas en ligne)
+1. Dans la copie de travail du site en ligne : copier index.html dans refonte/site/index.html,
+   img/sport/*.webp dans refonte/site/img/sport/, img/marque/*.webp et *.svg dans refonte/site/img/marque/.
+2. node refonte/outils/publier.cjs, puis node refonte/outils/tests-regles.cjs refonte/publication (44 vérifications).
+3. Vérifier : aucun .avif, pas de f7977dd ; garder refonte/publication/.netlify (lien vers le site Netlify).
+4. Tester le panier sur téléphone et ordinateur, puis déployer seulement après le « oui ».
