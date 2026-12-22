@@ -5,14 +5,14 @@
 Tuile raccordable de 1,36 x 1,36 cm (mêmes UV que l'ancienne tuile V3d : 1 unité = 1 tuile), 1024 x 1024 px :
 - tricot_normale.webp : normales tangentes, même convention que la tuile V3d (nx = -pente x, ny = +pente vers le bas de l'image)
 - tricot_donnees.webp : R = albédo (luminance), G = occlusion ambiante, B = hauteur (moyenne calée sur la tuile V3d : 0,80)
-Côtes : 3 côtes par tuile (pas de 4,5 mm), 2 colonnes de mailles en V par côte, 10 rangs par tuile, sillon entre les côtes.
+Côtes : 4 côtes par tuile (pas de 3,4 mm, comme la pochette Neon Rose), 2 colonnes de mailles en V par côte, 12 rangs par tuile, sillon entre les côtes.
 Pas de trous : le tricot réel est serré et opaque.
 """
 import numpy as np, os, sys, json
 from PIL import Image
 
 N = 1024; CM = 1.36
-NCOTES, NRANGS = 3, 10
+NCOTES, NRANGS = 4, 12
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 rng = np.random.default_rng(7)
 y, x = np.mgrid[0:N, 0:N].astype(np.float32) + 0.5

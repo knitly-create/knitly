@@ -1,12 +1,12 @@
 {
  "tile_w_cm": 1.36,
  "tile_h_cm": 1.36,
- "cotes_par_tuile": 3,
- "rangs_par_tuile": 10,
+ "cotes_par_tuile": 4,
+ "rangs_par_tuile": 12,
  "largeur": 1024,
  "hauteur": 1024,
- "albedo_moyen": 0.8714532852172852,
- "ao_moyen": 0.8574813604354858,
- "hauteur_moyenne": 0.5970147252082825,
+ "albedo_moyen": 0.8694107532501221,
+ "ao_moyen": 0.8314462304115295,
+ "hauteur_moyenne": 0.5948906540870667,
  "source": "3d/web/tricot_cotes/generer.py"
 }

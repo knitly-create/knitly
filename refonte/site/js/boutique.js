@@ -11,7 +11,7 @@
 (function (g) {
   const N = { ton: 'neutre', expo: 0.78, blanc: 0.1 };
   const COLORIS = [
-    { id: 'neon_rose', nom: 'Neon Rose', hex: '#ed3574', fic: 'rose', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'f0208a', mult: [1.6, 1.6, 1.6] } },   // 3D : rose flashy des vraies pochettes
+    { id: 'neon_rose', nom: 'Neon Rose', hex: '#ed3574', fic: 'rose', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'ff3a9d', mult: [1.9, 1.9, 1.9] } },   // 3D : rose flashy des vraies pochettes
     { id: 'volt', nom: 'Volt', hex: '#dde600', fic: 'jaune', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'e6f000', mult: [1.65, 1.58, 0] } },
     { id: 'ember', nom: 'Ember', hex: '#e8501a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: 'e8501a', mult: [1.6, 1.6, 1.6] } },
     { id: 'klein', nom: 'Klein', hex: '#1a3bff', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a3bff', mult: [1.6, 1.6, 1.6] } },
