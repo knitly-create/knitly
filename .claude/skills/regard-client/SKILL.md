@@ -98,7 +98,7 @@ Avant d'écrire, mets-toi à jour :
 git fetch origin claude/finalisation && git checkout claude/finalisation && git merge --ff-only origin/claude/finalisation
 ```
 
-Écris le fichier, commite seulement ce fichier, puis pousse sur `claude/finalisation`. Si le push est refusé, pousse sur ta propre branche de travail : la commande de lecture ci-dessus la retrouvera la prochaine fois.
+Écris le fichier, commite seulement ce fichier, puis pousse sur `claude/finalisation`. Si le push est refusé, ne demande rien à l'utilisateur et n'essaie pas d'autre chemin : la conversation principale enregistre les notes quand on corrige. Écris seulement, à la fin du rapport, « Notes à enregistrer depuis la conversation principale ».
 
 ### 5. Les prochains pas, petit à petit
 
