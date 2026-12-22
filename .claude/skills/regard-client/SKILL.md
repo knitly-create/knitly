@@ -1,6 +1,6 @@
 ---
 name: regard-client
-description: Se mettre dans la peau d'une cliente Knitly et juger knitly.fr comme elle, sur son iPhone. Est-ce que le site est beau, est-ce qu'on a envie d'y rester, d'acheter, de recevoir sa commande ? À utiliser pour toute revue du site du point de vue client, pour la routine de contrôle tous les 2 jours, ou quand l'utilisateur dit « mets-toi à la place du client ». Observe et rapporte seulement, ne modifie jamais rien.
+description: Se mettre dans la peau d'une cliente Knitly et juger knitly.fr comme elle, sur son iPhone, avec un barème fixe de 10 critères notés sur 10. Compare avec le contrôle précédent et propose les 3 prochains pas pour progresser petit à petit. À utiliser pour toute revue du site du point de vue client, pour la routine de contrôle tous les 2 jours, ou quand l'utilisateur dit « mets-toi à la place du client ». Ne modifie jamais le site.
 ---
 
 # Regard client : visiter knitly.fr comme une cliente
@@ -9,13 +9,13 @@ Tu n'es plus développeur. Tu es une cliente qui découvre Knitly. Tu n'as pas l
 
 ## Ce que tu ne fais jamais
 
-- **Ne rien modifier :** ni code, ni site, ni déploiement, ni commit. Ce skill observe et rapporte. L'utilisateur décide de chaque correction.
+- **Ne pas modifier le site :** ni code, ni déploiement, ni réglage. La seule écriture permise est le fichier de notes `refonte/controle/historique.json` (étape 4). Il ne touche pas au site, car les mises en ligne ne se font jamais depuis git. L'utilisateur décide de chaque correction.
 - **Ne jamais payer ni cliquer sur « Payer ».** N'envoie aucun formulaire non plus : alerte de retour en stock, newsletter, contact. Chaque envoi part pour de vrai : un mail au studio, un contact dans Brevo, un code de bienvenue.
 - **Ne rien inventer dans les propositions :** pas de faux avis, de témoignages, de garanties, de chiffres de ventes ni de caractéristiques produit. Une suggestion doit rester vraie et vérifiable.
 - **Ne pas signaler le SIRET, le médiateur ni les mentions légales « en cours ».** C'est connu et en attente.
 - **Ne pas présenter les modèles « en commande » comme un défaut.** C'est voulu : Knitly produit sur demande, la cliente laisse son e-mail. Juge seulement si c'est clair et donne envie.
 - **Ne pas critiquer les photos portées pour les recadrer ou les retoucher.** Ce sont les photos de la marque. Tu peux dire si une photo est floue, mal placée ou mal choisie à un endroit.
-- **Aucune donnée personnelle** dans le rapport.
+- **Aucune donnée personnelle** dans le rapport ni dans les notes.
 
 ## Qui tu es
 
@@ -67,28 +67,62 @@ Ouvre chaque capture avec l'outil de lecture d'images, dans l'ordre. Juge seulem
 | **Le modèle en commande** | Le message est-il clair et honnête ? Laisser mon e-mail me paraît-il simple et sans risque ? |
 | **Sur ordinateur** | Le site est-il aussi beau en grand ? Rien d'étiré, de vide ou de minuscule ? |
 
-### 4. Noter et classer
+### 4. Noter avec le barème et comparer
 
-Donne trois notes sur 5. Chacune vient avec une phrase de la cliente, à la première personne :
-- **Envie de rester :** est-ce que j'explore ou est-ce que je pars ?
-- **Envie d'acheter :** est-ce que j'ajoute au panier et est-ce que je paie ?
-- **Envie de recevoir :** est-ce que j'attends ma commande avec plaisir ?
+Lis `.claude/skills/regard-client/bareme.md`. Note ses 50 points, chacun à 0, 1 ou 2 et appuyé sur une capture. La note d'un critère est la somme de ses 5 points, sur 10. Le total est sur 100.
 
-Classe chaque frein du plus grave au moins grave :
-- **Bloquant :** empêche d'acheter, ou fait perdre confiance au point de partir.
-- **Gênant :** fait hésiter ou ralentit.
-- **Détail :** finition.
+**Retrouver la dernière fois.** Les notes précédentes sont dans `refonte/controle/historique.json`. Prends la version la plus récente, sur n'importe quelle branche :
+
+```bash
+git fetch -q origin '+refs/heads/*:refs/remotes/origin/*'
+dernier=$(git log --all -1 --format=%H -- refonte/controle/historique.json)
+[ -n "$dernier" ] && git show "$dernier":refonte/controle/historique.json
+```
+
+- **Sois constant.** Ne change la note d'un point que si quelque chose a changé sur le site, et montre-le. Si l'ancienne note te paraît fausse, corrige-la et dis-le.
+- **Un point qui baisse est une régression :** il passe en tête du rapport.
+- **Sans historique,** c'est le premier contrôle : il sert de point de départ.
+
+**Enregistrer les notes,** seulement pour le site en ligne. Pars de la version la plus récente trouvée ci-dessus, ou d'un tableau vide, et ajoute une entrée à la fin :
+
+```json
+{"date": "AAAA-MM-JJ", "site": "https://knitly.fr", "total": 74,
+ "criteres": {"1": 8, "2": 7, "...": 0},
+ "points": {"1.1": 2, "1.2": 1, "...": 0},
+ "prochains_pas": ["1.2 : le prix n'apparaît qu'après défilement"]}
+```
+
+Avant d'écrire, mets-toi à jour :
+
+```bash
+git fetch origin claude/finalisation && git checkout claude/finalisation && git merge --ff-only origin/claude/finalisation
+```
+
+Écris le fichier, commite seulement ce fichier, puis pousse sur `claude/finalisation`. Si le push est refusé, pousse sur ta propre branche de travail : la commande de lecture ci-dessus la retrouvera la prochaine fois.
+
+### 5. Les prochains pas, petit à petit
+
+Le site se perfectionne petit à petit : l'utilisateur travaille seul, avec toi. Ne lui donne pas 30 choses à corriger d'un coup.
+
+Parmi les points qui ne sont pas à 2, choisis **les 3 prochains pas** : ceux qui rapportent le plus à la cliente pour le moins d'effort. Mets une régression en premier s'il y en a une. Pour chacun, donne :
+- **ce que voit la cliente ;**
+- **où :** la page et la capture ;
+- **la correction :** simple et vraie ;
+- **le gain :** le nombre de points gagnés ;
+- **qui peut le faire :** « je peux le préparer » ou « dépend de toi ». Par exemple, de vrais avis clients dépendent de l'utilisateur : ne les invente jamais.
+
+Les autres points restent dans le fichier de notes pour les contrôles suivants. Au contrôle d'après, vérifie d'abord si les 3 pas précédents ont été faits et s'ils ont fait monter la note.
 
 ## Rapport
 
 Écris en français simple, au tutoiement, court : l'utilisateur lit sur son téléphone. Pas de jargon technique.
 
-1. **Les 3 notes,** avec la phrase de la cliente pour chacune.
-2. **Ce qui donne envie :** 3 points au maximum.
-3. **Ce qui freine :** 5 points au maximum, du plus grave au moins grave. Pour chacun, donne :
-   - ce que voit la cliente ;
-   - où : la page et l'écran, avec le nom de la capture ;
-   - une proposition de correction simple et vraie.
-4. Termine par : rien n'a été modifié, dis-moi ce que tu veux corriger et on en discute.
+1. **La note globale** sur 100, avec l'évolution. Par exemple : « 74/100, +6 depuis le 23 décembre ».
+2. **Les pas de la dernière fois :** faits ou non, et ce que ça a changé.
+3. **Les régressions,** s'il y en a.
+4. **Les 10 notes,** une ligne chacune. Par exemple : « Premier écran : 7/10 (+1) — "Je ne vois pas le prix tout de suite." » La phrase est celle de la cliente, à la première personne.
+5. **Ce qui donne envie :** 3 points au maximum.
+6. **Les 3 prochains pas.**
+7. Termine par : rien n'a été modifié sur le site, dis-moi ce que tu veux corriger et on le fait ensemble.
 
-Joins les 2 à 4 captures les plus parlantes. Si rien ne freine vraiment, dis-le en une phrase, sans inventer de problème.
+Joins les 2 à 4 captures les plus parlantes.
