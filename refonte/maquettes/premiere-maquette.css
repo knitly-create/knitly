@@ -1,0 +1,11 @@
+/* ============================================================
+   KNITLY — « Première maquette » (validée à l'œil le 22/12/2026, pas encore en ligne)
+   Un seul fond clair (blanc cassé) partout ; un seul gris, pour la zone 3D (fond studio de la 3D) ;
+   le noir du bandeau et du pied de page ne change pas.
+   À ajouter à la fin du <style> de refonte/site/index.html pour l'appliquer.
+   ============================================================ */
+.ouv{background:var(--papier)}
+.pastille{background:var(--pierre2)}
+#longueurs,#acheter{background:var(--papier)}
+.attention,.segment,.moment,.duo{background:var(--pierre2)}
+.rond[aria-pressed=true]{box-shadow:0 0 0 3px var(--papier),0 0 0 5px var(--encre)}
