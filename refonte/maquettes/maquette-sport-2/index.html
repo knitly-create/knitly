@@ -40,16 +40,16 @@
 
 <style>
 /* ============================================================
-   KNITLY — « Maquette sport 2 » (22/12/2026, non publiée), à partir de la maquette sport 1 validée
+   KNITLY — page d'accueil « sport » (maquette sport 2, 22/12/2026), à partir de la maquette sport 1 validée
    GAMME   six coloris montrés : Volt, Neon Rose, Ember, Klein, Cognac, Shadow (Aura et Glacial masqués, à décider)
    TENUES  toucher une photo choisit son coloris et remonte au choix : panier si en stock, sinon « Être prévenu·e »
-   IMAGES  enregistrées à côté de cette page, aux mêmes emplacements : img/sport/volt-flore.png, volt-proche.png, ember-beige.png, cognac-salle.png,
-           klein-blanc.png, rose-arc.png, rose-court-gris.png, shadow-court-beige.png ; img/marque/sticker-rose.png, sticker-noir.png, sticker-creme.png,
+   IMAGES  img/sport/volt-flore, volt-proche, ember-beige, cognac-salle, klein-blanc, rose-arc, rose-court-gris, shadow-court-beige ;
+           img/marque/sticker-rose, sticker-noir, sticker-creme : .webp affichés (même taille, allégés), .png d'origine gardés à côté ;
            logo-knitly-creme-rose.svg, logo-knitly-noir-rose.svg. Les autres images (pochette-*, etape-*, maille) et
            pricing.js, js/boutique.js, 3d/ viennent du site (refonte/site) : pour voir la page, la copier dans refonte/publication.
    IDÉE    la tenue de sport est noire, beige ou bordeaux ; la pochette est la seule touche de couleur
-   ORDRE   ouverture → choisir la vôtre → sans sac à main → la fente (3D) → les tenues → coffret → autocollants
-           → la maille → questions → pied
+   ORDRE   ouverture → choisir la vôtre → sans sac à main → la fente (3D) → les tenues → coffret (pochette 80 cm +
+           bracelet assorti + autocollants) → autocollants → la maille → questions → pied (sans grand logo)
    COULEUR fond noir ; texte craie ; une seule couleur vive : celle de la pochette choisie (et le rose Knitly en haut)
    TYPE    Instrument Sans étroite, en capitales pour les titres ; normale à 17 px pour le texte
    ============================================================ */
@@ -137,9 +137,9 @@ ul{margin:0;padding:0;list-style:none}
 .choix{margin:0 0 24px;border:0;padding:0}
 .choix legend{font-weight:600;margin-bottom:10px;padding:0}
 .segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.segment{border:2px solid transparent;background:var(--carbone);padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.segment{border:2px solid transparent;border-radius:999px;background:var(--carbone);padding:11px 12px;text-align:center;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .segment:hover{background:var(--carbone2)}
-.segment b{display:block;font-size:17px}
+.segment b{display:block;font-size:16px;white-space:nowrap}
 .segment span{display:block;font-size:14px;color:var(--gris)}
 .segment[aria-pressed=true]{border-color:var(--craie)}
 .ronds{display:grid;gap:8px}
@@ -280,9 +280,15 @@ figure.look{cursor:default}
 .coffret-texte .lead{margin:22px 0 0;max-width:34ch}
 .contenu{margin:26px 0 28px;display:grid;gap:10px}
 .contenu li{display:flex;gap:12px;align-items:baseline}
-.contenu li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teinte);flex:none;transform:translateY(-2px)}
+.contenu li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coffret);flex:none;transform:translateY(-2px)}
 .vente{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+#coffret{--coffret:#ed1d75}
 .coffret-texte .petit{margin-top:16px}
+.coffret-choix{margin-top:26px}
+.coffret-choix .groupe{margin:0 0 12px;font-size:14px;color:var(--gris)}
+.coffret-choix .groupe b{color:var(--craie);font-weight:600}
+.coffret-choix .rangee{display:flex;gap:12px}
+.coffret-choix .petit{margin:12px 0 0}
 @media(min-width:900px){
   .coffret-grille{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:center}
   .coffret-visuel{grid-column:6/13;grid-row:1;margin:0 calc(-1*var(--m) - max(0px,(100vw - 2*var(--m) - 1320px)/2)) 0 0}
@@ -344,9 +350,7 @@ figure.look{cursor:default}
 .pied{background:var(--carbone);padding-block:56px 32px}
 .pied-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;font-size:14px}
 .pied-grille p{margin:0}
-.logo-pied{margin:clamp(72px,10vw,160px) 0 clamp(28px,4vw,56px)}
-.logo-pied img{width:100%;height:auto}
-.pied .legal{margin:0;font-size:13px;color:var(--gris);max-width:none}
+.pied .legal{margin:48px 0 0;font-size:13px;color:var(--gris);max-width:none}
 .pied .legal a{color:var(--gris);text-decoration:none}
 .pied .legal a:hover,.pied .legal a:focus-visible{text-decoration:underline}
 @media(min-width:800px){.pied-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -384,7 +388,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 <main>
 <section class="ouv" id="ouverture" aria-labelledby="t-ouv">
   <div class="ouv-grille">
-    <figure class="ouv-photo"><img src="img/sport/volt-flore.png" width="1086" height="1448" alt="Une femme en tenue de sport noire marche devant un café parisien, une boisson à la main, la pochette Knitly Volt portée en bandoulière, un téléphone glissé dedans" fetchpriority="high"><span class="apercu">Volt, 80 cm · bientôt</span></figure>
+    <figure class="ouv-photo"><img src="img/sport/volt-flore.webp" width="1086" height="1448" alt="Une femme en tenue de sport noire marche devant un café parisien, une boisson à la main, la pochette Knitly Volt portée en bandoulière, un téléphone glissé dedans" fetchpriority="high"><span class="apercu" data-etiquette="volt:long">Volt, 80 cm · en commande</span></figure>
     <div class="ouv-titre g"><h1 id="t-ouv">Prête pour la&nbsp;salle.</h1></div>
     <div class="ouv-sous g">
       <p class="lead">La pochette en maille qui garde votre téléphone sur vous et réveille votre tenue de sport.</p>
@@ -397,13 +401,13 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 <section class="sec g" id="acheter" aria-labelledby="t-achat">
   <div class="in achat">
     <h2 id="t-achat" class="achat-titre" data-r>Choisir la vôtre.</h2>
-    <figure class="achat-image"><img id="img-achat" data-produit="pochette" data-alt="La pochette Knitly couleur {c}" src="img/pochette-rose.webp" width="1080" height="1350" loading="lazy" alt="La pochette Knitly couleur Neon Rose"><span class="apercu" data-apercu hidden>Aperçu · en commande</span></figure>
+    <figure class="achat-image"><img id="img-achat" data-produit="pochette" data-alt="La pochette Knitly couleur {c}" src="img/pochette-rose.webp" width="1080" height="1350" loading="lazy" alt="La pochette Knitly couleur Neon Rose"><span class="apercu" data-apercu hidden>En commande</span></figure>
     <div class="achat-panneau">
       <p class="achat-tete" data-r style="--d:80ms"><span>La pochette en maille</span><span class="prix-l" id="prix">19,90 €</span></p>
       <fieldset class="choix" data-r style="--d:140ms"><legend>Longueur</legend>
         <div class="segments" id="formats"></div>
       </fieldset>
-      <fieldset class="choix" data-r style="--d:200ms"><legend>Coloris</legend>
+      <fieldset class="choix" id="coloris" data-r style="--d:200ms"><legend>Coloris</legend>
         <div class="ronds" id="ronds"></div>
         <p class="choix-nom" id="choix-nom"></p>
       </fieldset>
@@ -435,9 +439,9 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
       <h2 id="t-salle" data-r>La poche que votre legging n'a pas.</h2>
       <p data-r style="--d:80ms">Pas de sac à main à la salle, et pas toujours de poche. Votre téléphone reste sur vous, du trajet au vestiaire, et votre tenue gagne sa touche de couleur.</p>
     </div>
-    <div class="formats">
+    <div class="formats" id="longueurs">
       <article class="format court" data-r>
-        <figure class="format-photo"><img src="img/sport/rose-court-gris.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport grise, une bouteille d'eau à la main, tient par sa boucle la pochette Knitly Neon Rose 40 cm, un téléphone glissé dedans"><span class="apercu">Neon Rose, 40 cm · en stock</span></figure>
+        <figure class="format-photo"><img src="img/sport/rose-court-gris.webp" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport grise, une bouteille d'eau à la main, tient par sa boucle la pochette Knitly Neon Rose 40 cm, un téléphone glissé dedans"><span class="apercu" data-etiquette="neon_rose:court">Neon Rose, 40 cm · en stock</span></figure>
         <h3>40 cm <span>19,90 €</span></h3>
         <p class="usage">À la main, au poignet, ou accrochée au sac de sport par sa boucle.</p>
         <p class="garde">Ce n'est pas une bandoulière.</p>
@@ -445,7 +449,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
         <a class="bouton" href="#acheter" data-format="court">Choisir le 40 cm</a>
       </article>
       <article class="format long" data-r style="--d:120ms">
-        <figure class="format-photo"><img src="img/sport/cognac-salle.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport bordeaux sort d'une salle de sport, son sac à la main, la pochette Knitly Cognac en bandoulière, un téléphone glissé dedans"><span class="apercu">Cognac, 80 cm · en commande</span></figure>
+        <figure class="format-photo"><img src="img/sport/cognac-salle.webp" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport bordeaux sort d'une salle de sport, son sac à la main, la pochette Knitly Cognac en bandoulière, un téléphone glissé dedans"><span class="apercu" data-etiquette="cognac:long">Cognac, 80 cm · en commande</span></figure>
         <h3>80 cm <span>27,90 €</span></h3>
         <p class="usage">En bandoulière : les mains restent libres pour la bouteille et le sac.</p>
         <p class="garde">La maille s'allonge un peu sous le poids du téléphone.</p>
@@ -505,11 +509,11 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
       <p id="col-texte" data-r style="--d:80ms">Neon Rose et Volt sont disponibles en 40 cm. Les autres coloris et le 80 cm sont en commande : laissez votre e-mail, nous vous écrivons dès leur arrivée.</p>
     </div>
     <div class="mur">
-      <button class="look grand" type="button" data-coloris="ember" style="--c:#e8501a" data-r><span class="cadre"><img src="img/sport/ember-beige.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport beige, un sac de sport à la main, la pochette Ember en bandoulière"></span><span class="look-l"><b>Ember</b>80 cm · en commande</span></button>
-      <button class="look" type="button" data-coloris="neon_rose" style="--c:#ed1d75" data-r><span class="cadre recadre"><img src="img/sport/rose-arc.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport noire marche sur une avenue parisienne, l'Arc de Triomphe au loin, la pochette Neon Rose en bandoulière"></span><span class="look-l"><b>Neon Rose</b>80 cm · bientôt</span></button>
-      <button class="look" type="button" data-coloris="shadow" style="--c:#1a1a1a" data-r><span class="cadre"><img src="img/sport/shadow-court-beige.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport beige sort d'un studio de sport, un tapis roulé sous le bras et une boisson à la main, la pochette Shadow 40 cm tenue à la main"></span><span class="look-l"><b>Shadow</b>40 cm · en commande</span></button> <!-- taste-skill-ignore : « Shadow » est le nom d'un coloris -->
-      <button class="look" type="button" data-coloris="klein" style="--c:#1a3bff" data-r><span class="cadre"><img src="img/sport/klein-blanc.png" width="1024" height="1536" loading="lazy" alt="Une femme en combinaison de sport blanche devant une terrasse, la pochette Klein en bandoulière"></span><span class="look-l"><b>Klein</b>80 cm · en commande</span></button>
-      <button class="look" type="button" data-coloris="volt" style="--c:#dde600" data-r><span class="cadre"><img src="img/sport/volt-proche.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport noire, une boisson à la main, la pochette Volt en bandoulière"></span><span class="look-l"><b>Volt</b>80 cm · bientôt</span></button>
+      <button class="look grand" type="button" data-coloris="ember" style="--c:#e8501a" data-r><span class="cadre"><img src="img/sport/ember-beige.webp" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport beige, un sac de sport à la main, la pochette Ember en bandoulière"></span><span class="look-l" data-etiquette="ember:long"><b>Ember</b><span>80 cm · en commande</span></span></button>
+      <button class="look" type="button" data-coloris="neon_rose" style="--c:#ed1d75" data-r><span class="cadre recadre"><img src="img/sport/rose-arc.webp" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport noire marche sur une avenue parisienne, l'Arc de Triomphe au loin, la pochette Neon Rose en bandoulière"></span><span class="look-l" data-etiquette="neon_rose:long"><b>Neon Rose</b><span>80 cm · en commande</span></span></button>
+      <button class="look" type="button" data-coloris="shadow" style="--c:#1a1a1a" data-r><span class="cadre"><img src="img/sport/shadow-court-beige.webp" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport beige sort d'un studio de sport, un tapis roulé sous le bras et une boisson à la main, la pochette Shadow 40 cm tenue à la main"></span><span class="look-l" data-etiquette="shadow:court"><b>Shadow</b><span>40 cm · en commande</span></span></button> <!-- taste-skill-ignore : « Shadow » est le nom d'un coloris -->
+      <button class="look" type="button" data-coloris="klein" style="--c:#1a3bff" data-r><span class="cadre"><img src="img/sport/klein-blanc.webp" width="1024" height="1536" loading="lazy" alt="Une femme en combinaison de sport blanche devant une terrasse, la pochette Klein en bandoulière"></span><span class="look-l" data-etiquette="klein:long"><b>Klein</b><span>80 cm · en commande</span></span></button>
+      <button class="look" type="button" data-coloris="volt" style="--c:#dde600" data-r><span class="cadre"><img src="img/sport/volt-proche.webp" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport noire, une boisson à la main, la pochette Volt en bandoulière"></span><span class="look-l" data-etiquette="volt:long"><b>Volt</b><span>80 cm · en commande</span></span></button>
     </div>
   </div>
 </section>
@@ -517,44 +521,42 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 <section class="sec g" id="coffret" aria-labelledby="t-coffret" style="padding-top:0">
   <div class="in coffret-grille">
     <figure class="coffret-visuel" data-r>
-      <svg viewBox="0 0 800 600" role="img" aria-label="Le coffret ouvert : une pochette, une gourde, un bracelet en maille et trois autocollants">
+      <svg viewBox="0 0 800 600" role="img" aria-label="Le coffret ouvert : une pochette 80 cm, un bracelet en maille de la même couleur et trois autocollants">
         <defs>
           <pattern id="cotes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".2"/></pattern>
         </defs>
         <rect x="48" y="44" width="704" height="512" fill="#24231f"/>
-        <g transform="translate(120 96) rotate(-6)">
-          <rect width="96" height="420" rx="16" style="fill:var(--teinte)"/>
-          <rect width="96" height="420" rx="16" fill="url(#cotes)"/>
-          <ellipse cx="48" cy="170" rx="13" ry="78" fill="#000" opacity=".45"/>
+        <g transform="translate(140 92) rotate(-6)">
+          <rect width="96" height="430" rx="16" style="fill:var(--coffret)"/>
+          <rect width="96" height="430" rx="16" fill="url(#cotes)"/>
+          <ellipse cx="48" cy="175" rx="13" ry="80" fill="#000" opacity=".45"/>
         </g>
-        <g transform="translate(286 92)">
-          <rect x="40" y="0" width="70" height="56" rx="10" fill="#0d0d0c"/>
-          <rect x="30" y="50" width="90" height="26" rx="6" fill="#3b3a35"/>
-          <rect x="0" y="70" width="150" height="350" rx="34" fill="#f2f1ed"/>
-          <image href="img/marque/logo-knitly-noir-rose.svg" x="-55" y="214" width="260" height="122" transform="rotate(-90 75 275)"/>
+        <g transform="translate(520 405)">
+          <circle r="100" fill="none" stroke-width="34" style="stroke:var(--coffret)"/>
+          <circle r="100" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="34" stroke-dasharray="4 6"/>
+          <rect x="-34" y="82" width="68" height="40" rx="6" fill="#f2f1ed"/>
+          <image href="img/marque/logo-knitly-noir-rose.svg" x="-28" y="88" width="56" height="27"/>
         </g>
-        <g transform="translate(560 380)">
-          <circle r="86" fill="none" stroke-width="30" style="stroke:var(--teinte)"/>
-          <circle r="86" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="30" stroke-dasharray="4 6"/>
-          <rect x="-34" y="66" width="68" height="40" rx="6" fill="#f2f1ed"/>
-          <image href="img/marque/logo-knitly-noir-rose.svg" x="-28" y="72" width="56" height="27"/>
-        </g>
-        <image href="img/marque/sticker-rose.png" x="478" y="84" width="150" height="150" transform="rotate(-10 553 159)"/>
-        <image href="img/marque/sticker-noir.png" x="598" y="110" width="128" height="128" transform="rotate(8 662 174)"/>
-        <image href="img/marque/sticker-creme.png" x="520" y="210" width="110" height="110" transform="rotate(-3 575 265)"/>
+        <image href="img/marque/sticker-rose.webp" x="300" y="84" width="150" height="150" transform="rotate(-10 375 159)"/>
+        <image href="img/marque/sticker-noir.webp" x="478" y="100" width="128" height="128" transform="rotate(8 542 164)"/>
+        <image href="img/marque/sticker-creme.webp" x="626" y="116" width="104" height="104" transform="rotate(-3 678 168)"/>
       </svg>
       <span class="apercu">Visuel d'exemple</span>
     </figure>
     <div class="coffret-texte">
       <h2 id="t-coffret" data-r>Le coffret.</h2>
-      <p class="lead" data-r style="--d:80ms">Une pochette, une gourde, un bracelet en maille et des autocollants, dans une seule boîte.</p>
-      <ul class="contenu" data-r style="--d:120ms">
-        <li>Une pochette 40 cm, coloris au choix</li>
-        <li>Une gourde Knitly</li>
-        <li>Un bracelet en maille Knitly</li>
-        <li>Trois autocollants ronds</li>
+      <p class="lead" data-r style="--d:80ms">Une pochette 80 cm, un bracelet en maille de la même couleur et les trois autocollants, dans une seule boîte.</p>
+      <div class="coffret-choix" data-r style="--d:120ms">
+        <p class="groupe">Couleur de la pochette : <b id="coffret-nom">Neon Rose</b></p>
+        <div class="rangee" id="coffret-ronds"></div>
+        <p class="petit">Le bracelet est assorti à votre pochette.</p>
+      </div>
+      <ul class="contenu" data-r style="--d:160ms">
+        <li>Une pochette 80 cm : Volt, Neon Rose ou Ember</li>
+        <li>Un bracelet en maille, de la même couleur</li>
+        <li>Les trois autocollants ronds</li>
       </ul>
-      <div class="vente" data-r style="--d:160ms"><p class="prix-l">44,90 €</p><button class="bouton" type="button" disabled>Bientôt disponible</button></div>
+      <div class="vente" data-r style="--d:200ms"><p class="prix-l">44,90 €</p><button class="bouton" type="button" disabled>Bientôt disponible</button></div>
       <p class="petit">Prix d'exemple : le coffret n'est pas encore en vente.</p>
     </div>
   </div>
@@ -564,13 +566,13 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
   <div class="in">
     <div class="tete">
       <h2 id="t-auto" data-r>Les autocollants.</h2>
-      <p data-r style="--d:80ms">Le logo Knitly, pour la gourde, l'ordinateur ou le casier de la salle.</p>
+      <p data-r style="--d:80ms">Le logo Knitly, à coller sur votre bouteille, votre ordinateur ou votre casier de salle.</p>
     </div>
     <ul class="stickers">
-      <li data-r><figure class="tuile"><img src="img/marque/sticker-rose.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond rose, logo Knitly"></figure><p class="nom">Rond, rose</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
-      <li data-r style="--d:60ms"><figure class="tuile"><img src="img/marque/sticker-noir.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond noir, logo Knitly"></figure><p class="nom">Rond, noir</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
-      <li data-r style="--d:120ms"><figure class="tuile"><img src="img/marque/sticker-creme.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond crème, logo Knitly"></figure><p class="nom">Rond, crème</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
-      <li data-r style="--d:180ms"><figure class="tuile trio"><img src="img/marque/sticker-rose.png" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-noir.png" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-creme.png" width="2000" height="2000" loading="lazy" alt="Les trois autocollants ronds Knitly : rose, noir et crème"></figure><p class="nom">Les trois</p><p class="ligne"><b>6,90 €</b><span>Bientôt</span></p></li>
+      <li data-r><figure class="tuile"><img src="img/marque/sticker-rose.webp" width="2000" height="2000" loading="lazy" alt="Autocollant rond rose, logo Knitly"></figure><p class="nom">Rond, rose</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:60ms"><figure class="tuile"><img src="img/marque/sticker-noir.webp" width="2000" height="2000" loading="lazy" alt="Autocollant rond noir, logo Knitly"></figure><p class="nom">Rond, noir</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:120ms"><figure class="tuile"><img src="img/marque/sticker-creme.webp" width="2000" height="2000" loading="lazy" alt="Autocollant rond crème, logo Knitly"></figure><p class="nom">Rond, crème</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:180ms"><figure class="tuile trio"><img src="img/marque/sticker-rose.webp" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-noir.webp" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-creme.webp" width="2000" height="2000" loading="lazy" alt="Les trois autocollants ronds Knitly : rose, noir et crème"></figure><p class="nom">Les trois</p><p class="ligne"><b>6,90 €</b><span>Bientôt</span></p></li>
     </ul>
     <p class="petit stickers-note">Prix d'exemple : les autocollants ne sont pas encore en vente.</p>
   </div>
@@ -611,7 +613,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
         </dl>
       </details>
       <details><summary>La couture est-elle un défaut ?</summary><p>Non. La bande est fermée par une seule couture droite, sur sa partie haute, dans une zone qui ne porte pas l'essentiel du poids du téléphone. Elle fait partie de la fabrication.</p></details>
-      <details><summary>Quand arrivent les autres coloris et le 80 cm ?</summary><p>Ils sont en commande et arrivent prochainement. Vous pouvez déjà voir chaque coloris en aperçu : laissez votre e-mail sur celui qui vous plaît, nous vous écrivons dès qu'il est disponible. Pendant les fêtes, les délais peuvent s'allonger.</p></details>
+      <details><summary>Quand arrivent les autres coloris et le 80 cm ?</summary><p>Ils sont en commande et arrivent prochainement. Laissez votre e-mail sur le coloris qui vous plaît : nous vous écrivons dès qu'il est disponible. Pendant les fêtes, les délais peuvent s'allonger.</p></details>
       <details id="faq-offre"><summary>Comment fonctionne l'offre de bienvenue ?</summary><p>En vous inscrivant avec votre e-mail, vous recevez 5 € de réduction sur votre première commande, à partir de 19,90 € d'achat.</p></details>
       <details><summary>Livraison, retours et paiement</summary><p>Chaque pochette est emballée à la main, avec soin. Livraison 4,99 € en France, Belgique, Suisse, Luxembourg et Monaco, en 5 à 6 jours ouvrés. Offerte avec deux pochettes différentes. Retours acceptés sous 14 jours. Paiement sécurisé par Stripe : carte bancaire, Apple Pay ou Google Pay.</p></details>
     </div>
@@ -627,7 +629,6 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
       <p><a href="https://www.instagram.com/studio_knitly/">Instagram</a></p>
       <p><a href="livraison-retours.html">Livraison et retours</a></p>
     </div>
-    <p class="logo-pied" aria-hidden="true"><img src="img/marque/logo-knitly-creme-rose.svg" width="1400" height="656" alt=""></p>
     <p class="legal">© 2026 Knitly · <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a id="confidentialite" href="confidentialite.html">Confidentialité</a></p>
   </div>
 </footer>
@@ -677,14 +678,14 @@ function teinte(id) {
 function achat() {
   $('#formats').innerHTML = Object.entries(FORMATS).map(([k, f]) => {
     const n = COLORIS.filter((c) => dispo(c, k)).length;
-    return '<button type="button" class="segment" data-f="' + k + '" aria-pressed="' + (k === etat.format) + '"><b>' + f.mot + ', ' + f.nom + '</b><span>' + euros(f.prix) + ' · ' + (n ? 'disponible' : 'en commande') + '</span></button>';
+    return '<button type="button" class="segment" data-f="' + k + '" aria-pressed="' + (k === etat.format) + '"><b>' + f.nom + ' · ' + euros(f.prix) + '</b><span>' + (n ? 'Disponible' : 'En commande') + '</span></button>';
   }).join('');
   const rond = (c) => '<button type="button" class="rond" data-id="' + c.id + '" aria-pressed="' + (c.id === etat.coloris) + '" aria-label="' + c.nom + (dispo(c, etat.format) ? '' : ', en commande') + '" style="--c:' + c.hex + '"></button>';
   const oui = COLORIS.filter((c) => dispo(c, etat.format)), non = COLORIS.filter((c) => !dispo(c, etat.format));
   $('#ronds').innerHTML = (oui.length ? '<p class="groupe">Disponibles</p><div class="rangee">' + oui.map(rond).join('') + '</div>' : '')
     + (non.length ? '<p class="groupe">En commande</p><div class="rangee">' + non.map(rond).join('') + '</div>' : '');
   const c = trouver(etat.coloris), f = FORMATS[etat.format], ok = dispo(c, etat.format);
-  $('#choix-nom').textContent = ok ? c.nom : c.nom + ' en ' + f.nom + ' : aperçu, pas encore disponible.';
+  $('#choix-nom').textContent = ok ? c.nom : c.nom + ' en ' + f.nom + ' : pas encore disponible.';
   $('#prix').textContent = euros(f.prix);
   const e = $('#etat'); e.className = 'etat ' + (ok ? 'oui' : 'non');
   e.textContent = ok ? 'En stock, livraison en 5 à 6 jours ouvrés' : 'En commande, arrive prochainement';
@@ -724,7 +725,28 @@ function textesStock() {
     : (n > 1 ? 'Disponibles' : 'Disponible') + ' aujourd\'hui : ' + libres.map((c) => c.nom + ' en ' + et(Object.keys(FORMATS).filter((k) => dispo(c, k)).map((k) => FORMATS[k].nom))).join(', ') + '.'
       + (reste ? ' Les autres sont en commande : laissez votre e-mail, nous vous écrivons dès leur arrivée.' : '');
 }
-addEventListener('knitly:stock', () => { achat(); textesStock(); });
+// étiquettes des photos : « en stock » seulement quand le stock le confirme
+function etiquettes() {
+  for (const s of $$('[data-etiquette]')) {
+    const [id, k] = s.dataset.etiquette.split(':'), c = trouver(id), f = FORMATS[k];
+    const t = f.nom + ' · ' + (dispo(c, k) ? 'en stock' : 'en commande');
+    if (s.classList.contains('look-l')) s.querySelector('span').textContent = t;
+    else s.textContent = c.nom + ', ' + t;
+  }
+}
+addEventListener('knitly:stock', () => { achat(); textesStock(); etiquettes(); });
+
+// coffret : pochette 80 cm en Volt, Neon Rose ou Ember ; le bracelet est de la même couleur
+function coffret(id) {
+  const c = trouver(id);
+  $('#coffret').style.setProperty('--coffret', c.hex);
+  $('#coffret-nom').textContent = c.nom;
+  for (const b of $$('#coffret-ronds .rond')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  $('#coffret svg').setAttribute('aria-label', 'Le coffret ouvert : une pochette 80 cm ' + c.nom + ', un bracelet en maille ' + c.nom + ' et trois autocollants');
+}
+$('#coffret-ronds').innerHTML = ['volt', 'neon_rose', 'ember'].map(trouver).map((c) => '<button type="button" class="rond" data-id="' + c.id + '" aria-pressed="false" aria-label="' + c.nom + '" style="--c:' + c.hex + '"></button>').join('');
+$('#coffret-ronds').addEventListener('click', (e) => { const b = e.target.closest('.rond'); if (b) coffret(b.dataset.id); });
+coffret('neon_rose');
 
 // intention d'achat : l'offre de bienvenue s'affiche ici, pas en fenêtre à l'arrivée
 $('#ajouter').addEventListener('click', () => {
