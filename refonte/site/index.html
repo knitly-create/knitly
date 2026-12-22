@@ -129,9 +129,11 @@ body.sans-notes .note{display:none}
 .vue3d.prete iframe{opacity:1}
 .vue3d.prete img{opacity:0}
 .libre .vue3d iframe{pointer-events:auto}
-.legendes{position:relative;padding:18px max(5vw,20px) 22px;background:var(--pierre);min-height:178px}
-.legende{position:absolute;inset:18px max(5vw,20px) auto;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
-.legende.on{opacity:1;transform:none;position:relative;inset:auto}
+/* les trois légendes occupent la même case : la zone garde la hauteur de la plus longue, la 3D au-dessus ne change jamais de taille */
+.legendes{position:relative;padding:18px max(5vw,20px) 22px;background:var(--pierre);min-height:178px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.legende{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.legende.on{opacity:1;transform:none}
+.legendes .progression{grid-area:2/1}
 .legende h2{font-size:clamp(30px,3.6vw,52px);max-width:18ch}
 .legende p{margin-top:10px;font-size:16px;color:var(--gris);max-width:44ch}
 .outils{position:absolute;top:14px;right:max(5vw,20px);left:max(5vw,20px);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:3;pointer-events:none}
@@ -153,8 +155,7 @@ body.sans-notes .note{display:none}
 @media(min-width:900px){
   .scene{grid-template-rows:1fr;grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
   .vue3d{grid-column:2;grid-row:1}
-  .legendes{grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;padding:40px 32px 40px max(5vw,20px)}
-  .legende{inset:auto max(5vw,20px)}
+  .legendes{grid-column:1;grid-row:1;align-content:center;padding:40px 32px 40px max(5vw,20px)}
   .outils{left:calc(33.33% + 20px)}
 }
 
@@ -789,8 +790,8 @@ function charger3D() {
 addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || e.data.knit !== 1) return;
   const d = e.data;
-  if (typeof d.charge === 'number' && !iframe.pret) $('#charge').textContent = 'Chargement de la 3D, ' + Math.round(d.charge * 100) + ' %';
-  if (d.pret) { iframe.pret = true; vue.classList.add('prete'); $('#charge').textContent = '3D'; $('#manip').hidden = false; envoyer({ teinte: trouver(etat.teinte).t3d, p, mode: 'defile' }); }
+  if (typeof d.charge === 'number' && !iframe.pret) $('#charge').textContent = 'Chargement de la 3D, ' + Math.round(Math.min(99, d.charge)) + ' %';   // la 3D envoie déjà un pourcentage
+  if (d.pret) { iframe.pret = true; vue.classList.add('prete'); $('#charge').textContent = '3D'; $('#manip').hidden = false; envoyer({ teinte: trouver(etat.teinte).t3d, p, mode: 'defile', actif: iframe.visible !== false }); }
   if (d.complet) $('#charge').textContent = '3D';
   if (d.erreur) { $('#charge').textContent = 'Images fixes'; vue.classList.remove('prete'); }
 });
@@ -805,9 +806,12 @@ const webgl = (() => { try { const c = document.createElement('canvas'); return 
 if (reduit || !webgl) fixe();
 else {
   const io = new IntersectionObserver((es) => {
-    for (const en of es) { if (en.isIntersecting) charger3D(); envoyer({ actif: en.isIntersecting }); }
+    for (const en of es) { iframe.visible = en.isIntersecting; if (en.isIntersecting) charger3D(); envoyer({ actif: en.isIntersecting }); }
   }, { rootMargin: '120% 0px 120% 0px' });
   io.observe(sec);
+  // la 3D se télécharge dès que la page est affichée : elle est prête quand la visiteuse arrive à la fente
+  const tot = () => setTimeout(charger3D, 400);
+  if (document.readyState === 'complete') tot(); else addEventListener('load', tot, { once: true });
 }
 
 // démarrage

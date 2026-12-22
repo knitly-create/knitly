@@ -306,8 +306,13 @@ function matiereSol(st) {
 // ------------------------------------------------------------------ caméra : orbite amortie, zoom vers le point visé, deux modes
 const rig = { cible: new THREE.Vector3(), th: 0, ph: 1, d: 0.5 }, cur = { cible: new THREE.Vector3(), th: 0, ph: 1, d: 0.5 };
 const LIM = { phMin: 0.06, phMax: 1.42, dMin: 0.055, dMax: 1.3 };
+let enPortrait = null;
 function vue(nom, sc, immediat) {
-  const portrait = camera.aspect < 0.9;
+  // portrait ou paysage, avec une marge : un petit changement de taille ne fait jamais basculer l'angle de vue
+  if (enPortrait === null) enPortrait = camera.aspect < 0.9;
+  else if (enPortrait && camera.aspect > 0.97) enPortrait = false;
+  else if (!enPortrait && camera.aspect < 0.83) enPortrait = true;
+  const portrait = enPortrait;
   let pos, cible;
   if (nom === 'ensemble' || !sc.vues[nom]) {
     const v = sc.vues.heros; pos = B(...v.pos); cible = B(...v.cible); focaleMm = v.focale;
@@ -675,7 +680,7 @@ async function demarrer() {
   const sc = await (await fetch('scene.json')).json();
   etape('scene.json');
   NF = sc.images; poses = sc.telephone.poses;
-  charge.total = sc.morceaux.reduce((s, m) => s + m.octets, 0) + 260000 + 20000 + 175000 + 2200000;
+  charge.total = sc.morceaux[0].octets + 255000 + 20000 + 168000 + 305000;   // première image : morceau 0, topologie, relief, téléphone, cartes du tricot
   taille(); vue('ensemble', sc, true);
   if (FLOTTANT) installerChaine();
   const dl_ = studio(sc.studio); dl = dl_;
@@ -690,11 +695,11 @@ async function demarrer() {
 
   // cartes du tricot, topologie, relief écrasé, téléphone : en parallèle
   const tl = new THREE.TextureLoader();
-  const tex = (u) => new Promise((ok, ko) => tl.load(u, (t) => { prog(1100000); ok(t); }, undefined, ko));
+  const tex = (u, n) => new Promise((ok, ko) => tl.load(u, (t) => { prog(n); ok(t); }, undefined, ko));
   // premier morceau de l'animation demandé en même temps (il faut aussi pour la première image)
   const m0 = sc.morceaux[0], p0 = telecharger(m0.fichier, prog);
   const [tN, tD, topoB, ecrB, telB] = await Promise.all([
-    tex('tricot_normale.webp'), tex('tricot_donnees.webp'),
+    tex('tricot_normale.webp', 205000), tex('tricot_donnees.webp', 100000),
     telecharger('topo.png', prog), telecharger('ecrase.png', prog), telecharger('telephone.png', prog)]);
   etape('textures et téléphone reçus');
   for (const t of [tN, tD]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = rendu.capabilities.getMaxAnisotropy(); }
@@ -1059,7 +1064,7 @@ function installerInterface() {
   // la barre d'adresse mobile change la hauteur visible sans changer la toile (grand viewport) : on ne recadre que la zone
   window.addEventListener('resize', () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (w !== taille.w || h !== taille.h) { const e = aLEnsemble(); taille.w = w; taille.h = h; taille(); if (e && SC) vue('ensemble', SC, true); } else { mesurerZone(h); decalerCadre(); demande(); }
+    if (w !== taille.w || h !== taille.h) { const e = aLEnsemble(); taille.w = w; taille.h = h; taille(); if (e && SC) vue('ensemble', SC, false); } else { mesurerZone(h); decalerCadre(); demande(); }
   });
   window.addEventListener('scroll', lireDefilement, { passive: true });
   $('#mode').addEventListener('click', () => changerMode(mode === 'libre' ? 'defile' : 'libre'));
