@@ -1,0 +1,9 @@
+SITE EN LIGNE SUR KNITLY.FR LE 22/12/2026 (avant la version noire)
+
+C'est la copie exacte de ce qui a été mis en ligne sur Netlify
+le 22/12/2026 à 06 h 21 (mise en ligne n° 6b2a16c38e6556ba1b81c3f2).
+
+Pour revenir à cette version :
+- le plus simple : sur Netlify, onglet « Deploys », ouvrir la mise en ligne
+  du 22/12 à 06 h 21 et cliquer « Publish deploy » ;
+- sinon : remettre ce dossier en ligne tel quel sur le projet studio-knitly.

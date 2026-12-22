@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Expédier une commande — Knitly (interne)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site-v2.css">
+<link rel="stylesheet" href="funnel-v4.css">
+<link rel="stylesheet" href="legal.css">
+<style>
+.ex-card{background:var(--bg-2);border:1px solid var(--line-2);border-radius:22px;padding:26px;margin:0 0 16px;}
+.ex-f{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;}
+.ex-f label{font-size:12px;font-weight:500;color:var(--ink-soft);}
+.ex-f input,.ex-f select{font:inherit;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;}
+.ex-row{display:flex;gap:10px;flex-wrap:wrap;}
+.ex-row .btn{flex:1 1 180px;min-height:48px;}
+.ex-msg{font-size:14px;line-height:1.55;margin:12px 0 0;}
+.ex-msg.err{color:#b3261e;}
+.ex-msg.ok{color:#2f6b3f;}
+.ex-sum{font-size:15px;line-height:1.6;}
+.ex-sum dt{color:var(--ink-soft);font-size:12px;margin-top:10px;}
+.ex-sum dd{margin:0;}
+</style>
+</head>
+<body>
+<nav class="fn-nav"><div class="container fn-nav-inner"><a class="fn-logo" href="index.html"><span class="dot"></span>Knit<span class="ly">ly</span></a><div class="fn-nav-right"><span class="fn-secure"><span class="dot"></span>Outil interne</span></div></div></nav>
+<main class="lg-main">
+  <div class="container lg-wrap" style="max-width:560px;">
+    <div class="lg-head"><p class="eyebrow">Réservé au studio</p><h1>Expédier <em>une commande.</em></h1></div>
+    <p class="lg-meta">Saisissez le n° de commande (dans l'email « Nouvelle commande ») puis le n° de suivi du transporteur. Le client reçoit son email de suivi.</p>
+    <div class="ex-card">
+      <div class="ex-f"><label for="ex-key">Clé administrateur (ADMIN_KEY)</label><input type="password" id="ex-key" autocomplete="current-password"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-soft);margin:-4px 0 14px;"><input type="checkbox" id="ex-remember"> Mémoriser sur cet appareil</label>
+      <div class="ex-f"><label for="ex-order">N° de commande</label><input type="text" id="ex-order" placeholder="KN-XXXXXXXX" autocapitalize="characters" autocomplete="off"></div>
+      <div class="ex-row"><button class="btn btn-light" id="ex-lookup" type="button">Vérifier la commande</button></div>
+      <p class="ex-msg" id="ex-msg1"></p>
+    </div>
+    <div class="ex-card" id="ex-step2" hidden>
+      <dl class="ex-sum" id="ex-sum"></dl>
+      <div class="ex-f" style="margin-top:16px;"><label for="ex-carrier">Transporteur</label><select id="ex-carrier"><option value="colissimo">Colissimo</option><option value="chronopost">Chronopost</option><option value="autre">Autre (sans lien de suivi)</option></select></div>
+      <div class="ex-f"><label for="ex-tracking">N° de suivi (tel qu'imprimé sur le bordereau)</label><input type="text" id="ex-tracking" autocapitalize="characters" autocomplete="off"></div>
+      <div class="ex-row"><button class="btn btn-dark" id="ex-send" type="button">Envoyer l'email d'expédition</button></div>
+      <p class="ex-msg" id="ex-msg2"></p>
+    </div>
+    <p><a href="diagnostic.html">Diagnostic de configuration →</a></p>
+  </div>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var K = 'knitly-admin-key';
+  try { var saved = localStorage.getItem(K); if (saved){ $('ex-key').value = saved; $('ex-remember').checked = true; } } catch(_){}
+  function msg(el, text, kind){ el.textContent = text; el.className = 'ex-msg ' + (kind || ''); }
+  function call(payload){
+    var key = $('ex-key').value.trim();
+    try { if ($('ex-remember').checked) localStorage.setItem(K, key); else localStorage.removeItem(K); } catch(_){}
+    return fetch('/.netlify/functions/ship-notify', { method:'POST', headers:{ 'Content-Type':'application/json', 'x-knitly-admin': key }, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); });
+  }
+  function row(dt, dd){ var a = document.createElement('dt'); a.textContent = dt; var b = document.createElement('dd'); b.textContent = dd; $('ex-sum').append(a, b); }
+  $('ex-lookup').onclick = function(){
+    var btn = this; btn.disabled = true; msg($('ex-msg1'), 'Recherche…'); $('ex-step2').hidden = true;
+    call({ action:'lookup', order: $('ex-order').value }).then(function(r){
+      btn.disabled = false;
+      if (!r.ok){ msg($('ex-msg1'), r.d.error || 'Erreur', 'err'); return; }
+      var s = r.d; $('ex-sum').innerHTML = '';
+      row('Commande', s.order); row('Paiement', s.status === 'succeeded' ? 'Confirmé ✓' : s.status + ' — NE PAS EXPÉDIER');
+      row('Articles', (s.items || []).join(' · ')); row('Destinataire', s.name + (s.phone ? ' · ' + s.phone : ''));
+      row('Adresse', s.address); row('Email client', s.email || '—');
+      if (s.shipped) row('Déjà expédié', s.shipped.carrier + ' ' + s.shipped.tracking + ' (' + s.shipped.at + ')');
+      msg($('ex-msg1'), ''); $('ex-step2').hidden = false; msg($('ex-msg2'), '');
+    }).catch(function(){ btn.disabled = false; msg($('ex-msg1'), 'Réseau indisponible', 'err'); });
+  };
+  $('ex-send').onclick = function(){
+    var btn = this;
+    if (!confirm('Envoyer l\'email de suivi au client ?')) return;
+    btn.disabled = true; msg($('ex-msg2'), 'Envoi…');
+    call({ action:'send', order: $('ex-order').value, carrier: $('ex-carrier').value, tracking: $('ex-tracking').value }).then(function(r){
+      btn.disabled = false;
+      msg($('ex-msg2'), r.ok ? 'Email envoyé ✓ (' + r.d.order + ' · ' + r.d.tracking + ')' : (r.d.error || 'Erreur'), r.ok ? 'ok' : 'err');
+    }).catch(function(){ btn.disabled = false; msg($('ex-msg2'), 'Réseau indisponible', 'err'); });
+  };
+})();
+</script>
+</body>
+</html>
