@@ -10,15 +10,16 @@
 // ============================================================
 (function (g) {
   const N = { ton: 'neutre', expo: 0.78, blanc: 0.1 };
+  // mult : multiplicateurs de la 3D, recalés pour le tricot en côtes (sillons plus creux) : même luminosité qu'avant
   const COLORIS = [
     { id: 'neon_rose', nom: 'Neon Rose', hex: '#ed3574', fic: 'rose', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'ff3a9d', mult: [1.9, 1.9, 1.9] } },   // 3D : rose flashy des vraies pochettes
-    { id: 'volt', nom: 'Volt', hex: '#dde600', fic: 'jaune', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'e6f000', mult: [1.65, 1.58, 0] } },
-    { id: 'ember', nom: 'Ember', hex: '#e8501a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: 'e8501a', mult: [1.6, 1.6, 1.6] } },
-    { id: 'klein', nom: 'Klein', hex: '#1a3bff', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a3bff', mult: [1.6, 1.6, 1.6] } },
-    { id: 'aura', nom: 'Aura', hex: '#7b2abd', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '7b2abd', mult: [1.6, 1.6, 1.6] } },
-    { id: 'cognac', nom: 'Cognac', hex: '#7a3b28', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '7a3b28', mult: [1.7, 1.7, 1.7] } },
-    { id: 'shadow', nom: 'Shadow', hex: '#1a1a1a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a1a1a', mult: [2.6, 2.6, 2.6], blanc: 0.4 } },
-    { id: 'glacial', nom: 'Glacial', hex: '#009db5', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '009db5', mult: [1.6, 1.6, 1.6] } },
+    { id: 'volt', nom: 'Volt', hex: '#dde600', fic: 'jaune', stock: { court: 3, long: 0 }, t3d: { ...N, hex: 'e6f000', mult: [2.48, 2.37, 0] } },
+    { id: 'ember', nom: 'Ember', hex: '#e8501a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: 'e8501a', mult: [2.4, 2.4, 2.4] } },
+    { id: 'klein', nom: 'Klein', hex: '#1a3bff', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a3bff', mult: [2.4, 2.4, 2.4] } },
+    { id: 'aura', nom: 'Aura', hex: '#7b2abd', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '7b2abd', mult: [2.4, 2.4, 2.4] } },
+    { id: 'cognac', nom: 'Cognac', hex: '#7a3b28', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '7a3b28', mult: [2.55, 2.55, 2.55] } },
+    { id: 'shadow', nom: 'Shadow', hex: '#1a1a1a', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '1a1a1a', mult: [7.3, 7.3, 7.3], blanc: 0.4 } },
+    { id: 'glacial', nom: 'Glacial', hex: '#009db5', stock: { court: 0, long: 0 }, t3d: { ...N, hex: '009db5', mult: [2.4, 2.4, 2.4] } },
   ];
   // « long » dans l'interface = « grand » côté serveur de paiement (identifiants existants)
   const FORMATS = { court: { nom: '40 cm', mot: 'Court', prix: 1990, serveur: 'court' }, long: { nom: '80 cm', mot: 'Long', prix: 2790, serveur: 'grand' } };
