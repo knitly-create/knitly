@@ -41,7 +41,8 @@
 <style>
 /* ============================================================
    KNITLY — « Maquette sport 2 » (22/12/2026, non publiée), à partir de la maquette sport 1 validée
-   GAMME   cinq coloris montrés : Volt, Neon Rose, Ember, Cognac, Shadow (Klein, Aura, Glacial masqués, à décider)
+   GAMME   six coloris montrés : Volt, Neon Rose, Ember, Klein, Cognac, Shadow (Aura et Glacial masqués, à décider)
+   TENUES  toucher une photo choisit son coloris et remonte au choix : panier si en stock, sinon « Être prévenu·e »
    IMAGES  enregistrées à côté de cette page, aux mêmes emplacements : img/sport/volt-flore.png, volt-proche.png, ember-beige.png, cognac-salle.png,
            klein-blanc.png, rose-arc.png, rose-court-gris.png, shadow-court-beige.png ; img/marque/sticker-rose.png, sticker-noir.png, sticker-creme.png,
            logo-knitly-creme-rose.svg, logo-knitly-noir-rose.svg. Les autres images (pochette-*, etape-*, maille) et
@@ -507,7 +508,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
       <button class="look grand" type="button" data-coloris="ember" style="--c:#e8501a" data-r><span class="cadre"><img src="img/sport/ember-beige.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport beige, un sac de sport à la main, la pochette Ember en bandoulière"></span><span class="look-l"><b>Ember</b>80 cm · en commande</span></button>
       <button class="look" type="button" data-coloris="neon_rose" style="--c:#ed1d75" data-r><span class="cadre recadre"><img src="img/sport/rose-arc.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport noire marche sur une avenue parisienne, l'Arc de Triomphe au loin, la pochette Neon Rose en bandoulière"></span><span class="look-l"><b>Neon Rose</b>80 cm · bientôt</span></button>
       <button class="look" type="button" data-coloris="shadow" style="--c:#1a1a1a" data-r><span class="cadre"><img src="img/sport/shadow-court-beige.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport beige sort d'un studio de sport, un tapis roulé sous le bras et une boisson à la main, la pochette Shadow 40 cm tenue à la main"></span><span class="look-l"><b>Shadow</b>40 cm · en commande</span></button> <!-- taste-skill-ignore : « Shadow » est le nom d'un coloris -->
-      <figure class="look" style="--c:#1a3bff" data-r><span class="cadre"><img src="img/sport/klein-blanc.png" width="1024" height="1536" loading="lazy" alt="Une femme en combinaison de sport blanche devant une terrasse, la pochette Klein en bandoulière"></span><figcaption class="look-l"><b>Klein</b>80 cm · en commande</figcaption></figure>
+      <button class="look" type="button" data-coloris="klein" style="--c:#1a3bff" data-r><span class="cadre"><img src="img/sport/klein-blanc.png" width="1024" height="1536" loading="lazy" alt="Une femme en combinaison de sport blanche devant une terrasse, la pochette Klein en bandoulière"></span><span class="look-l"><b>Klein</b>80 cm · en commande</span></button>
       <button class="look" type="button" data-coloris="volt" style="--c:#dde600" data-r><span class="cadre"><img src="img/sport/volt-proche.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport noire, une boisson à la main, la pochette Volt en bandoulière"></span><span class="look-l"><b>Volt</b>80 cm · bientôt</span></button>
     </div>
   </div>
@@ -636,8 +637,8 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 <script>
 {
 const K = KNITLY;
-// maquette : cinq coloris montrés (les autres restent dans js/boutique.js, rien n'est supprimé)
-const GAMME = ['neon_rose', 'volt', 'ember', 'cognac', 'shadow']; // taste-skill-ignore : Shadow = nom du coloris
+// maquette : six coloris montrés (les autres restent dans js/boutique.js, rien n'est supprimé)
+const GAMME = ['neon_rose', 'volt', 'ember', 'klein', 'cognac', 'shadow']; // taste-skill-ignore : Shadow = nom du coloris
 const COLORIS = KNITLY.COLORIS.filter((c) => GAMME.includes(c.id));
 const FORMATS = { court: { nom: '40 cm', mot: 'Court', prix: 1990 }, long: { nom: '80 cm', mot: 'Long', prix: 2790 } };
 const euros = (c) => (c / 100).toFixed(2).replace('.', ',') + ' €';
@@ -842,7 +843,8 @@ if ('IntersectionObserver' in window && !reduit) {
 // les tenues : toucher une tenue choisit son coloris et remonte au choix
 for (const b of $$('.look[data-coloris]')) b.addEventListener('click', () => {
   choisir({ coloris: b.dataset.coloris });
-  $('#acheter').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' });
+  const cible = matchMedia('(min-width: 900px)').matches ? $('#acheter') : $('.achat-panneau');
+  cible.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' });
 });
 
 // démarrage
