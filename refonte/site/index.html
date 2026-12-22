@@ -227,7 +227,7 @@ body.sans-notes .note{display:none}
 .nuance .nom{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:10px}
 .nuance .nom::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
 .nuance .statut{display:block;font-size:14px;color:var(--gris)}
-.nuance:hover .champ img{transform:scale(1.03)}
+@media(hover:hover){.nuance:hover .champ img{transform:scale(1.03)}}
 .nuance .champ img{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
 .prevenir{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--pierre2);border-radius:18px;padding:18px 20px}
 .prevenir .titre{flex-basis:100%;margin:0;font-weight:600}
@@ -311,6 +311,8 @@ th{font-weight:600;width:38%}
 .moment .suite{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
 /* un élément masqué (attribut hidden) reste masqué, même si sa règle lui donne un display */
 [hidden]{display:none!important}
+/* pas de voile gris au toucher (iPhone) : chaque bouton a déjà son propre état choisi */
+a,button,summary,label{-webkit-tap-highlight-color:transparent}
 .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style>
 </head>
@@ -595,7 +597,13 @@ function teinte(id) {
   etat.teinte = c.id;
   for (const im of $$('img[data-produit]')) {
     const s = 'img/' + im.dataset.produit + '-' + fichier(c) + '.webp';
-    if (im.getAttribute('src') !== s) im.src = s;
+    // la nouvelle image est chargée et décodée avant de remplacer l'ancienne : pas d'image vide entre les deux
+    if (im.getAttribute('src') !== s && im.dataset.voulu !== s) {
+      im.dataset.voulu = s;
+      const pre = new Image(), poser = () => { if (im.dataset.voulu === s) im.src = s; };
+      pre.src = s;
+      (pre.decode ? pre.decode() : Promise.resolve()).then(poser, poser);
+    }
     if (im.dataset.alt) im.alt = im.dataset.alt.replace('{c}', c.nom);
   }
   for (const b of $$('.pastille')) b.setAttribute('aria-pressed', String(b.dataset.id === c.id));
@@ -609,11 +617,18 @@ function teinte(id) {
 // nuancier : les huit coloris en vignettes ; un coloris en commande ouvre l'alerte e-mail juste sous sa ligne
 function nuancier() {
   const g = $('#nuancier'), f = $('#prevenir');
-  if (f.parentNode === g) g.after(f);
-  g.innerHTML = COLORIS.map((c) => {
-    const st = libre(c) ? 'Disponible en ' + Object.keys(FORMATS).filter((k) => dispo(c, k)).map((k) => FORMATS[k].nom).join(' et ') : 'En commande';
-    return '<button type="button" class="nuance" data-id="' + c.id + '" aria-pressed="' + (c.id === etat.coloris) + '" style="--c:' + c.hex + '"><span class="champ"><img src="img/vignette-' + fichier(c) + '.webp" width="640" height="480" loading="lazy" alt=""></span><span class="nom">' + c.nom + '</span><span class="statut">' + st + '</span></button>';
-  }).join('');
+  const statut = (c) => libre(c) ? 'Disponible en ' + Object.keys(FORMATS).filter((k) => dispo(c, k)).map((k) => FORMATS[k].nom).join(' et ') : 'En commande';
+  // les vignettes sont dessinées une seule fois ; ensuite seuls la sélection et les textes changent sur place
+  // (les recréer à chaque choix faisait clignoter la grille : aplat de couleur le temps que chaque image revienne)
+  if ($$('#nuancier .nuance').length !== COLORIS.length) {
+    if (f.parentNode === g) g.after(f);
+    g.innerHTML = COLORIS.map((c) => '<button type="button" class="nuance" data-id="' + c.id + '" aria-pressed="false" style="--c:' + c.hex + '"><span class="champ"><img src="img/vignette-' + fichier(c) + '.webp" width="640" height="480" loading="lazy" alt=""></span><span class="nom">' + c.nom + '</span><span class="statut"></span></button>').join('');
+  }
+  for (const b of $$('#nuancier .nuance')) {
+    const k = trouver(b.dataset.id), st = statut(k), s = b.querySelector('.statut');
+    b.setAttribute('aria-pressed', String(k.id === etat.coloris));
+    if (s.textContent !== st) s.textContent = st;
+  }
   const c = trouver(etat.coloris);
   f.hidden = libre(c);
   if (!f.hidden) {

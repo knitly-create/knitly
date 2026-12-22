@@ -97,3 +97,5 @@ body.sans-notes .note{display:none}
 
 /* un élément masqué (attribut hidden) reste masqué, même si sa règle lui donne un display */
 [hidden]{display:none!important}
+/* pas de voile gris au toucher (iPhone) : chaque bouton a déjà son propre état choisi */
+a,button,summary,label{-webkit-tap-highlight-color:transparent}
