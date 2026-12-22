@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#f3f2ef">
+<meta name="theme-color" content="#0d0d0c">
 <title>Votre commande · Knitly</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,25 +16,24 @@
 <link rel="stylesheet" href="css/commun.css">
 <style>
 .statut{border-radius:18px;padding:clamp(22px,4vw,40px);margin:0 0 clamp(28px,5vw,56px)}
-.statut.ok{background:var(--encre);color:var(--papier)}
+.statut.ok{background:var(--carte)}
 .statut.attente{background:var(--pierre2)}
-.statut.echec{background:#fff;box-shadow:inset 0 0 0 2px var(--encre)}
+.statut.echec{background:var(--carte);box-shadow:inset 0 0 0 2px var(--erreur)}
 .statut .marque-statut{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:22px;margin-bottom:16px}
-.statut.ok .marque-statut{background:var(--papier);color:var(--encre)}
+.statut.ok .marque-statut{background:var(--ok);color:var(--papier)}
 .statut.attente .marque-statut{background:var(--encre);color:var(--papier)}
-.statut.echec .marque-statut{background:var(--erreur);color:#fff}
+.statut.echec .marque-statut{background:var(--erreur);color:var(--papier)}
 .statut h1{font-size:clamp(44px,6vw,84px);margin-bottom:12px}
 .statut p{font-size:clamp(17px,1.4vw,19px);max-width:52ch;margin:0}
 .statut.ok p{color:#d9d6cf}
 .statut .numero{display:inline-block;margin-top:18px;background:var(--papier);color:var(--encre);border-radius:999px;padding:10px 18px;font-weight:600;font-variant-numeric:tabular-nums}
 .statut .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
-.statut.ok .bouton{background:var(--papier);color:var(--encre)}
 .charge{display:flex;align-items:center;gap:12px;color:var(--gris)}
 .charge::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--trait);border-top-color:var(--encre);animation:tourne .8s linear infinite}
 .suite{display:grid;gap:28px}
 .suite h2{font-size:clamp(30px,3vw,40px)}
 .etapes{list-style:none;padding:0;margin:0;display:grid;gap:14px}
-.etapes li{background:#fff;border-radius:18px;padding:18px 20px}
+.etapes li{background:var(--carte);border-radius:18px;padding:18px 20px}
 .etapes b{display:block;font-size:18px;margin-bottom:4px}
 .etapes span{color:var(--gris);font-size:15px}
 .aide{background:var(--pierre2);border-radius:18px;padding:20px}
@@ -51,8 +50,8 @@
 
 <header class="barre g">
   <div class="in">
-    <a class="marque" href="index.html">Knitly</a>
-    <nav aria-label="Chapitres"><a href="index.html#fente">La fente</a><a href="index.html#maille">La maille</a><a href="index.html#longueurs">Longueurs</a><a href="index.html#coloris">Coloris</a><a href="index.html#questions">Questions</a></nav>
+    <a class="marque" href="index.html"><img src="img/marque/logo-knitly-creme-rose.svg" width="140" height="64" alt="Knitly"></a>
+    <nav aria-label="Rubriques"><a href="index.html#acheter">Pochettes</a><a href="index.html#looks">Tenues</a><a href="index.html#autocollants">Autocollants</a><a href="index.html#questions">Questions</a></nav>
     <a class="lien-panier" href="panier.html" data-panier>Panier <span class="nb">0</span></a>
   </div>
 </header>
@@ -79,11 +78,11 @@
 
 <footer class="pied g">
   <div class="in">
-    <p class="marque-pied">Knitly</p>
     <div class="pied-grille">
-      <p style="margin:0">Pochettes de téléphone en maille.</p>
-      <p style="margin:0">contact@knitly.fr<br><a href="https://www.instagram.com/studio_knitly/">Instagram</a></p>
-      <p style="margin:0"><a href="livraison-retours.html">Livraison et retours</a></p>
+      <p>Pochettes de téléphone en maille.</p>
+      <p><a href="mailto:contact@knitly.fr">contact@knitly.fr</a></p>
+      <p><a href="https://www.instagram.com/studio_knitly/">Instagram</a></p>
+      <p><a href="livraison-retours.html">Livraison et retours</a></p>
     </div>
     <p class="legal">© 2026 Knitly · <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p>
   </div>

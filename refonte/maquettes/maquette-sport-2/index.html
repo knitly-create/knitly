@@ -41,6 +41,7 @@
 <style>
 /* ============================================================
    KNITLY — page d'accueil « sport » (maquette sport 2, 22/12/2026), à partir de la maquette sport 1 validée
+   COFFRET retiré en attendant la vraie photo : son code est gardé dans coffret-en-attente.txt
    GAMME   six coloris montrés : Volt, Neon Rose, Ember, Klein, Cognac, Shadow (Aura et Glacial masqués, à décider)
    TENUES  toucher une photo choisit son coloris et remonte au choix : panier si en stock, sinon « Être prévenu·e »
    IMAGES  img/sport/volt-flore, volt-proche, ember-beige, cognac-salle, klein-blanc, rose-arc, rose-court-gris, shadow-court-beige ;
@@ -48,8 +49,7 @@
            logo-knitly-creme-rose.svg, logo-knitly-noir-rose.svg. Les autres images (pochette-*, etape-*, maille) et
            pricing.js, js/boutique.js, 3d/ viennent du site (refonte/site) : pour voir la page, la copier dans refonte/publication.
    IDÉE    la tenue de sport est noire, beige ou bordeaux ; la pochette est la seule touche de couleur
-   ORDRE   ouverture → choisir la vôtre → sans sac à main → la fente (3D) → les tenues → coffret (pochette 80 cm +
-           bracelet assorti + autocollants) → autocollants → la maille → questions → pied (sans grand logo)
+   ORDRE   ouverture → choisir la vôtre → sans sac à main → la fente (3D) → les tenues → autocollants → la maille → questions → pied (sans grand logo)
    COULEUR fond noir ; texte craie ; une seule couleur vive : celle de la pochette choisie (et le rose Knitly en haut)
    TYPE    Instrument Sans étroite, en capitales pour les titres ; normale à 17 px pour le texte
    ============================================================ */
@@ -110,7 +110,7 @@ ul{margin:0;padding:0;list-style:none}
 .ouv-photo{grid-area:1/1;position:relative;height:calc(100svh - var(--barre) - 40px);min-height:540px;max-height:900px;overflow:hidden}
 .ouv-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .ouv-photo::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0))} /* taste-skill-ignore : voile neutre sous le titre posé sur la photo */
-.ouv-photo .apercu,.coffret-visuel .apercu{top:12px;bottom:auto}
+.ouv-photo .apercu{top:12px;bottom:auto}
 .ouv-titre{grid-area:1/1;align-self:end;position:relative;z-index:2;padding-bottom:26px}
 .ouv-sous{padding-top:26px}
 .ouv-sous .lead{max-width:30ch}
@@ -273,28 +273,6 @@ figure.look{cursor:default}
   .look.grand{display:grid;grid-template-rows:1fr auto}
 }
 
-/* le coffret */
-.coffret-grille{display:grid;gap:34px}
-.coffret-visuel{position:relative;margin-inline:calc(-1*var(--m));background:var(--carbone)}
-.coffret-visuel svg{display:block;width:100%;height:auto}
-.coffret-texte .lead{margin:22px 0 0;max-width:34ch}
-.contenu{margin:26px 0 28px;display:grid;gap:10px}
-.contenu li{display:flex;gap:12px;align-items:baseline}
-.contenu li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coffret);flex:none;transform:translateY(-2px)}
-.vente{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
-#coffret{--coffret:#ed1d75}
-.coffret-texte .petit{margin-top:16px}
-.coffret-choix{margin-top:26px}
-.coffret-choix .groupe{margin:0 0 12px;font-size:14px;color:var(--gris)}
-.coffret-choix .groupe b{color:var(--craie);font-weight:600}
-.coffret-choix .rangee{display:flex;gap:12px}
-.coffret-choix .petit{margin:12px 0 0}
-@media(min-width:900px){
-  .coffret-grille{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:center}
-  .coffret-visuel{grid-column:6/13;grid-row:1;margin:0 calc(-1*var(--m) - max(0px,(100vw - 2*var(--m) - 1320px)/2)) 0 0}
-  .coffret-texte{grid-column:1/5;grid-row:1}
-}
-
 /* les autocollants */
 .stickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
 .stickers .tuile{display:grid;place-items:center;aspect-ratio:1/1;background:var(--carbone);padding:14%}
@@ -378,7 +356,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 <header class="barre g">
   <div class="in">
     <a class="marque" href="#ouverture"><img src="img/marque/logo-knitly-creme-rose.svg" width="140" height="64" alt="Knitly"></a>
-    <nav aria-label="Rubriques"><a href="#acheter">Pochettes</a><a href="#looks">Tenues</a><a href="#coffret">Coffret</a><a href="#autocollants">Autocollants</a><a href="#questions">Questions</a></nav>
+    <nav aria-label="Rubriques"><a href="#acheter">Pochettes</a><a href="#looks">Tenues</a><a href="#autocollants">Autocollants</a><a href="#questions">Questions</a></nav>
     <span class="prix">dès 19,90 €</span>
     <a class="lien-panier" href="panier.html" data-panier hidden>Panier <span class="nb">0</span></a>
     <a class="bouton" href="#acheter">Acheter</a>
@@ -514,50 +492,6 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
       <button class="look" type="button" data-coloris="shadow" style="--c:#1a1a1a" data-r><span class="cadre"><img src="img/sport/shadow-court-beige.webp" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport beige sort d'un studio de sport, un tapis roulé sous le bras et une boisson à la main, la pochette Shadow 40 cm tenue à la main"></span><span class="look-l" data-etiquette="shadow:court"><b>Shadow</b><span>40 cm · en commande</span></span></button> <!-- taste-skill-ignore : « Shadow » est le nom d'un coloris -->
       <button class="look" type="button" data-coloris="klein" style="--c:#1a3bff" data-r><span class="cadre"><img src="img/sport/klein-blanc.webp" width="1024" height="1536" loading="lazy" alt="Une femme en combinaison de sport blanche devant une terrasse, la pochette Klein en bandoulière"></span><span class="look-l" data-etiquette="klein:long"><b>Klein</b><span>80 cm · en commande</span></span></button>
       <button class="look" type="button" data-coloris="volt" style="--c:#dde600" data-r><span class="cadre"><img src="img/sport/volt-proche.webp" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport noire, une boisson à la main, la pochette Volt en bandoulière"></span><span class="look-l" data-etiquette="volt:long"><b>Volt</b><span>80 cm · en commande</span></span></button>
-    </div>
-  </div>
-</section>
-
-<section class="sec g" id="coffret" aria-labelledby="t-coffret" style="padding-top:0">
-  <div class="in coffret-grille">
-    <figure class="coffret-visuel" data-r>
-      <svg viewBox="0 0 800 600" role="img" aria-label="Le coffret ouvert : une pochette 80 cm, un bracelet en maille de la même couleur et trois autocollants">
-        <defs>
-          <pattern id="cotes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".2"/></pattern>
-        </defs>
-        <rect x="48" y="44" width="704" height="512" fill="#24231f"/>
-        <g transform="translate(140 92) rotate(-6)">
-          <rect width="96" height="430" rx="16" style="fill:var(--coffret)"/>
-          <rect width="96" height="430" rx="16" fill="url(#cotes)"/>
-          <ellipse cx="48" cy="175" rx="13" ry="80" fill="#000" opacity=".45"/>
-        </g>
-        <g transform="translate(520 405)">
-          <circle r="100" fill="none" stroke-width="34" style="stroke:var(--coffret)"/>
-          <circle r="100" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="34" stroke-dasharray="4 6"/>
-          <rect x="-34" y="82" width="68" height="40" rx="6" fill="#f2f1ed"/>
-          <image href="img/marque/logo-knitly-noir-rose.svg" x="-28" y="88" width="56" height="27"/>
-        </g>
-        <image href="img/marque/sticker-rose.webp" x="300" y="84" width="150" height="150" transform="rotate(-10 375 159)"/>
-        <image href="img/marque/sticker-noir.webp" x="478" y="100" width="128" height="128" transform="rotate(8 542 164)"/>
-        <image href="img/marque/sticker-creme.webp" x="626" y="116" width="104" height="104" transform="rotate(-3 678 168)"/>
-      </svg>
-      <span class="apercu">Visuel d'exemple</span>
-    </figure>
-    <div class="coffret-texte">
-      <h2 id="t-coffret" data-r>Le coffret.</h2>
-      <p class="lead" data-r style="--d:80ms">Une pochette 80 cm, un bracelet en maille de la même couleur et les trois autocollants, dans une seule boîte.</p>
-      <div class="coffret-choix" data-r style="--d:120ms">
-        <p class="groupe">Couleur de la pochette : <b id="coffret-nom">Neon Rose</b></p>
-        <div class="rangee" id="coffret-ronds"></div>
-        <p class="petit">Le bracelet est assorti à votre pochette.</p>
-      </div>
-      <ul class="contenu" data-r style="--d:160ms">
-        <li>Une pochette 80 cm : Volt, Neon Rose ou Ember</li>
-        <li>Un bracelet en maille, de la même couleur</li>
-        <li>Les trois autocollants ronds</li>
-      </ul>
-      <div class="vente" data-r style="--d:200ms"><p class="prix-l">44,90 €</p><button class="bouton" type="button" disabled>Bientôt disponible</button></div>
-      <p class="petit">Prix d'exemple : le coffret n'est pas encore en vente.</p>
     </div>
   </div>
 </section>
@@ -735,18 +669,6 @@ function etiquettes() {
   }
 }
 addEventListener('knitly:stock', () => { achat(); textesStock(); etiquettes(); });
-
-// coffret : pochette 80 cm en Volt, Neon Rose ou Ember ; le bracelet est de la même couleur
-function coffret(id) {
-  const c = trouver(id);
-  $('#coffret').style.setProperty('--coffret', c.hex);
-  $('#coffret-nom').textContent = c.nom;
-  for (const b of $$('#coffret-ronds .rond')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-  $('#coffret svg').setAttribute('aria-label', 'Le coffret ouvert : une pochette 80 cm ' + c.nom + ', un bracelet en maille ' + c.nom + ' et trois autocollants');
-}
-$('#coffret-ronds').innerHTML = ['volt', 'neon_rose', 'ember'].map(trouver).map((c) => '<button type="button" class="rond" data-id="' + c.id + '" aria-pressed="false" aria-label="' + c.nom + '" style="--c:' + c.hex + '"></button>').join('');
-$('#coffret-ronds').addEventListener('click', (e) => { const b = e.target.closest('.rond'); if (b) coffret(b.dataset.id); });
-coffret('neon_rose');
 
 // intention d'achat : l'offre de bienvenue s'affiche ici, pas en fenêtre à l'arrivée
 $('#ajouter').addEventListener('click', () => {

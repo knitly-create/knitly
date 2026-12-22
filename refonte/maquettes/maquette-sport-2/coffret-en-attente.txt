@@ -1,0 +1,90 @@
+PARTIE COFFRET RETIRÉE DE LA PAGE LE 22/12/2026 (en attente de la vraie photo)
+Pour la remettre : la remplacer par la photo, mettre à jour le contenu (pochette 80 cm, casquette, gobelet, 3 autocollants)
+et le prix, puis recoller les 3 morceaux ci-dessous (styles, section avant #autocollants, script) et le lien <a href="#coffret">Coffret</a> du menu.
+
+/* le coffret */
+.coffret-grille{display:grid;gap:34px}
+.coffret-visuel{position:relative;margin-inline:calc(-1*var(--m));background:var(--carbone)}
+.coffret-visuel svg{display:block;width:100%;height:auto}
+.coffret-texte .lead{margin:22px 0 0;max-width:34ch}
+.contenu{margin:26px 0 28px;display:grid;gap:10px}
+.contenu li{display:flex;gap:12px;align-items:baseline}
+.contenu li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coffret);flex:none;transform:translateY(-2px)}
+.vente{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+#coffret{--coffret:#ed1d75}
+.coffret-texte .petit{margin-top:16px}
+.coffret-choix{margin-top:26px}
+.coffret-choix .groupe{margin:0 0 12px;font-size:14px;color:var(--gris)}
+.coffret-choix .groupe b{color:var(--craie);font-weight:600}
+.coffret-choix .rangee{display:flex;gap:12px}
+.coffret-choix .petit{margin:12px 0 0}
+@media(min-width:900px){
+  .coffret-grille{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:center}
+  .coffret-visuel{grid-column:6/13;grid-row:1;margin:0 calc(-1*var(--m) - max(0px,(100vw - 2*var(--m) - 1320px)/2)) 0 0}
+  .coffret-texte{grid-column:1/5;grid-row:1}
+}
+
+
+
+========== MORCEAU SUIVANT ==========
+
+<section class="sec g" id="coffret" aria-labelledby="t-coffret" style="padding-top:0">
+  <div class="in coffret-grille">
+    <figure class="coffret-visuel" data-r>
+      <svg viewBox="0 0 800 600" role="img" aria-label="Le coffret ouvert : une pochette 80 cm, un bracelet en maille de la même couleur et trois autocollants">
+        <defs>
+          <pattern id="cotes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".2"/></pattern>
+        </defs>
+        <rect x="48" y="44" width="704" height="512" fill="#24231f"/>
+        <g transform="translate(140 92) rotate(-6)">
+          <rect width="96" height="430" rx="16" style="fill:var(--coffret)"/>
+          <rect width="96" height="430" rx="16" fill="url(#cotes)"/>
+          <ellipse cx="48" cy="175" rx="13" ry="80" fill="#000" opacity=".45"/>
+        </g>
+        <g transform="translate(520 405)">
+          <circle r="100" fill="none" stroke-width="34" style="stroke:var(--coffret)"/>
+          <circle r="100" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="34" stroke-dasharray="4 6"/>
+          <rect x="-34" y="82" width="68" height="40" rx="6" fill="#f2f1ed"/>
+          <image href="img/marque/logo-knitly-noir-rose.svg" x="-28" y="88" width="56" height="27"/>
+        </g>
+        <image href="img/marque/sticker-rose.webp" x="300" y="84" width="150" height="150" transform="rotate(-10 375 159)"/>
+        <image href="img/marque/sticker-noir.webp" x="478" y="100" width="128" height="128" transform="rotate(8 542 164)"/>
+        <image href="img/marque/sticker-creme.webp" x="626" y="116" width="104" height="104" transform="rotate(-3 678 168)"/>
+      </svg>
+      <span class="apercu">Visuel d'exemple</span>
+    </figure>
+    <div class="coffret-texte">
+      <h2 id="t-coffret" data-r>Le coffret.</h2>
+      <p class="lead" data-r style="--d:80ms">Une pochette 80 cm, un bracelet en maille de la même couleur et les trois autocollants, dans une seule boîte.</p>
+      <div class="coffret-choix" data-r style="--d:120ms">
+        <p class="groupe">Couleur de la pochette : <b id="coffret-nom">Neon Rose</b></p>
+        <div class="rangee" id="coffret-ronds"></div>
+        <p class="petit">Le bracelet est assorti à votre pochette.</p>
+      </div>
+      <ul class="contenu" data-r style="--d:160ms">
+        <li>Une pochette 80 cm : Volt, Neon Rose ou Ember</li>
+        <li>Un bracelet en maille, de la même couleur</li>
+        <li>Les trois autocollants ronds</li>
+      </ul>
+      <div class="vente" data-r style="--d:200ms"><p class="prix-l">44,90 €</p><button class="bouton" type="button" disabled>Bientôt disponible</button></div>
+      <p class="petit">Prix d'exemple : le coffret n'est pas encore en vente.</p>
+    </div>
+  </div>
+</section>
+
+
+
+========== MORCEAU SUIVANT ==========
+
+// coffret : pochette 80 cm en Volt, Neon Rose ou Ember ; le bracelet est de la même couleur
+function coffret(id) {
+  const c = trouver(id);
+  $('#coffret').style.setProperty('--coffret', c.hex);
+  $('#coffret-nom').textContent = c.nom;
+  for (const b of $$('#coffret-ronds .rond')) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  $('#coffret svg').setAttribute('aria-label', 'Le coffret ouvert : une pochette 80 cm ' + c.nom + ', un bracelet en maille ' + c.nom + ' et trois autocollants');
+}
+$('#coffret-ronds').innerHTML = ['volt', 'neon_rose', 'ember'].map(trouver).map((c) => '<button type="button" class="rond" data-id="' + c.id + '" aria-pressed="false" aria-label="' + c.nom + '" style="--c:' + c.hex + '"></button>').join('');
+$('#coffret-ronds').addEventListener('click', (e) => { const b = e.target.closest('.rond'); if (b) coffret(b.dataset.id); });
+coffret('neon_rose');
+

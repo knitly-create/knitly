@@ -1,16 +1,19 @@
 /* ============================================================
-   KNITLY — styles communs du panier, du paiement et de la confirmation
-   Repris tels quels de la maquette validée (refonte/maquette/index.html) :
-   mêmes jetons, même police, mêmes boutons, même barre, même pied de page.
+   KNITLY — styles communs du panier, du paiement, de la confirmation
+   et des pages d'information, au thème « sport » de la page d'accueil
+   (refonte/maquettes/maquette-sport-2) : fond noir, texte craie, titres
+   en capitales étroites, boutons craie, logo en haut, même pied de page.
+   Les noms des jetons sont gardés (papier = fond, encre = texte) pour
+   que les pages et les scripts n'aient pas à changer.
    ============================================================ */
-:root{color-scheme:light;--teinte:#ed1d75;--pierre:#cbc8c3;--pierre2:#e2dfda;--papier:#f3f2ef;--encre:#16140f;--gris:#4a4741;--trait:#cfccc6;--note:#dde6ef;--noteink:#1d2b3a;--ok:#1f6b45;--erreur:#a4281b;--barre:56px}
+:root{color-scheme:dark;--teinte:#ed1d75;--pierre:#24231f;--pierre2:#181816;--papier:#0d0d0c;--encre:#f2f1ed;--gris:#a6a29a;--trait:#3b3a35;--carte:#181816;--champ:#24231f;--note:#dde6ef;--noteink:#1d2b3a;--ok:#5bd394;--ok-fond:#10261a;--erreur:#ff8a7a;--erreur-fond:#2e1512;--barre:60px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barre) + 8px)}
 body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-stretch:75%;font-weight:650;letter-spacing:-.02em;line-height:1.02;margin:0}
-h1{font-size:clamp(46px,4.8vw,76px)}
+h1,h2,h3{font-stretch:75%;font-weight:700;text-transform:uppercase;letter-spacing:-.005em;line-height:.92;margin:0}
+h1{font-size:clamp(48px,5.6vw,84px)}
 h2{font-size:clamp(30px,3.2vw,44px)}
-h3{font-size:clamp(22px,2vw,26px);line-height:1.08}
+h3{font-size:clamp(22px,2vw,26px);line-height:1}
 p{margin:0 0 14px;max-width:62ch}
 a{color:inherit}
 img{display:block;max-width:100%;height:auto}
@@ -19,14 +22,14 @@ img{display:block;max-width:100%;height:auto}
 .petit{font-size:14px;color:var(--gris)}
 .nw{white-space:nowrap}
 .bouton{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--encre);color:var(--papier);font:600 17px/1 "Instrument Sans",sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background .15s}
-.bouton:hover{background:#000}
+.bouton:hover{background:#fff}
 .bouton:active{transform:scale(.97)}
 .bouton.clair{background:transparent;color:var(--encre);box-shadow:inset 0 0 0 2px var(--encre)}
-.bouton.clair:hover{background:rgba(22,20,15,.06)}
-.bouton:disabled,.bouton[aria-disabled=true]{background:#8d8a84;cursor:not-allowed;transform:none}
+.bouton.clair:hover{background:var(--pierre)}
+.bouton:disabled,.bouton[aria-disabled=true]{background:var(--pierre);color:var(--gris);cursor:not-allowed;transform:none}
 .bouton.plein{width:100%;min-height:56px;font-size:18px}
 .lien{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #2a62d8;outline-offset:3px}
+:focus-visible{outline:3px solid var(--encre);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* notes de version de test (masquables, comme dans la maquette) */
@@ -39,17 +42,18 @@ body.sans-notes .note{display:none}
 /* barre */
 .barre{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--papier);height:var(--barre)}
 .barre .in{display:flex;align-items:center;gap:20px;height:100%}
-.marque{font-stretch:75%;font-weight:700;font-size:25px;letter-spacing:-.03em;text-decoration:none;margin-right:auto}
-.barre nav{display:none;gap:24px;font-size:15px}
-.barre nav a{text-decoration:none;color:var(--gris)}
+.marque{margin-right:auto;display:block}
+.marque img{height:30px;width:auto}
+.barre nav{display:none;gap:26px;font-size:14px}
+.barre nav a{text-decoration:none;color:var(--gris);transition:color .15s}
 .barre nav a:hover{color:var(--encre)}
 .barre .prix{font-size:15px;color:var(--gris)}
-.barre .bouton{min-height:38px;padding:0 18px;font-size:15px}
-.lien-panier{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-size:15px;font-weight:600;text-decoration:none}
+.barre .bouton{min-height:38px;padding:0 18px;font-size:14px}
+.lien-panier{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-size:14px;font-weight:600;text-decoration:none}
 .lien-panier .nb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--encre);color:var(--papier);font-size:13px;font-variant-numeric:tabular-nums}
 .lien-panier[hidden]{display:none}
 .securise{font-size:15px;color:var(--gris)}
-@media(min-width:960px){.barre nav{display:flex}}
+@media(min-width:1060px){.barre nav{display:flex}}
 
 /* sections */
 .bande{padding-block:clamp(40px,6vw,96px)}
@@ -59,39 +63,38 @@ body.sans-notes .note{display:none}
 
 /* états */
 .etat{display:flex;align-items:center;gap:8px;font-size:15px;margin:14px 0}
-.etat::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:#a09c95}
+.etat::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:#6d6a63}
 .etat.oui::before{background:var(--ok)}
 .message{font-size:15px;border-radius:14px;padding:12px 16px;margin:12px 0}
 .message:empty{display:none}
-.message.err{background:#f6e3df;color:var(--erreur)}
-.message.ok{background:#e1ece5;color:var(--ok)}
+.message.err{background:var(--erreur-fond);color:var(--erreur)}
+.message.ok{background:var(--ok-fond);color:var(--ok)}
 .message.info{background:var(--pierre2);color:var(--encre)}
-.tourne{width:18px;height:18px;border-radius:50%;border:2px solid rgba(243,242,239,.35);border-top-color:var(--papier);animation:tourne .8s linear infinite;flex:none}
+.tourne{width:18px;height:18px;border-radius:50%;border:2px solid rgba(13,13,12,.25);border-top-color:var(--papier);animation:tourne .8s linear infinite;flex:none}
 @keyframes tourne{to{transform:rotate(360deg)}}
 
 /* champs */
 .champ{display:grid;gap:6px;margin:0 0 14px}
 .champ label{font-size:15px;font-weight:600}
 .champ .aide{font-size:13px;color:var(--gris)}
-.champ input,.champ select{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--trait);padding:0 16px;font:16px "Instrument Sans",sans-serif;background:#fff;color:var(--encre);appearance:none}
-.champ select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%2316140f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:44px}
+.champ input,.champ select{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--trait);padding:0 16px;font:16px "Instrument Sans",sans-serif;background:var(--champ);color:var(--encre);appearance:none}
+.champ select{background:var(--champ) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f2f1ed' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;padding-right:44px}
 .champ input:focus,.champ select:focus{border-color:var(--encre);outline:none}
-.champ input:focus-visible,.champ select:focus-visible{outline:3px solid #2a62d8;outline-offset:2px}
+.champ input:focus-visible,.champ select:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
 .champ input[aria-invalid=true]{border-color:var(--erreur)}
 .champ .erreur{font-size:14px;color:var(--erreur);margin:0}
 .champ .erreur:empty{display:none}
 .duo-champs{display:grid;gap:0 14px}
 @media(min-width:560px){.duo-champs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* pied de page */
-.pied{background:var(--encre);color:var(--papier);padding-block:64px 40px}
-.pied .marque-pied{font-stretch:75%;font-weight:700;font-size:clamp(72px,16vw,220px);letter-spacing:-.04em;line-height:.85;margin:0 0 28px}
-.pied-grille{display:grid;gap:26px;font-size:15px}
-.pied a{color:var(--papier)}
-.pied .legal{margin:56px 0 0;font-size:12px;color:#8f8b83;max-width:none}
-.pied .legal a{color:#8f8b83;text-decoration:none}
+/* pied de page : le même que la page d'accueil, sans grand logo */
+.pied{background:var(--carte);padding-block:56px 32px}
+.pied-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;font-size:14px}
+.pied-grille p{margin:0}
+.pied .legal{margin:48px 0 0;font-size:13px;color:var(--gris);max-width:none}
+.pied .legal a{color:var(--gris);text-decoration:none}
 .pied .legal a:hover,.pied .legal a:focus-visible{text-decoration:underline}
-@media(min-width:800px){.pied-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.pied-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation-duration:.01ms!important}}
 

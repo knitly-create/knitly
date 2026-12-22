@@ -1,6 +1,6 @@
 /* ============================================================
    KNITLY — pages d'information (CGV, mentions légales, confidentialité,
-   livraison et retours, page introuvable) dans la DA du nouveau site.
+   livraison et retours, page introuvable) au thème sport (fond noir).
    Contenu inchangé : seules la barre, le pied de page et la mise en forme
    reprennent css/commun.css (mêmes jetons, même police, mêmes boutons).
    ============================================================ */
@@ -12,26 +12,26 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .lg-meta{font-size:15px;color:var(--gris);margin:0 0 32px}
 .lg-meta a{font-weight:600}
 .lg-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px;padding:0;list-style:none}
-.lg-toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--pierre2);font-size:15px;font-weight:600;text-decoration:none}
+.lg-toc a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--carte);font-size:15px;font-weight:600;text-decoration:none}
 .lg-toc a:hover{background:var(--pierre)}
 .lg-body h2{font-size:clamp(26px,2.6vw,34px);margin:52px 0 14px;scroll-margin-top:calc(var(--barre) + 16px)}
 .lg-body>h2:first-child{margin-top:0}
-.lg-body h3{font-size:20px;margin:26px 0 8px}
+.lg-body h3{font-size:22px;margin:28px 0 8px}
 .lg-body p,.lg-body li{font-size:17px;line-height:1.65;text-wrap:pretty}
 .lg-body p{margin:0 0 14px;max-width:68ch}
 .lg-body ul{padding-left:22px;margin:0 0 16px}
 .lg-body li{margin:0 0 8px}
 .lg-body a{font-weight:600;text-underline-offset:3px}
-.lg-box{background:#fff;border-radius:18px;padding:18px 22px;margin:0 0 16px}
+.lg-box{background:var(--carte);border-radius:18px;padding:18px 22px;margin:0 0 16px}
 .lg-box p:last-child{margin:0}
-.lg-dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px 24px;margin:0 0 18px;font-size:17px;background:#fff;border-radius:18px;padding:18px 22px}
+.lg-dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px 24px;margin:0 0 18px;font-size:17px;background:var(--carte);border-radius:18px;padding:18px 22px}
 .lg-dl dt{color:var(--gris)}
 .lg-dl dd{margin:0}
 @media(max-width:640px){.lg-dl{grid-template-columns:1fr;gap:2px 0}.lg-dl dd{margin-bottom:12px}.lg-dl dd:last-child{margin-bottom:0}}
-.lg-scroll{overflow-x:auto;background:#fff;border-radius:18px;margin:0 0 16px}
+.lg-scroll{overflow-x:auto;background:var(--carte);border-radius:18px;margin:0 0 16px}
 .lg-table{width:100%;min-width:600px;border-collapse:collapse;font-size:15px}
 .lg-table th,.lg-table td{text-align:left;padding:12px 14px;vertical-align:top}
 .lg-table tr+tr td{box-shadow:inset 0 2px 0 var(--papier)}
-.lg-table th{font-size:14px;font-weight:600;color:var(--gris);background:var(--pierre2)}
+.lg-table th{font-size:14px;font-weight:600;color:var(--gris);background:var(--champ)}
 .todo{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:4px;font-weight:600;font-size:.92em}
 .lg-retour{margin-top:28px}

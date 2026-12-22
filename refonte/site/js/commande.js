@@ -89,32 +89,32 @@ function setPayLoading(on) {
   else btn.textContent = 'Payer ' + K.euros(K.totaux().amount);
 }
 
-// Formulaire Stripe aux couleurs et à la police du nouveau site.
+// Formulaire Stripe aux couleurs (thème noir « sport ») et à la police du site.
 function v4Appearance() {
   return {
-    theme: 'flat',
+    theme: 'night',
     variables: {
       fontFamily: '"Instrument Sans", system-ui, sans-serif',
       fontSizeBase: '16px',
-      colorPrimary: '#16140f',
-      colorBackground: '#ffffff',
-      colorText: '#16140f',
-      colorTextSecondary: '#4a4741',
-      colorTextPlaceholder: '#8d8a84',
-      colorDanger: '#a4281b',
+      colorPrimary: '#f2f1ed',
+      colorBackground: '#24231f',
+      colorText: '#f2f1ed',
+      colorTextSecondary: '#a6a29a',
+      colorTextPlaceholder: '#7d7a73',
+      colorDanger: '#ff8a7a',
       borderRadius: '14px',
       spacingUnit: '4px',
       focusBoxShadow: 'none',
     },
     rules: {
-      '.Input': { backgroundColor: '#ffffff', border: '2px solid #cfccc6', boxShadow: 'none', padding: '14px 16px' },
-      '.Input:focus': { border: '2px solid #16140f', boxShadow: 'none' },
-      '.Input--invalid': { border: '2px solid #a4281b' },
-      '.Label': { fontWeight: '600', fontSize: '15px', color: '#16140f' },
-      '.Tab': { backgroundColor: '#ffffff', border: '2px solid #cfccc6', boxShadow: 'none' },
-      '.Tab:hover': { border: '2px solid #16140f' },
-      '.Tab--selected': { border: '2px solid #16140f', boxShadow: 'none' },
-      '.Block': { backgroundColor: '#ffffff', border: '2px solid #cfccc6' },
+      '.Input': { backgroundColor: '#24231f', border: '2px solid #3b3a35', boxShadow: 'none', padding: '14px 16px' },
+      '.Input:focus': { border: '2px solid #f2f1ed', boxShadow: 'none' },
+      '.Input--invalid': { border: '2px solid #ff8a7a' },
+      '.Label': { fontWeight: '600', fontSize: '15px', color: '#f2f1ed' },
+      '.Tab': { backgroundColor: '#24231f', border: '2px solid #3b3a35', boxShadow: 'none' },
+      '.Tab:hover': { border: '2px solid #f2f1ed' },
+      '.Tab--selected': { border: '2px solid #f2f1ed', boxShadow: 'none' },
+      '.Block': { backgroundColor: '#24231f', border: '2px solid #3b3a35' },
     },
   };
 }

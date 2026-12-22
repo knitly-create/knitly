@@ -206,6 +206,7 @@ function mountExpressCheckout(){
   try {
     expressEl = elements.create('expressCheckout', {
       buttonHeight: 48,
+      buttonTheme: { applePay: 'white', googlePay: 'white' },   // fond noir du site : boutons blancs
       paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'never' },
     });
   } catch(err){ console.error('[paiement] Express Checkout', err); expressEl = null; return; }

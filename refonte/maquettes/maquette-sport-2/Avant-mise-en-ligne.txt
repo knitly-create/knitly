@@ -9,7 +9,17 @@ Fait et validé
 - Images allégées en .webp (mêmes dimensions) ; les .png d'origine sont gardés à côté.
 - Version publiable testée : 44 règles OK, panier OK, 3D, aucune image cassée, aucune erreur.
 
-Reste à faire : le coffret
+Fait le 22/12 (soir), sans mise en ligne
+- Coffret retiré de la page d'accueil (et du menu) ; son code est gardé dans coffret-en-attente.txt.
+- Toutes les autres pages au thème noir sport : panier, commande, confirmation, CGV, mentions légales,
+  confidentialité, livraison et retours, 404 (+ les deux anciennes adresses account/checkout).
+  En haut : logo knitly, menu Pochettes · Tenues · Autocollants · Questions, panier (et « Acheter » sur les pages d'information).
+  En bas : le même pied que l'accueil, sans grand logo. Fichiers : refonte/site/css/commun.css, css/legal.css, les pages .html.
+- Formulaire de carte Stripe en thème sombre et boutons Apple Pay / Google Pay blancs (js/commande.js, js/paiement.js).
+  À regarder sur un vrai téléphone après la mise en ligne : le réseau de travail de Claude bloque Stripe, il n'a pas pu l'afficher.
+- Panier vide : « Voir tous les coloris » au lieu de « Voir les 8 coloris » (la page n'en montre que 6).
+
+Reste à faire : le coffret (à remettre quand la photo sera prête)
 - Contenu décidé : pochette 80 cm (Volt, Neon Rose ou Ember, au choix), casquette noire brodée (voir
   refonte/marque/casquette), petit gobelet isotherme en inox avec paille (pas une grande gourde), les 3 autocollants.
 - Gobelet : demander au fournisseur la déclaration de conformité « contact alimentaire » (règlement CE 1935/2004),

@@ -138,7 +138,7 @@
             ${dispos.length ? `<h3 class="vide-titre">Disponibles maintenant</h3>
             <ul class="articles vide-liste">${dispos.map(ligneDispo).join('')}</ul>` : ''}
             ${dispos.length > 1 ? `<div class="suggestion"><span class="duo-ronds" aria-hidden="true">${dispos.slice(0, 2).map((x) => `<i style="--c:${x.c.hex}"></i>`).join('')}</span><p>Deux pochettes différentes : <strong>−20 % sur la moins chère et livraison offerte.</strong></p></div>` : ''}
-            <p class="vide-suite"><a class="${dispos.length ? 'lien' : 'bouton'}" href="index.html#coloris">Voir les ${K.COLORIS.length} coloris et les deux longueurs</a></p>
+            <p class="vide-suite"><a class="${dispos.length ? 'lien' : 'bouton'}" href="index.html#coloris">Voir tous les coloris et les deux longueurs</a></p>
             <ul class="confiance">
               <li>Livraison suivie depuis la France, 5 à 6 jours ouvrés : 4,99 €, offerte avec l'offre Duo.</li>
               <li>Retours acceptés sous 14 jours.</li>
