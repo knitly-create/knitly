@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Knitly, la pochette de téléphone en maille</title>
+<meta name="description" content="La pochette Knitly : une bande de maille en double épaisseur, une fente au milieu, le téléphone glisse à l'intérieur. Deux longueurs, 40 et 80 cm.">
+<link rel="canonical" href="https://knitly.fr/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0d0d0c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knitly">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Knitly, la pochette de téléphone en maille">
+<meta property="og:description" content="Une bande de maille en double épaisseur, une fente au milieu : le téléphone glisse à l'intérieur. Dès 19,90 €.">
+<meta property="og:url" content="https://knitly.fr/">
+<meta property="og:image" content="https://knitly.fr/img/partage-logo-knitly.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Knitly : pochettes de téléphone en maille">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://knitly.fr/img/partage-logo-knitly.jpg">
+<meta name="twitter:title" content="Knitly, la pochette de téléphone en maille">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","name":"Knitly","url":"https://knitly.fr/","logo":"https://knitly.fr/img/icone-512.png","sameAs":["https://www.instagram.com/studio_knitly/"]},
+ {"@type":"Product","name":"Pochette de téléphone en maille Knitly, 40 cm","brand":{"@type":"Brand","name":"Knitly"},
+  "description":"Bande tricotée en double épaisseur avec une fente au milieu, pour porter son téléphone à la main, au poignet ou accroché à un sac.",
+  "image":["https://knitly.fr/img/partage.jpg"],
+  "offers":{"@type":"Offer","price":"19.90","priceCurrency":"EUR","availability":"https://schema.org/InStock","url":"https://knitly.fr/"}}
+]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   KNITLY — « Maquette sport 2 » (22/12/2026, non publiée), à partir de la maquette sport 1 validée
+   GAMME   cinq coloris montrés : Volt, Neon Rose, Ember, Cognac, Shadow (Klein, Aura, Glacial masqués, à décider)
+   IMAGES  enregistrées à côté de cette page, aux mêmes emplacements : img/sport/volt-flore.png, volt-proche.png, ember-beige.png, cognac-salle.png,
+           rose-bordeaux.png, rose-arc.png, rose-court-gris.png, shadow-court-beige.png ; img/marque/sticker-rose.png, sticker-noir.png, sticker-creme.png,
+           logo-knitly-creme-rose.svg, logo-knitly-noir-rose.svg. Les autres images (pochette-*, etape-*, maille) et
+           pricing.js, js/boutique.js, 3d/ viennent du site (refonte/site) : pour voir la page, la copier dans refonte/publication.
+   IDÉE    la tenue de sport est noire, beige ou bordeaux ; la pochette est la seule touche de couleur
+   ORDRE   ouverture → choisir la vôtre → sans sac à main → la fente (3D) → les tenues → coffret → autocollants
+           → la maille → questions → pied
+   COULEUR fond noir ; texte craie ; une seule couleur vive : celle de la pochette choisie (et le rose Knitly en haut)
+   TYPE    Instrument Sans étroite, en capitales pour les titres ; normale à 17 px pour le texte
+   ============================================================ */
+:root{color-scheme:dark;--teinte:#ed1d75;--rose:#ed1d75;--noir:#0d0d0c;--carbone:#181816;--carbone2:#24231f;--craie:#f2f1ed;--gris:#a6a29a;--trait:#3b3a35;--ok:#5bd394;--pierre:#cbc8c3;--barre:60px;--m:max(5vw,20px);--sec:clamp(96px,10vw,168px);--douce:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--barre) + 8px)}
+body{margin:0;background:var(--noir);color:var(--craie);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-stretch:75%;font-weight:700;text-transform:uppercase;letter-spacing:-.005em;line-height:.9;margin:0}
+h1{font-size:clamp(56px,16vw,72px)}
+h2{font-size:clamp(42px,6.8vw,112px)}
+h3{font-size:28px;line-height:1}
+p{margin:0 0 14px;max-width:58ch}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+ul{margin:0;padding:0;list-style:none}
+.g{padding-left:max(var(--m),env(safe-area-inset-left,0px));padding-right:max(var(--m),env(safe-area-inset-right,0px))}
+.in{max-width:1320px;margin:0 auto}
+.petit{font-size:14px;color:var(--gris)}
+.lead{font-size:21px;line-height:1.45}
+.bouton{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--craie);color:var(--noir);font:600 17px/1 "Instrument Sans",sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap;transition:transform .15s var(--douce),background .15s}
+.bouton:hover{background:#fff}
+.bouton:active{transform:scale(.97)}
+.bouton.clair{background:transparent;color:var(--craie);border:2px solid var(--craie)}
+.bouton.clair:hover{background:var(--carbone2)}
+.bouton:disabled{background:var(--carbone2);color:var(--gris);cursor:default;transform:none}
+.lien{font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;transition:text-underline-offset .2s}
+.lien:hover{text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--craie);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px; /* taste-skill-ignore : texte réservé aux lecteurs d'écran */ overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.apercu{position:absolute;left:12px;bottom:12px;z-index:3;background:var(--noir);color:var(--craie);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;line-height:1.3}
+.etat{display:flex;align-items:center;gap:8px;font-size:14px;margin:12px 0}
+.etat.oui::before,.etat.non::before,.dispo::before{content:"";width:9px;height:9px;border-radius:50%;flex:none}
+.etat.oui::before,.dispo::before{background:var(--ok)}
+.etat.non::before{background:#6d6a63}
+.sec{padding-block:var(--sec)}
+.prix-l{font-stretch:75%;font-weight:700;font-size:28px;letter-spacing:0;line-height:1;margin:0}
+
+/* bandeau d'offre et barre */
+.offre{background:#d4165f;color:#fff;font-size:14px;text-align:center;padding-block:9px}
+.offre a{color:#fff}
+.barre{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--noir);height:var(--barre)}
+.barre .in{display:flex;align-items:center;gap:20px;height:100%}
+.marque{margin-right:auto;display:block}
+.marque img{height:30px;width:auto}
+.barre nav{display:none;gap:26px;font-size:14px}
+.barre nav a{text-decoration:none;color:var(--gris);transition:color .15s}
+.barre nav a:hover{color:var(--craie)}
+.barre .prix{font-size:14px;color:var(--gris)}
+.barre .bouton{min-height:38px;padding:0 18px;font-size:14px}
+.lien-panier{display:inline-flex;align-items:center;gap:8px;min-height:38px;font-size:14px;font-weight:600;text-decoration:none}
+.lien-panier .nb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--craie);color:var(--noir);font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:519px){html.a-panier .barre .prix{display:none}}
+@media(min-width:1060px){.barre nav{display:flex}}
+
+/* ouverture : la photo en grand, le titre posé dessus sur téléphone */
+.ouv-grille{display:grid}
+.ouv-photo{grid-area:1/1;position:relative;height:calc(100svh - var(--barre) - 40px);min-height:540px;max-height:900px;overflow:hidden}
+.ouv-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.ouv-photo::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0))} /* taste-skill-ignore : voile neutre sous le titre posé sur la photo */
+.ouv-photo .apercu,.coffret-visuel .apercu{top:12px;bottom:auto}
+.ouv-titre{grid-area:1/1;align-self:end;position:relative;z-index:2;padding-bottom:26px}
+.ouv-sous{padding-top:26px}
+.ouv-sous .lead{max-width:30ch}
+.ouv-prix{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin:22px 0 22px}
+.dispo{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center}
+@media(min-width:900px){
+  .ouv-grille{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;height:calc(100svh - var(--barre) - 40px);min-height:640px;max-height:1000px}
+  .ouv-photo{grid-column:2;grid-row:1/5;height:auto;min-height:0;max-height:none}
+  .ouv-photo::after{display:none}
+  .ouv-photo .apercu{top:auto;bottom:16px;left:16px}
+  .ouv-titre{grid-column:1;grid-row:2;padding:0 40px 0 var(--m)}
+  .ouv-sous{grid-column:1;grid-row:3;padding:28px 40px 0 var(--m)}
+  h1{font-size:clamp(64px,8.2vw,136px)}
+  .ouv-sous .lead{max-width:34ch}
+}
+
+/* choisir la vôtre */
+.achat{display:grid;gap:30px}
+.achat-image{position:relative;margin-inline:calc(-1*var(--m));overflow:hidden;background:var(--pierre)}
+.achat-image img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 62%}
+.achat-titre{margin-bottom:-6px}
+.achat-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 28px}
+.choix{margin:0 0 24px;border:0;padding:0}
+.choix legend{font-weight:600;margin-bottom:10px;padding:0}
+.segments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.segment{border:2px solid transparent;background:var(--carbone);padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.segment:hover{background:var(--carbone2)}
+.segment b{display:block;font-size:17px}
+.segment span{display:block;font-size:14px;color:var(--gris)}
+.segment[aria-pressed=true]{border-color:var(--craie)}
+.ronds{display:grid;gap:8px}
+.ronds .rangee{display:flex;flex-wrap:wrap;gap:12px}
+.ronds .groupe{margin:4px 0 0;font-size:14px;color:var(--gris)}
+.ronds .groupe:first-child{margin-top:0}
+.rond{width:42px;height:42px;border-radius:50%;border:2px solid rgba(242,241,237,.22);background:var(--c);cursor:pointer;transition:transform .15s var(--douce)}
+.rond:hover{transform:scale(1.08)}
+.rond[aria-pressed=true]{outline:2px solid var(--craie);outline-offset:3px}
+.choix-nom{font-size:14px;margin:12px 0 0}
+.achat .bouton.plein{width:100%;min-height:58px;margin-top:8px}
+.livraison{font-size:14px;color:var(--gris);margin:14px 0 0}
+.moment{background:var(--carbone);padding:20px;margin-top:16px}
+.moment h3{margin-bottom:8px;font-size:24px}
+.moment form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.moment input{flex:1 1 220px;min-height:52px;border-radius:999px;border:2px solid var(--trait);padding:0 18px;font:16px "Instrument Sans",sans-serif;background:var(--noir);color:var(--craie)}
+.moment .sans{background:none;border:0;padding:8px 0;font:600 14px "Instrument Sans",sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:var(--craie)}
+.moment .suite{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.rgpd{flex-basis:100%;margin:0;font-size:13px;color:var(--gris);max-width:none}
+.rgpd a{color:var(--gris)}
+.duo{margin:22px 0 0}
+@media(min-width:900px){
+  .achat{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:clamp(16px,2vw,28px);align-items:start}
+  .achat-image{grid-column:1/8;grid-row:1/3;margin:0 0 0 calc(-1*var(--m) - max(0px,(100vw - 2*var(--m) - 1320px)/2));position:sticky;top:calc(var(--barre) + 24px)}
+  .achat-titre{grid-column:9/13;grid-row:1;margin:8px 0 22px}
+  .achat-image img{aspect-ratio:4/5;object-position:50% 50%;max-height:calc(100svh - var(--barre) - 48px)}
+  .achat-panneau{grid-column:9/13;grid-row:2}
+}
+
+/* la poche qui manque : une photo par longueur */
+.formats{display:grid;gap:64px}
+.format-photo{position:relative;margin:0 calc(-1*var(--m)) 24px;overflow:hidden}
+.format-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 0}
+.format-photo .apercu{top:12px;bottom:auto}
+.format h3{display:flex;gap:14px;align-items:baseline;margin-bottom:10px}
+.format h3 span{font-stretch:100%;font-size:17px;font-weight:600;text-transform:none}
+.format .usage{margin:0 0 6px}
+.format .garde{font-size:14px;color:var(--gris);margin:0}
+.format .bouton{margin-top:6px;min-height:48px;padding:0 22px}
+.echelle-d{margin-top:40px}
+.echelle-d summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:12px;font-weight:600;padding:12px 0}
+.echelle-d summary::-webkit-details-marker{display:none}
+.echelle-d summary::after{content:"";width:9px;height:9px;border-right:2px solid;border-bottom:2px solid;transform:translateY(-3px) rotate(45deg);transition:transform .25s var(--douce)}
+.echelle-d[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.echelle-d .dedans{background:var(--carbone);padding:28px 24px;margin-top:12px}
+.echelle{--cm:clamp(5.4px,calc(3.6px + .45vw),7px);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);column-gap:clamp(12px,2.4vw,32px);margin:0;max-width:640px}
+.ech-tete{margin:0 0 16px;align-self:end}
+.ech-tete b{display:block;font-stretch:75%;font-weight:700;font-size:21px;text-transform:uppercase;line-height:1.1}
+.ech-tete span{display:block;font-size:14px;color:var(--gris);margin-top:4px;line-height:1.35}
+.regle-v{position:relative;height:calc(80*var(--cm));width:46px;border-right:2px solid var(--trait);font-size:13px;color:var(--gris);font-variant-numeric:tabular-nums}
+.regle-v span{position:absolute;right:0;top:calc(var(--y)*var(--cm));transform:translateY(-50%);padding-right:12px;white-space:nowrap;line-height:1}
+.regle-v span::after{content:"";position:absolute;right:0;top:50%;width:7px;height:2px;margin-top:-1px;background:var(--trait)}
+.pend{position:relative;height:calc(80*var(--cm))}
+.bande-v{position:absolute;left:0;top:0;width:calc(8.5*var(--cm));height:calc(var(--l)*var(--cm));border-radius:calc(1.4*var(--cm));background:var(--teinte)}
+.bande-v i{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--a)*var(--cm));height:calc((var(--b) - var(--a))*var(--cm))}
+.bande-v .tel-v{width:calc(7.6*var(--cm));border-radius:calc(1.1*var(--cm));border:2px solid var(--teinte-trait,rgba(22,20,15,.6));background:rgba(22,20,15,.14)}
+.bande-v .fente-v{width:24%;border-radius:50%;background:var(--teinte-fente,color-mix(in srgb,var(--teinte) 45%,#000))}
+.rep{position:absolute;left:calc(8.5*var(--cm) + 6px);top:calc(var(--y)*var(--cm));transform:translateY(-50%);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;line-height:1}
+.rep::before{content:"";width:12px;height:2px;background:var(--craie);flex:none}
+.legende-echelle{grid-column:1/-1;font-size:14px;color:var(--gris);margin:20px 0 0;max-width:52ch}
+@media(min-width:900px){
+  .formats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,28px)}
+  .format-photo{margin:0 0 26px}
+}
+
+/* la fente : 3D au défilement (inchangée, déjà validée) ; reste en clair, comme un studio */
+.fente{--encre:#16140f;--gris:#4a4741;--papier:#f3f2ef;color:#16140f;position:relative;height:300svh;background:#bdbab5}
+.scene{position:sticky;top:calc(var(--barre) + env(safe-area-inset-top,0px));height:calc(100svh - var(--barre) - env(safe-area-inset-top,0px));display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--pierre)}
+.vue3d{position:relative;overflow:hidden}
+.vue3d img,.vue3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vue3d img{object-fit:cover;opacity:0;transition:opacity .35s}
+.vue3d img.on{opacity:1}
+.vue3d iframe{opacity:0;transition:opacity .6s;pointer-events:none;background:transparent}
+.vue3d.prete iframe{opacity:1}
+.vue3d.prete img{opacity:0}
+.libre .vue3d iframe{pointer-events:auto}
+.legendes{position:relative;padding:18px var(--m) 22px;background:var(--pierre);min-height:178px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.legende{grid-area:1/1;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.legende.on{opacity:1;transform:none}
+.legendes .progression{grid-area:2/1}
+.legende h2{font-size:clamp(30px,3.6vw,52px);max-width:18ch;line-height:.98;text-transform:none;font-weight:650;letter-spacing:-.025em}
+.legende p{margin-top:10px;font-size:16px;color:var(--gris);max-width:44ch}
+.outils{position:absolute;top:14px;right:var(--m);left:var(--m);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:3;pointer-events:none}
+.outils>*{pointer-events:auto}
+.charge{font-size:13px;color:var(--gris);background:rgba(243,242,239,.8);padding:6px 10px;border-radius:999px}
+.fente .bouton.clair.manip{min-height:40px;font-size:14px;padding:0 16px;background:#f3f2ef;color:#16140f;border-color:#16140f}
+.progression{display:flex;gap:6px;margin-top:14px}
+.progression span{height:4px;flex:1;border-radius:2px;background:rgba(22,20,15,.15);overflow:hidden}
+.progression span i{display:block;height:100%;width:0;background:#16140f}
+.fente.fixe{height:auto}
+.fente.fixe .scene{position:relative;top:0;height:auto;display:block;background:var(--pierre)}
+.fixe-grille{display:none}
+.fente.fixe .fixe-grille{display:grid;gap:22px;padding-block:40px}
+.fente.fixe .vue3d,.fente.fixe .legendes,.fente.fixe .outils{display:none}
+.fixe-grille figcaption{margin-top:8px;font-size:14px}
+@media(min-width:700px){.fente.fixe .fixe-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){
+  .scene{grid-template-rows:1fr;grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
+  .vue3d{grid-column:2;grid-row:1}
+  .legendes{grid-column:1;grid-row:1;align-content:center;padding:40px 32px 40px var(--m)}
+  .outils{left:calc(33.33% + 20px)}
+}
+
+/* têtes de section */
+.tete{margin-bottom:clamp(40px,5vw,72px)}
+.tete p{font-size:21px;line-height:1.45;margin:20px 0 0;max-width:38ch}
+@media(min-width:900px){.tete{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:end}.tete h2{grid-column:1/8}.tete p{grid-column:9/13;margin:0}.tete.large h2{grid-column:1/13}.tete.large p{grid-column:1/7;margin-top:28px}}
+
+/* les tenues : une grande, quatre plus petites ; chacune ouvre sa pochette */
+.mur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+.look{display:block;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;width:100%}
+figure.look{cursor:default}
+.look .cadre{display:block;position:relative;overflow:hidden;background:var(--carbone)}
+.look img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%;transition:transform .6s var(--douce)}
+.look.grand{grid-column:1/-1}
+/* cadrage qui laisse hors champ la plaque de boutique au bord gauche (photo non modifiée) */
+.look .cadre.recadre{aspect-ratio:3/4}
+.look .cadre.recadre img{width:116%;max-width:none;height:100%;margin-left:-16%;aspect-ratio:auto}
+.look.grand img{aspect-ratio:4/5}
+.look-l{display:block;margin-top:10px;font-size:14px;color:var(--gris);line-height:1.35}
+.look-l b{display:flex;align-items:center;gap:8px;font-size:17px;color:var(--craie)}
+.look-l b::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid rgba(242,241,237,.22);flex:none}
+@media(hover:hover){button.look:hover img{transform:scale(1.03)}}
+@media(min-width:900px){
+  .mur{grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(16px,2vw,28px)}
+  .look.grand{grid-column:1/7;grid-row:1/3}
+  .look.grand .cadre{height:100%}
+  .look.grand img{height:calc(100% - 0px);aspect-ratio:auto;min-height:100%}
+  .look:nth-child(2){grid-column:7/10}.look:nth-child(3){grid-column:10/13}
+  .look:nth-child(4){grid-column:7/10}.look:nth-child(5){grid-column:10/13}
+  .look.grand{display:grid;grid-template-rows:1fr auto}
+}
+
+/* le coffret */
+.coffret-grille{display:grid;gap:34px}
+.coffret-visuel{position:relative;margin-inline:calc(-1*var(--m));background:var(--carbone)}
+.coffret-visuel svg{display:block;width:100%;height:auto}
+.coffret-texte .lead{margin:22px 0 0;max-width:34ch}
+.contenu{margin:26px 0 28px;display:grid;gap:10px}
+.contenu li{display:flex;gap:12px;align-items:baseline}
+.contenu li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teinte);flex:none;transform:translateY(-2px)}
+.vente{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.coffret-texte .petit{margin-top:16px}
+@media(min-width:900px){
+  .coffret-grille{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:center}
+  .coffret-visuel{grid-column:6/13;grid-row:1;margin:0 calc(-1*var(--m) - max(0px,(100vw - 2*var(--m) - 1320px)/2)) 0 0}
+  .coffret-texte{grid-column:1/5;grid-row:1}
+}
+
+/* les autocollants */
+.stickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}
+.stickers .tuile{display:grid;place-items:center;aspect-ratio:1/1;background:var(--carbone);padding:14%}
+.stickers .tuile img{width:100%;height:auto}
+.stickers .trio{position:relative;padding:0}
+.stickers .trio img{position:absolute;width:52%}
+.stickers .trio img:nth-child(1){left:8%;top:10%;transform:rotate(-8deg)}
+.stickers .trio img:nth-child(2){right:8%;top:16%;transform:rotate(6deg)}
+.stickers .trio img:nth-child(3){left:26%;bottom:8%;transform:rotate(-2deg)}
+.stickers .nom{margin:12px 0 0;font-weight:600}
+.stickers .ligne{display:flex;justify-content:space-between;gap:10px;margin:2px 0 0;font-size:14px;color:var(--gris)}
+.stickers .ligne b{color:var(--craie);font-weight:600}
+.stickers-note{margin-top:28px}
+@media(min-width:900px){.stickers{grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}}
+
+/* la maille */
+.maille-grille{display:grid;gap:30px}
+.maille-photo{margin-inline:calc(-1*var(--m));background:#fff}
+.maille-photo img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.chiffres div{margin:0}
+.chiffres dt{font-stretch:75%;font-weight:700;font-size:28px;line-height:1}
+.chiffres dd{margin:6px 0 0;font-size:14px;color:var(--gris);line-height:1.35}
+.maille-texte p:first-of-type{margin-top:26px}
+.compo{font-size:14px;color:var(--gris);margin-top:18px}
+@media(min-width:900px){
+  .maille-grille{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px);align-items:end}
+  .maille-photo{grid-column:1/7;margin:0}
+  .maille-texte{grid-column:8/13}
+}
+
+/* questions */
+.faq{margin-top:clamp(40px,5vw,80px)}
+.faq details{margin:0 calc(-1*var(--m));padding:0 var(--m);transition:background .2s}
+.faq details[open]{background:var(--carbone)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-size:21px;font-weight:500;line-height:1.3;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:6px;top:27px;width:9px;height:9px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);transition:transform .25s var(--douce)}
+.faq details[open] summary::after{transform:translateY(5px) rotate(-135deg)}
+.faq details>p,.faq details>dl{margin:0;padding:0 0 24px;max-width:56ch}
+.carac{display:grid;gap:14px}
+.carac div{display:grid;gap:2px}
+.carac dt{font-weight:600}
+.carac dd{margin:0}
+@media(min-width:900px){
+  .questions .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,28px)}
+  .questions h2{grid-column:1/13}
+  .faq{grid-column:5/13}
+  .faq details{margin:0;padding:0 24px}
+}
+
+/* pied de page : le logo revient en grand */
+.pied{background:var(--carbone);padding-block:56px 32px}
+.pied-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;font-size:14px}
+.pied-grille p{margin:0}
+.logo-pied{margin:clamp(72px,10vw,160px) 0 clamp(28px,4vw,56px)}
+.logo-pied img{width:100%;height:auto}
+.pied .legal{margin:0;font-size:13px;color:var(--gris);max-width:none}
+.pied .legal a{color:var(--gris);text-decoration:none}
+.pied .legal a:hover,.pied .legal a:focus-visible{text-decoration:underline}
+@media(min-width:800px){.pied-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* mouvement */
+@keyframes volet{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pose{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes monte{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.js .ouv-photo{animation:volet 1.1s var(--douce) both}
+.js .ouv-photo img{animation:pose 1.8s var(--douce) both}
+.js .ouv-titre h1{animation:monte .9s .35s var(--douce) both}
+.js [data-r]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--douce),transform .8s var(--douce);transition-delay:var(--d,0ms)}
+.js [data-r].vu{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.legende,.vue3d img,.vue3d iframe{transition:none}.js .ouv-photo,.js .ouv-photo img,.js .ouv-titre h1{animation:none}.js [data-r]{opacity:1;transform:none;transition:none}}
+[hidden]{display:none!important}
+a,button,summary,label{-webkit-tap-highlight-color:transparent}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden} /* taste-skill-ignore : champ piège invisible */
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<div class="offre g" role="note">Une petite attention : <strong>−5 € sur votre première commande</strong> en vous inscrivant. <a href="#faq-offre">Comment ça marche</a></div>
+
+<header class="barre g">
+  <div class="in">
+    <a class="marque" href="#ouverture"><img src="img/marque/logo-knitly-creme-rose.svg" width="140" height="64" alt="Knitly"></a>
+    <nav aria-label="Rubriques"><a href="#acheter">Pochettes</a><a href="#looks">Tenues</a><a href="#coffret">Coffret</a><a href="#autocollants">Autocollants</a><a href="#questions">Questions</a></nav>
+    <span class="prix">dès 19,90 €</span>
+    <a class="lien-panier" href="panier.html" data-panier hidden>Panier <span class="nb">0</span></a>
+    <a class="bouton" href="#acheter">Acheter</a>
+  </div>
+</header>
+
+<main>
+<section class="ouv" id="ouverture" aria-labelledby="t-ouv">
+  <div class="ouv-grille">
+    <figure class="ouv-photo"><img src="img/sport/volt-flore.png" width="1086" height="1448" alt="Une femme en tenue de sport noire marche devant un café parisien, une boisson à la main, la pochette Knitly Volt portée en bandoulière, un téléphone glissé dedans" fetchpriority="high"><span class="apercu">Volt, 80 cm · bientôt</span></figure>
+    <div class="ouv-titre g"><h1 id="t-ouv">Prête pour la&nbsp;salle.</h1></div>
+    <div class="ouv-sous g">
+      <p class="lead">La pochette en maille qui garde votre téléphone sur vous et réveille votre tenue de sport.</p>
+      <div class="ouv-prix"><p class="prix-l">Dès 19,90 €</p><p class="dispo">Neon Rose et Volt en stock, 40 cm</p></div>
+      <div class="actions"><a class="bouton" href="#acheter">Choisir la vôtre</a><a class="lien" href="#looks">Voir les tenues</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec g" id="acheter" aria-labelledby="t-achat">
+  <div class="in achat">
+    <h2 id="t-achat" class="achat-titre" data-r>Choisir la vôtre.</h2>
+    <figure class="achat-image"><img id="img-achat" data-produit="pochette" data-alt="La pochette Knitly couleur {c}" src="img/pochette-rose.webp" width="1080" height="1350" loading="lazy" alt="La pochette Knitly couleur Neon Rose"><span class="apercu" data-apercu hidden>Aperçu · en commande</span></figure>
+    <div class="achat-panneau">
+      <p class="achat-tete" data-r style="--d:80ms"><span>La pochette en maille</span><span class="prix-l" id="prix">19,90 €</span></p>
+      <fieldset class="choix" data-r style="--d:140ms"><legend>Longueur</legend>
+        <div class="segments" id="formats"></div>
+      </fieldset>
+      <fieldset class="choix" data-r style="--d:200ms"><legend>Coloris</legend>
+        <div class="ronds" id="ronds"></div>
+        <p class="choix-nom" id="choix-nom"></p>
+      </fieldset>
+      <p class="etat" id="etat"></p>
+      <button class="bouton plein" id="ajouter" type="button">Ajouter au panier</button>
+      <p class="livraison">Livraison 4,99 €, en 5 à 6 jours ouvrés. Retours sous 14 jours.</p>
+      <div class="moment" id="moment" hidden>
+        <h3 id="offre-info">Une petite attention pour votre première commande</h3>
+        <p style="margin:0">Inscrivez-vous et profitez de 5 € de réduction.</p>
+        <form id="form-offre">
+          <label class="vh" for="email-offre">Votre e-mail</label>
+          <input id="email-offre" type="email" placeholder="Votre e-mail" autocomplete="email" required>
+          <input class="piege" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="bouton" type="submit">Recevoir mes 5 €</button>
+        </form>
+        <div class="suite" id="suite-panier" hidden><a class="bouton" href="panier.html">Voir le panier</a><a class="lien" href="#looks">Continuer mes achats</a></div>
+        <button class="sans" id="sans" type="button">Continuer sans réduction</button>
+        <p class="petit" id="offre-msg" style="margin:8px 0 0" aria-live="polite"></p>
+        <p class="rgpd" style="margin-top:6px"><span id="moment-rgpd">Désinscription en un clic.</span> <a href="confidentialite.html">Confidentialité</a></p>
+      </div>
+      <p class="duo">Deux pochettes différentes dans le panier : <strong>−20 % sur la moins chère</strong> et la livraison offerte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec g" id="salle" aria-labelledby="t-salle" style="padding-top:0">
+  <div class="in">
+    <div class="tete large">
+      <h2 id="t-salle" data-r>La poche que votre legging n'a pas.</h2>
+      <p data-r style="--d:80ms">Pas de sac à main à la salle, et pas toujours de poche. Votre téléphone reste sur vous, du trajet au vestiaire, et votre tenue gagne sa touche de couleur.</p>
+    </div>
+    <div class="formats">
+      <article class="format court" data-r>
+        <figure class="format-photo"><img src="img/sport/rose-court-gris.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport grise, une bouteille d'eau à la main, tient par sa boucle la pochette Knitly Neon Rose 40 cm, un téléphone glissé dedans"><span class="apercu">Neon Rose, 40 cm · en stock</span></figure>
+        <h3>40 cm <span>19,90 €</span></h3>
+        <p class="usage">À la main, au poignet, ou accrochée au sac de sport par sa boucle.</p>
+        <p class="garde">Ce n'est pas une bandoulière.</p>
+        <p class="etat oui">Disponible en Neon Rose et Volt</p>
+        <a class="bouton" href="#acheter" data-format="court">Choisir le 40 cm</a>
+      </article>
+      <article class="format long" data-r style="--d:120ms">
+        <figure class="format-photo"><img src="img/sport/cognac-salle.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport bordeaux sort d'une salle de sport, son sac à la main, la pochette Knitly Cognac en bandoulière, un téléphone glissé dedans"><span class="apercu">Cognac, 80 cm · en commande</span></figure>
+        <h3>80 cm <span>27,90 €</span></h3>
+        <p class="usage">En bandoulière : les mains restent libres pour la bouteille et le sac.</p>
+        <p class="garde">La maille s'allonge un peu sous le poids du téléphone.</p>
+        <p class="etat non">En commande, arrive prochainement</p>
+        <a class="bouton clair" href="#acheter" data-format="long">Être prévenu·e de son arrivée</a>
+      </article>
+    </div>
+    <details class="echelle-d">
+      <summary>Voir les deux longueurs à l'échelle</summary>
+      <div class="dedans">
+        <figure class="echelle" role="img" aria-label="Schéma à l'échelle, pochettes suspendues. 40 cm : petite fente vers le haut, téléphone juste en dessous. 80 cm : fente beaucoup plus grande, téléphone tout en bas de la bande.">
+          <span aria-hidden="true"></span>
+          <p class="ech-tete" aria-hidden="true"><b>40 cm</b><span>au poignet, au sac</span></p>
+          <p class="ech-tete" aria-hidden="true"><b>80 cm</b><span>en bandoulière</span></p>
+          <div class="regle-v" aria-hidden="true"><span style="--y:0">0</span><span style="--y:10">10</span><span style="--y:20">20</span><span style="--y:30">30</span><span style="--y:40">40</span><span style="--y:50">50</span><span style="--y:60">60</span><span style="--y:70">70</span><span style="--y:80">80 cm</span></div>
+          <div class="pend" aria-hidden="true"><div class="bande-v" style="--l:40"><i class="tel-v" style="--a:12;--b:28"></i><i class="fente-v" style="--a:10;--b:22"></i></div><span class="rep" style="--y:11">fente</span><span class="rep" style="--y:26">téléphone</span></div>
+          <div class="pend" aria-hidden="true"><div class="bande-v" style="--l:80"><i class="tel-v" style="--a:60;--b:76"></i><i class="fente-v" style="--a:34;--b:66"></i></div><span class="rep" style="--y:42">fente</span><span class="rep" style="--y:72">téléphone</span></div>
+          <figcaption class="legende-echelle">À l'échelle, la pochette suspendue. Le rectangle est un téléphone de 16 cm. Sur le 80 cm, la fente est bien plus grande et le téléphone descend tout en bas de la bande : porté en bandoulière, il se retrouve à hauteur de hanche.</figcaption>
+        </figure>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="fente" id="fente" aria-label="La fente, démonstration en 3D">
+  <div class="scene">
+    <div class="vue3d" id="vue3d">
+      <img class="on" src="img/etape-1.webp" alt="" width="1000" height="1100">
+      <img src="img/etape-2.webp" alt="" width="1000" height="1100" loading="lazy">
+      <img src="img/etape-3.webp" alt="" width="1000" height="1100" loading="lazy">
+      <img src="img/etape-4.webp" alt="" width="1000" height="1100" loading="lazy">
+    </div>
+    <div class="outils">
+      <span class="charge" id="charge" aria-live="polite">Images fixes</span>
+      <button class="bouton clair manip" id="manip" type="button" aria-pressed="false" hidden>Manipuler en 3D</button>
+    </div>
+    <div class="legendes">
+      <div class="legende on" data-de="0"><h2>Une bande à plat, une fente au milieu.</h2><p>Une seule bande de maille, tricotée en deux épaisseurs. La fente, au milieu de la bande, donne accès à l'intérieur.</p></div>
+      <div class="legende" data-de=".34"><h2>Le téléphone glisse entre les deux épaisseurs.</h2><p>La fente s'écarte à son passage, puis la maille épouse ses bords.</p></div>
+      <div class="legende" data-de=".72"><h2>La maille se referme sur lui.</h2><p>Par la fente, vous reprenez votre téléphone sans retirer la pochette.</p></div>
+      <div class="progression" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    </div>
+  </div>
+  <div class="fixe-grille g in">
+    <h2 class="vh">Comment le téléphone entre dans la pochette</h2>
+    <figure><img src="img/etape-1.webp" alt="La pochette à plat, fente fermée" width="1000" height="1100" loading="lazy"><figcaption>Une bande à plat, une fente au milieu.</figcaption></figure>
+    <figure><img src="img/etape-2.webp" alt="Le téléphone entre par la fente" width="1000" height="1100" loading="lazy"><figcaption>Le téléphone entre par la fente.</figcaption></figure>
+    <figure><img src="img/etape-3.webp" alt="Le téléphone glisse entre les deux épaisseurs" width="1000" height="1100" loading="lazy"><figcaption>Il glisse entre les deux épaisseurs.</figcaption></figure>
+    <figure><img src="img/etape-4.webp" alt="La maille refermée sur le téléphone" width="1000" height="1100" loading="lazy"><figcaption>La maille se referme sur lui.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec g" id="looks" aria-labelledby="t-looks">
+  <div class="in">
+    <div class="tete">
+      <h2 id="t-looks" data-r>Une tenue, une couleur.</h2>
+      <p id="col-texte" data-r style="--d:80ms">Neon Rose et Volt sont disponibles en 40 cm. Les autres coloris et le 80 cm sont en commande : laissez votre e-mail, nous vous écrivons dès leur arrivée.</p>
+    </div>
+    <div class="mur">
+      <button class="look grand" type="button" data-coloris="ember" style="--c:#e8501a" data-r><span class="cadre"><img src="img/sport/ember-beige.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport beige, un sac de sport à la main, la pochette Ember en bandoulière"></span><span class="look-l"><b>Ember</b>80 cm · en commande</span></button>
+      <button class="look" type="button" data-coloris="neon_rose" style="--c:#ed1d75" data-r><span class="cadre recadre"><img src="img/sport/rose-arc.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport noire marche sur une avenue parisienne, l'Arc de Triomphe au loin, la pochette Neon Rose en bandoulière"></span><span class="look-l"><b>Neon Rose</b>80 cm · bientôt</span></button>
+      <button class="look" type="button" data-coloris="shadow" style="--c:#1a1a1a" data-r><span class="cadre"><img src="img/sport/shadow-court-beige.png" width="1024" height="1536" loading="lazy" alt="Une femme en tenue de sport beige sort d'un studio de sport, un tapis roulé sous le bras et une boisson à la main, la pochette Shadow 40 cm tenue à la main"></span><span class="look-l"><b>Shadow</b>40 cm · en commande</span></button> <!-- taste-skill-ignore : « Shadow » est le nom d'un coloris -->
+      <button class="look" type="button" data-coloris="neon_rose" style="--c:#ed1d75" data-r><span class="cadre"><img src="img/sport/rose-bordeaux.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport bordeaux, un sac de sport à la main, la pochette Neon Rose en bandoulière"></span><span class="look-l"><b>Neon Rose</b>80 cm · bientôt</span></button>
+      <button class="look" type="button" data-coloris="volt" style="--c:#dde600" data-r><span class="cadre"><img src="img/sport/volt-proche.png" width="1086" height="1448" loading="lazy" alt="Une femme en tenue de sport noire, une boisson à la main, la pochette Volt en bandoulière"></span><span class="look-l"><b>Volt</b>80 cm · bientôt</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="sec g" id="coffret" aria-labelledby="t-coffret" style="padding-top:0">
+  <div class="in coffret-grille">
+    <figure class="coffret-visuel" data-r>
+      <svg viewBox="0 0 800 600" role="img" aria-label="Le coffret ouvert : une pochette, une gourde, un bracelet en maille et trois autocollants">
+        <defs>
+          <pattern id="cotes" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="4" height="10" fill="#000" opacity=".2"/></pattern>
+        </defs>
+        <rect x="48" y="44" width="704" height="512" fill="#24231f"/>
+        <g transform="translate(120 96) rotate(-6)">
+          <rect width="96" height="420" rx="16" style="fill:var(--teinte)"/>
+          <rect width="96" height="420" rx="16" fill="url(#cotes)"/>
+          <ellipse cx="48" cy="170" rx="13" ry="78" fill="#000" opacity=".45"/>
+        </g>
+        <g transform="translate(286 92)">
+          <rect x="40" y="0" width="70" height="56" rx="10" fill="#0d0d0c"/>
+          <rect x="30" y="50" width="90" height="26" rx="6" fill="#3b3a35"/>
+          <rect x="0" y="70" width="150" height="350" rx="34" fill="#f2f1ed"/>
+          <image href="img/marque/logo-knitly-noir-rose.svg" x="-55" y="214" width="260" height="122" transform="rotate(-90 75 275)"/>
+        </g>
+        <g transform="translate(560 380)">
+          <circle r="86" fill="none" stroke-width="30" style="stroke:var(--teinte)"/>
+          <circle r="86" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="30" stroke-dasharray="4 6"/>
+          <rect x="-34" y="66" width="68" height="40" rx="6" fill="#f2f1ed"/>
+          <image href="img/marque/logo-knitly-noir-rose.svg" x="-28" y="72" width="56" height="27"/>
+        </g>
+        <image href="img/marque/sticker-rose.png" x="478" y="84" width="150" height="150" transform="rotate(-10 553 159)"/>
+        <image href="img/marque/sticker-noir.png" x="598" y="110" width="128" height="128" transform="rotate(8 662 174)"/>
+        <image href="img/marque/sticker-creme.png" x="520" y="210" width="110" height="110" transform="rotate(-3 575 265)"/>
+      </svg>
+      <span class="apercu">Visuel d'exemple</span>
+    </figure>
+    <div class="coffret-texte">
+      <h2 id="t-coffret" data-r>Le coffret.</h2>
+      <p class="lead" data-r style="--d:80ms">Une pochette, une gourde, un bracelet en maille et des autocollants, dans une seule boîte.</p>
+      <ul class="contenu" data-r style="--d:120ms">
+        <li>Une pochette 40 cm, coloris au choix</li>
+        <li>Une gourde Knitly</li>
+        <li>Un bracelet en maille Knitly</li>
+        <li>Trois autocollants ronds</li>
+      </ul>
+      <div class="vente" data-r style="--d:160ms"><p class="prix-l">44,90 €</p><button class="bouton" type="button" disabled>Bientôt disponible</button></div>
+      <p class="petit">Prix d'exemple : le coffret n'est pas encore en vente.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec g" id="autocollants" aria-labelledby="t-auto" style="padding-top:0">
+  <div class="in">
+    <div class="tete">
+      <h2 id="t-auto" data-r>Les autocollants.</h2>
+      <p data-r style="--d:80ms">Le logo Knitly, pour la gourde, l'ordinateur ou le casier de la salle.</p>
+    </div>
+    <ul class="stickers">
+      <li data-r><figure class="tuile"><img src="img/marque/sticker-rose.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond rose, logo Knitly"></figure><p class="nom">Rond, rose</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:60ms"><figure class="tuile"><img src="img/marque/sticker-noir.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond noir, logo Knitly"></figure><p class="nom">Rond, noir</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:120ms"><figure class="tuile"><img src="img/marque/sticker-creme.png" width="2000" height="2000" loading="lazy" alt="Autocollant rond crème, logo Knitly"></figure><p class="nom">Rond, crème</p><p class="ligne"><b>2,90 €</b><span>Bientôt</span></p></li>
+      <li data-r style="--d:180ms"><figure class="tuile trio"><img src="img/marque/sticker-rose.png" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-noir.png" width="2000" height="2000" loading="lazy" alt=""><img src="img/marque/sticker-creme.png" width="2000" height="2000" loading="lazy" alt="Les trois autocollants ronds Knitly : rose, noir et crème"></figure><p class="nom">Les trois</p><p class="ligne"><b>6,90 €</b><span>Bientôt</span></p></li>
+    </ul>
+    <p class="petit stickers-note">Prix d'exemple : les autocollants ne sont pas encore en vente.</p>
+  </div>
+</section>
+
+<section class="sec g" id="maille" aria-labelledby="t-maille" style="padding-top:0">
+  <div class="in">
+    <div class="tete"><h2 id="t-maille" data-r>Double épaisseur.</h2></div>
+    <div class="maille-grille">
+      <figure class="maille-photo" data-r><img src="img/photo-maille-a-plat.webp" width="1600" height="1600" loading="lazy" alt="Une pochette Knitly orange posée à plat, un téléphone glissé dans sa fente"></figure>
+      <div class="maille-texte" data-r style="--d:80ms">
+        <dl class="chiffres">
+          <div><dt>8,5 cm</dt><dd>de large, à plat</dd></div>
+          <div><dt>40 / 80</dt><dd>cm de long</dd></div>
+          <div><dt>2</dt><dd>épaisseurs de maille</dd></div>
+        </dl>
+        <p>Une maille côtelée, ponctuée de petits jours, sur deux épaisseurs qui enveloppent le téléphone. Elle s'étire pour le laisser entrer, puis reprend sa forme.</p>
+        <p>Elle accueille les iPhone, des modèles compacts aux Pro Max, y compris avec une coque fine, et les smartphones Samsung, Xiaomi, Google Pixel et d'autres marques.</p>
+        <p class="compo">85 % polyester, 14 % nylon, 1 % polyuréthane. Lavage à la main uniquement. <a class="lien" href="#entretien">L'entretien</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec g questions" id="questions" aria-labelledby="t-q" style="padding-top:0">
+  <div class="in">
+    <h2 id="t-q" data-r>Questions.</h2>
+    <div class="faq" data-r style="--d:80ms">
+      <details><summary>Mon téléphone va-t-il rentrer ?</summary><p>Oui. La maille s'étire en largeur et en profondeur : elle accueille les iPhone, des modèles compacts aux Pro Max, y compris avec une coque fine, ainsi que les smartphones des autres marques, comme Samsung, Xiaomi ou Google Pixel.</p></details>
+      <details><summary>Quelle longueur choisir ?</summary><p>Le 40 cm se tient à la main, au poignet ou accroché à un sac par sa boucle. Le 80 cm se porte en bandoulière ou sur une épaule. Le 40 cm n'est pas fait pour être porté en bandoulière.</p></details>
+      <details id="entretien"><summary>Comment entretenir la pochette ?</summary><p>À la main uniquement, à l'eau froide ou tiède, 30 °C maximum, avec une lessive douce et sans assouplissant. Pressez sans tordre, retirez l'excédent d'eau dans une serviette, remettez en forme et séchez à plat ou suspendue, à l'ombre. Ni sèche-linge, ni fer, ni vapeur, ni nettoyage à sec, ni source de chaleur importante.</p></details>
+      <details><summary>Caractéristiques</summary>
+        <dl class="carac">
+          <div><dt>Dimensions à plat</dt><dd>40 × 8,5 cm ou 80 × 8,5 cm</dd></div>
+          <div><dt>Composition</dt><dd>85 % polyester, 14 % nylon, 1 % polyuréthane. Le polyuréthane donne à la maille son élasticité.</dd></div>
+          <div><dt>Construction</dt><dd>Bande tricotée en double épaisseur, fente au milieu, une couture droite en partie haute</dd></div>
+          <div><dt>Compatibilité</dt><dd>iPhone, des modèles compacts aux Pro Max, avec ou sans coque fine. Smartphones Samsung, Xiaomi, Google Pixel et autres marques</dd></div>
+        </dl>
+      </details>
+      <details><summary>La couture est-elle un défaut ?</summary><p>Non. La bande est fermée par une seule couture droite, sur sa partie haute, dans une zone qui ne porte pas l'essentiel du poids du téléphone. Elle fait partie de la fabrication.</p></details>
+      <details><summary>Quand arrivent les autres coloris et le 80 cm ?</summary><p>Ils sont en commande et arrivent prochainement. Vous pouvez déjà voir chaque coloris en aperçu : laissez votre e-mail sur celui qui vous plaît, nous vous écrivons dès qu'il est disponible. Pendant les fêtes, les délais peuvent s'allonger.</p></details>
+      <details id="faq-offre"><summary>Comment fonctionne l'offre de bienvenue ?</summary><p>En vous inscrivant avec votre e-mail, vous recevez 5 € de réduction sur votre première commande, à partir de 19,90 € d'achat.</p></details>
+      <details><summary>Livraison, retours et paiement</summary><p>Chaque pochette est emballée à la main, avec soin. Livraison 4,99 € en France, Belgique, Suisse, Luxembourg et Monaco, en 5 à 6 jours ouvrés. Offerte avec deux pochettes différentes. Retours acceptés sous 14 jours. Paiement sécurisé par Stripe : carte bancaire, Apple Pay ou Google Pay.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="pied g">
+  <div class="in">
+    <div class="pied-grille">
+      <p>Pochettes de téléphone en maille.</p>
+      <p><a href="mailto:contact@knitly.fr">contact@knitly.fr</a></p>
+      <p><a href="https://www.instagram.com/studio_knitly/">Instagram</a></p>
+      <p><a href="livraison-retours.html">Livraison et retours</a></p>
+    </div>
+    <p class="logo-pied" aria-hidden="true"><img src="img/marque/logo-knitly-creme-rose.svg" width="1400" height="656" alt=""></p>
+    <p class="legal">© 2026 Knitly · <a href="cgv.html">CGV</a> · <a href="mentions-legales.html">Mentions légales</a> · <a id="confidentialite" href="confidentialite.html">Confidentialité</a></p>
+  </div>
+</footer>
+
+<script src="pricing.js"></script>
+<script src="js/boutique.js"></script>
+<script>
+{
+const K = KNITLY;
+// maquette : cinq coloris montrés (les autres restent dans js/boutique.js, rien n'est supprimé)
+const GAMME = ['neon_rose', 'volt', 'ember', 'cognac', 'shadow']; // taste-skill-ignore : Shadow = nom du coloris
+const COLORIS = KNITLY.COLORIS.filter((c) => GAMME.includes(c.id));
+const FORMATS = { court: { nom: '40 cm', mot: 'Court', prix: 1990 }, long: { nom: '80 cm', mot: 'Long', prix: 2790 } };
+const euros = (c) => (c / 100).toFixed(2).replace('.', ',') + ' €';
+const dispo = (c, f) => c.stock[f] > 0;
+const libre = (c) => Object.keys(FORMATS).some((f) => dispo(c, f));
+const trouver = (id) => COLORIS.find((x) => x.id === id) || COLORIS[0];
+const fichier = (c) => c.fic || c.id;
+const sombre = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) < 60; };
+const etat = { coloris: 'neon_rose', format: 'court', teinte: 'neon_rose' };
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const iframe = { el: null, pret: false };
+
+// teinte : n'importe quel coloris, même en commande, s'affiche partout (images, schéma, 3D)
+function teinte(id) {
+  const c = trouver(id);
+  etat.teinte = c.id;
+  for (const im of $$('img[data-produit]')) {
+    const s = 'img/' + im.dataset.produit + '-' + fichier(c) + '.webp';
+    // la nouvelle image est chargée et décodée avant de remplacer l'ancienne : pas d'image vide entre les deux
+    if (im.getAttribute('src') !== s && im.dataset.voulu !== s) {
+      im.dataset.voulu = s;
+      const pre = new Image(), poser = () => { if (im.dataset.voulu === s) im.src = s; };
+      pre.src = s;
+      (pre.decode ? pre.decode() : Promise.resolve()).then(poser, poser);
+    }
+    if (im.dataset.alt) im.alt = im.dataset.alt.replace('{c}', c.nom);
+  }
+  const r = document.documentElement.style;
+  r.setProperty('--teinte', c.hex);
+  r.setProperty('--teinte-trait', sombre(c.hex) ? 'rgba(255,255,255,.7)' : 'rgba(22,20,15,.6)');
+  r.setProperty('--teinte-fente', sombre(c.hex) ? 'rgba(255,255,255,.32)' : 'color-mix(in srgb,' + c.hex + ' 45%,#000)');
+  envoyer({ teinte: c.t3d });
+}
+
+// module d'achat : longueur, coloris, prix, état du stock
+function achat() {
+  $('#formats').innerHTML = Object.entries(FORMATS).map(([k, f]) => {
+    const n = COLORIS.filter((c) => dispo(c, k)).length;
+    return '<button type="button" class="segment" data-f="' + k + '" aria-pressed="' + (k === etat.format) + '"><b>' + f.mot + ', ' + f.nom + '</b><span>' + euros(f.prix) + ' · ' + (n ? 'disponible' : 'en commande') + '</span></button>';
+  }).join('');
+  const rond = (c) => '<button type="button" class="rond" data-id="' + c.id + '" aria-pressed="' + (c.id === etat.coloris) + '" aria-label="' + c.nom + (dispo(c, etat.format) ? '' : ', en commande') + '" style="--c:' + c.hex + '"></button>';
+  const oui = COLORIS.filter((c) => dispo(c, etat.format)), non = COLORIS.filter((c) => !dispo(c, etat.format));
+  $('#ronds').innerHTML = (oui.length ? '<p class="groupe">Disponibles</p><div class="rangee">' + oui.map(rond).join('') + '</div>' : '')
+    + (non.length ? '<p class="groupe">En commande</p><div class="rangee">' + non.map(rond).join('') + '</div>' : '');
+  const c = trouver(etat.coloris), f = FORMATS[etat.format], ok = dispo(c, etat.format);
+  $('#choix-nom').textContent = ok ? c.nom : c.nom + ' en ' + f.nom + ' : aperçu, pas encore disponible.';
+  $('#prix').textContent = euros(f.prix);
+  const e = $('#etat'); e.className = 'etat ' + (ok ? 'oui' : 'non');
+  e.textContent = ok ? 'En stock, livraison en 5 à 6 jours ouvrés' : 'En commande, arrive prochainement';
+  $('#ajouter').textContent = ok ? 'Ajouter au panier' : 'Être prévenu·e de son arrivée';
+  $('#ajouter').dataset.mode = ok ? 'panier' : 'prevenir';
+  for (const s of $$('[data-apercu]')) s.hidden = ok;
+}
+function choisir(o) {
+  Object.assign(etat, o);
+  if (etat.coloris !== etat.teinte) teinte(etat.coloris);
+  $('#moment').hidden = true; achat();
+}
+$('#formats').addEventListener('click', (e) => { const b = e.target.closest('.segment'); if (b) choisir({ format: b.dataset.f }); });
+$('#ronds').addEventListener('click', (e) => {
+  const b = e.target.closest('.rond'); if (!b) return;
+  const id = b.dataset.id;
+  choisir({ coloris: id });
+  const nb = $('#ronds .rond[data-id="' + id + '"]'); if (nb) nb.focus({ preventScroll: true });
+});
+for (const a of $$('[data-format]')) a.addEventListener('click', () => choisir({ format: a.dataset.format }));
+// stock en direct (js/boutique.js) : disponibilités redessinées dès qu'il arrive, phrases fixes comprises
+function textesStock() {
+  const et = (l) => l.reduce((a, n, i) => a + (i ? (i === l.length - 1 ? ' et ' : ', ') : '') + n, '');
+  for (const k of Object.keys(FORMATS)) {
+    const lien = $('.format [data-format="' + k + '"]'), p = lien && lien.closest('.format').querySelector('.etat');
+    if (!p) continue;
+    const l = COLORIS.filter((c) => dispo(c, k)).map((c) => c.nom);
+    p.className = 'etat ' + (l.length ? 'oui' : 'non');
+    p.textContent = l.length ? 'Disponible en ' + et(l) : 'En commande, arrive prochainement';
+    lien.textContent = l.length ? 'Choisir le ' + FORMATS[k].nom : 'Être prévenu·e de son arrivée';
+    lien.classList.toggle('clair', !l.length);
+  }
+  const libres = COLORIS.filter((c) => libre(c)), n = libres.length, reste = COLORIS.length - n;
+  const depart = libres.map((c) => c.id + ':' + Object.keys(FORMATS).filter((k) => dispo(c, k))).join() === 'neon_rose:court,volt:court';
+  if (depart) return;   // situation de départ : le texte écrit dans la page reste tel quel
+  $('#col-texte').textContent = !n ? 'Tous en commande : laissez votre e-mail sur le coloris qui vous plaît, nous vous écrivons dès son arrivée.'
+    : (n > 1 ? 'Disponibles' : 'Disponible') + ' aujourd\'hui : ' + libres.map((c) => c.nom + ' en ' + et(Object.keys(FORMATS).filter((k) => dispo(c, k)).map((k) => FORMATS[k].nom))).join(', ') + '.'
+      + (reste ? ' Les autres sont en commande : laissez votre e-mail, nous vous écrivons dès leur arrivée.' : '');
+}
+addEventListener('knitly:stock', () => { achat(); textesStock(); });
+
+// intention d'achat : l'offre de bienvenue s'affiche ici, pas en fenêtre à l'arrivée
+$('#ajouter').addEventListener('click', () => {
+  const m = $('#moment'); m.hidden = false; $('#offre-msg').textContent = '';
+  const form = $('#form-offre'), sans = $('#sans'), suite = $('#suite-panier');
+  if ($('#ajouter').dataset.mode === 'prevenir') {
+    const c = trouver(etat.coloris);
+    m.querySelector('h3').textContent = 'Nous vous prévenons à son arrivée';
+    m.querySelector('p').textContent = c.nom + ' en ' + FORMATS[etat.format].nom + " est en commande. Laissez votre e-mail : nous vous écrivons une seule fois, dès qu'il est disponible.";
+    m.querySelector('[type=submit]').textContent = 'Me prévenir';
+    $('#moment-rgpd').textContent = 'Un seul e-mail, à son arrivée.';
+    form.hidden = false; sans.hidden = true; suite.hidden = true;
+  } else {
+    // ajout réel au panier, limité au stock
+    const r = K.ajouter(K.idArticle(etat.coloris, etat.format));
+    const c = trouver(etat.coloris), f = FORMATS[etat.format];
+    const offre = r.ok && !K.inscrit() && !K.code();
+    m.querySelector('h3').textContent = r.ok ? 'Ajoutée à votre panier.' : 'Déjà dans votre panier.';
+    m.querySelector('p').textContent = !r.ok ? 'Les ' + r.stock + ' pièces disponibles en ' + c.nom + ', ' + f.nom + ' sont déjà dans votre panier.'
+      : offre ? c.nom + ', ' + f.nom + '. Une petite attention pour votre première commande : inscrivez-vous et profitez de 5 € de réduction.'
+      : c.nom + ', ' + f.nom + '.';
+    const q = K.quantite(K.idArticle(etat.coloris, etat.format));
+    if (r.ok && q > 1) m.querySelector('p').textContent += ' ' + q + ' pièces dans votre panier.';
+    m.querySelector('[type=submit]').textContent = 'Recevoir mes 5 €';
+    $('#moment-rgpd').textContent = 'Désinscription en un clic.';
+    form.hidden = !offre; sans.hidden = !offre; suite.hidden = offre;
+  }
+  m.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+// inscription réelle (fonction « subscribe » du site en ligne) ; le code arrive par e-mail
+$('#form-offre').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = e.target.querySelector('[type=submit]');
+  if ($('#ajouter').dataset.mode === 'prevenir') {
+    b.disabled = true;
+    const a = await K.prevenir($('#email-offre').value, e.target.website.value, etat.coloris, etat.format);
+    b.disabled = false;
+    $('#offre-msg').textContent = a.message;
+    if (a.ok) e.target.hidden = true;
+    return;
+  }
+  b.disabled = true;
+  const r = await K.inscrire($('#email-offre').value, e.target.website.value, 'achat');
+  b.disabled = false;
+  $('#offre-msg').textContent = r.message;
+  if (r.ok) { e.target.hidden = true; $('#sans').hidden = true; $('#suite-panier').hidden = false; }
+});
+$('#sans').addEventListener('click', () => { location.href = 'panier.html'; });
+// liens vers une réponse : la question s'ouvre (offre de bienvenue, entretien)
+for (const id of ['faq-offre', 'entretien']) {
+  for (const l of $$('a[href="#' + id + '"]')) l.addEventListener('click', () => { $('#' + id).open = true; });
+  if (location.hash === '#' + id) $('#' + id).open = true;
+}
+
+// la fente : la 3D se charge à l'approche ; le défilement de la page pilote l'insertion
+const sec = $('#fente'), vue = $('#vue3d'), posters = $$('#vue3d img'), leg = $$('.legende'), barres = $$('.progression i');
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let p = 0, attente = false, mode = 'defile';
+function envoyer(o) { if (iframe.el && iframe.el.contentWindow) try { iframe.el.contentWindow.postMessage(Object.assign({ knit: 1 }, o), location.origin); } catch (e) {} }
+function progression() {
+  attente = false;
+  const r = sec.getBoundingClientRect(), course = sec.offsetHeight - innerHeight * 0.92;
+  const brut = Math.min(1, Math.max(0, -r.top / Math.max(1, course)));
+  p = Math.min(1, Math.max(0, (brut - 0.05) / 0.85));
+  if (mode === 'defile') envoyer({ p });
+  const i = p < 0.2 ? 0 : p < 0.5 ? 1 : p < 0.8 ? 2 : 3;
+  posters.forEach((im, k) => im.classList.toggle('on', k === i));
+  let actif = 0; leg.forEach((l, k) => { if (p >= +l.dataset.de) actif = k; });
+  leg.forEach((l, k) => l.classList.toggle('on', k === actif));
+  const bornes = [0, 0.34, 0.72, 1];
+  barres.forEach((b, k) => { b.style.width = Math.round(Math.min(1, Math.max(0, (p - bornes[k]) / (bornes[k + 1] - bornes[k]))) * 100) + '%'; });
+}
+addEventListener('scroll', () => { if (!attente) { attente = true; requestAnimationFrame(progression); } }, { passive: true });
+addEventListener('resize', progression);
+function fixe() { sec.classList.add('fixe'); }
+function charger3D() {
+  if (iframe.el) return;
+  const f = document.createElement('iframe');
+  f.title = 'Pochette Knitly en 3D'; f.src = '3d/index.html'; f.setAttribute('loading', 'eager'); f.setAttribute('allow', 'fullscreen');
+  iframe.el = f; vue.appendChild(f); $('#charge').textContent = 'Chargement de la 3D';
+  setTimeout(() => { if (!iframe.pret) $('#charge').textContent = 'La 3D tarde : images fixes'; }, 45000);
+}
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.knit !== 1) return;
+  const d = e.data;
+  if (typeof d.charge === 'number' && !iframe.pret) $('#charge').textContent = 'Chargement de la 3D, ' + Math.round(Math.min(99, d.charge)) + ' %';
+  if (d.pret) { iframe.pret = true; vue.classList.add('prete'); $('#charge').textContent = '3D'; $('#manip').hidden = false; envoyer({ teinte: trouver(etat.teinte).t3d, p, mode: 'defile', actif: iframe.visible !== false }); }
+  if (d.complet) $('#charge').textContent = '3D';
+  if (d.erreur) { $('#charge').textContent = 'Images fixes'; vue.classList.remove('prete'); }
+});
+$('#manip').addEventListener('click', () => {
+  mode = mode === 'defile' ? 'libre' : 'defile';
+  sec.classList.toggle('libre', mode === 'libre');
+  $('#manip').textContent = mode === 'libre' ? 'Terminer' : 'Manipuler en 3D';
+  $('#manip').setAttribute('aria-pressed', String(mode === 'libre'));
+  envoyer({ mode }); if (mode === 'defile') envoyer({ p });
+});
+const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+if (reduit || !webgl) fixe();
+else {
+  const io = new IntersectionObserver((es) => {
+    for (const en of es) { iframe.visible = en.isIntersecting; if (en.isIntersecting) charger3D(); envoyer({ actif: en.isIntersecting }); }
+  }, { rootMargin: '120% 0px 120% 0px' });
+  io.observe(sec);
+  // la 3D se télécharge dès que la page est affichée : elle est prête quand la visiteuse arrive à la fente
+  const tot = () => setTimeout(charger3D, 400);
+  if (document.readyState === 'complete') tot(); else addEventListener('load', tot, { once: true });
+}
+
+// entrées : chaque partie monte doucement quand sa section arrive (une seule fois)
+if ('IntersectionObserver' in window && !reduit) {
+  const vu = new IntersectionObserver((es) => { for (const en of es) if (en.isIntersecting) { en.target.classList.add('vu'); vu.unobserve(en.target); } }, { rootMargin: '0px 0px -8% 0px' });
+  for (const el of $$('[data-r]')) vu.observe(el);
+} else for (const el of $$('[data-r]')) el.classList.add('vu');
+
+// les tenues : toucher une tenue choisit son coloris et remonte au choix
+for (const b of $$('.look[data-coloris]')) b.addEventListener('click', () => {
+  choisir({ coloris: b.dataset.coloris });
+  $('#acheter').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' });
+});
+
+// démarrage
+teinte(etat.coloris); achat(); progression();
+}
+
+</script>
+</body>
+</html>
