@@ -35,3 +35,9 @@ Préparer la mise en ligne (copie du site en ligne, jamais la branche entière :
 2. node refonte/outils/publier.cjs, puis node refonte/outils/tests-regles.cjs refonte/publication (44 vérifications).
 3. Vérifier : aucun .avif, pas de f7977dd ; garder refonte/publication/.netlify (lien vers le site Netlify).
 4. Tester le panier sur téléphone et ordinateur, puis déployer seulement après le « oui ».
+
+EN LIGNE DEPUIS LE 22/12 À 18 H 40 : la version noire (copie exacte dans refonte/existant/site-noir-2026-12-22).
+
+PROCHAIN DÉPÔT (quand les crédits Netlify reviennent) :
+- Autocollants : phrase « Prix d'exemple : les autocollants ne sont pas encore en vente. » retirée.
+  Chaque autocollant garde son « Bientôt ». Déjà fait dans index.html, pas encore en ligne.
