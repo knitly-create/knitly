@@ -3,3 +3,9 @@ VERSION NOIRE (THÈME SPORT) PRÊTE À METTRE EN LIGNE, 22/12/2026
 C'est la copie exacte de ce qui part sur knitly.fr pour la version noire.
 L'ancienne version (claire), en ligne avant celle-ci, est gardée dans
 le dossier site-en-ligne-2026-12-22.
+
+MISE EN LIGNE : 22/12/2026 à 18 h 40 (heure de Paris),
+mise en ligne Netlify n° 6b2ab6151a5e7c07c826a8ce.
+Pour revenir à l'ancienne version claire sans dépenser de crédit :
+Netlify, onglet « Deploys », mise en ligne du 22/12 à 07 h 21 (heure de Paris),
+« Publish deploy ».
