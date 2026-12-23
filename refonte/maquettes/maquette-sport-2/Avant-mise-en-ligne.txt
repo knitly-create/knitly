@@ -41,3 +41,6 @@ EN LIGNE DEPUIS LE 22/12 À 18 H 40 : la version noire (copie exacte dans refont
 PROCHAIN DÉPÔT (quand les crédits Netlify reviennent) :
 - Autocollants : phrase « Prix d'exemple : les autocollants ne sont pas encore en vente. » retirée.
   Chaque autocollant garde son « Bientôt ». Déjà fait dans index.html, pas encore en ligne.
+- Autocollants : « ou votre casier de salle » retiré (on ne colle rien sur un casier de salle).
+  Le texte devient « Le logo Knitly, à coller sur votre bouteille ou votre ordinateur. »
+  Déjà fait dans index.html, pas encore en ligne.
