@@ -4,3 +4,7 @@
 # fichiers de travail des outils d audit (captures, réglages locaux), pas du site
 .hallmark/
 .impeccable/
+
+# Caches Python (outils SEO)
+__pycache__/
+*.pyc
