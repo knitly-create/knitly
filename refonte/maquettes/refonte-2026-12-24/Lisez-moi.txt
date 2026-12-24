@@ -1,0 +1,105 @@
+KNITLY — REFONTE DU 24/12/2026 : « VITRINE CLAIRE »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+
+POUR QUI
+Une visiteuse qui ne connaît pas Knitly, arrivée sur son iPhone par le like d'une amie
+sur Instagram. En 5 secondes elle doit savoir : ce que c'est, à quoi ça sert, combien,
+où acheter.
+
+L'IDÉE
+La logique des pages produit d'Apple, appliquée à la pochette : une idée par écran, le
+produit en grand, une barre « Acheter » toujours visible, un fond blanc, une seule
+couleur d'action (le rose Knitly foncé).
+
+ORDRE DE LA PAGE
+1. Ruban : le duo (−20 % sur la moins chère, livraison offerte).
+2. Barre du haut : logo, rubriques sur ordinateur, « Dès 19,90 € », panier, Acheter.
+3. Ouverture : « Votre téléphone. Vos mains libres. », puis « La pochette en maille qui
+   garde votre téléphone sur vous, de la salle de sport à la ville. », le prix, Acheter,
+   le stock en direct, et la photo cadrée sur la pochette (visible dès le premier écran
+   sur iPhone).
+4. Ses atouts : 5 cartes à faire glisser (mains libres, 40 cm, 80 cm, compatibilité,
+   couleurs).
+5. « Choisissez la vôtre. » : la photo portée change avec le coloris choisi, vignette
+   « pochette seule », longueur, coloris (disponibles / en commande), Ajouter au panier,
+   confirmation juste sous le bouton, lien vers la 3D, livraison, emballage, retours,
+   paiement, le duo.
+6. Écran noir : « La poche que votre legging n'a pas. »
+7. La 3D au défilement (identique au site en ligne).
+8. « Comment allez-vous la porter ? » : 40 cm et 80 cm côte à côte.
+9. La maille : chiffres, composition, entretien.
+10. « Commander, en toute simplicité. » : livraison, duo, emballage, retours, paiement, −5 €.
+11. Autocollants (Bientôt).
+12. « Restons en contact. » : Instagram et inscription −5 €.
+13. Questions fréquentes (les 8 du site en ligne), en deux colonnes sur ordinateur.
+14. Pied de page. Sur iPhone, une barre « Acheter » en bas apparaît après l'ouverture.
+
+CE QUI EST MIEUX QUE LE SITE EN LIGNE
+1. Le premier écran dit ce que c'est : « La pochette en maille qui garde votre téléphone
+   sur vous », et la pochette avec le téléphone dedans est visible sans faire défiler.
+2. Le module d'achat montre le coloris choisi porté en photo, sépare clairement
+   « disponible » et « en commande », et met livraison, emballage, retours et paiement
+   juste sous le bouton.
+3. Toujours un bouton d'achat à portée : barre du haut, barre du bas sur iPhone, et un
+   comparatif 40 / 80 cm qui mène au bon choix.
+
+NOTE (barème regard-client, sur 100, page comme si elle était en ligne)
+Premier écran 10 · Photos 9 · Comprendre 10 · Choisir 10 · Confiance 7 · Panier 9 ·
+Envie de recevoir 7 · Confort mobile 9 · Textes 9 · Transformer 7 = 87 / 100.
+Site en ligne : 79 / 100 (contrôle du 23/12). Note d'aperçu, non enregistrée dans
+l'historique.
+
+PANEL D'ACHETEUSES SIMULÉES (skill founder, 10 profils, simulation)
+0 achat sur 10. Les freins, dans l'ordre :
+- la confiance : marque inconnue, aucune preuve de vraies clientes (7 sur 10) ;
+- la peur que le téléphone glisse par la fente pendant le sport ;
+- 4,99 € de livraison sur 19,90 € (le duo l'offre déjà, c'est affiché) ;
+- le 80 cm pas encore disponible.
+Ajouté pour y répondre sans rien inventer : le lien « Voir comment la maille tient le
+téléphone » sous le bouton d'achat, qui mène à la 3D.
+Ce qui dépend de toi : une vraie vidéo où le téléphone reste en place pendant le sport
+(les vidéos de ta sœur s'y prêtent), et le 80 cm en stock.
+Les profils simulés ne sont pas de vraies clientes : à prendre comme une liste de
+freins, pas comme un taux de vente.
+
+SITES ÉTUDIÉS ET RECETTES REPRISES (recette, jamais le texte ni les images)
+- Apple (pages produit iPhone et AirPods) : une idée par écran, barre produit collante
+  avec prix et bouton, cartes d'atouts à faire glisser, « Quel modèle choisir ? »,
+  « Pourquoi acheter chez… ».
+- Baymard Institute (études pages produit) : prix, variantes et bouton dans le premier
+  écran ; photos à l'échelle (42 % des visiteurs jugent la taille sur les photos) ;
+  livraison et retours en clair sous le bouton.
+- Boutiques DTC qui convertissent (Manitobah, Curie, Loop) : bande de réassurance sous le
+  bouton, offre lot près du choix, « trouve ton modèle » par usage.
+Les pages ont été lues par la recherche web (l'accès direct à ces sites est bloqué ici).
+
+CONTRÔLES FAITS (aperçu local, iPhone 15 Pro et ordinateur 1440 px)
+- Aucune erreur, hors la fonction de stock et Stripe qui ne tournent que sur Netlify.
+- Aucune image cassée, rien ne déborde, aucun titre sur plus de 2 lignes.
+- La 3D se charge, avec les images fixes en secours.
+- Neon Rose 40 cm ajoutée au panier : total 24,89 € (19,90 + 4,99), juste.
+- Coloris en commande : bouton « Être prévenu·e de son arrivée », jamais « Ajouter ».
+- Contrôleur de design (skill design-taste-frontend) : aucune ombre au repos, tailles de
+  texte réduites. Restent assumés : les cartes d'atouts à faire glisser (code Apple), la
+  barre d'achat du bas qui passe sur le texte en défilant, pas de vidéo.
+
+IMAGES
+Uniquement les images de la page d'accueil en ligne (img/sport, pochette-*, etape-*,
+photo-maille-a-plat, autocollants). Une seule différence : le logo en version noire et
+rose (img/marque/logo-knitly-noir-rose.svg, déjà dans le site), car le fond est blanc.
+Aucune photo retouchée (cadrage par la page seulement).
+
+FICHIERS
+index.html        la page d'accueil complète
+css/commun.css    version claire des styles du panier, du paiement et des pages
+                  d'information (même noms, pour que tout le site suive)
+captures/tel.jpg  la page entière sur iPhone, l'ajout au panier et le panier
+captures/pc.jpg   la page entière sur ordinateur
+
+POUR LA METTRE EN LIGNE (seulement si tu choisis cette version et dis « oui »)
+1. Remplacer index.html et css/commun.css du site par ceux de ce dossier.
+2. Passer le paiement en thème clair : dans js/commande.js, le thème Stripe « night »
+   devient « stripe » avec les couleurs claires ; dans js/paiement.js, les boutons Apple
+   Pay / Google Pay passent de « white » à « black ».
+3. Tester le parcours complet avant de publier. Les corrections des autocollants (sans
+   « Prix d'exemple » ni « casier ») sont déjà dans cette page.
