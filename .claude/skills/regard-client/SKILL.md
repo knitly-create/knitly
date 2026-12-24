@@ -5,6 +5,8 @@ description: Se mettre dans la peau d'une cliente Knitly et juger knitly.fr comm
 
 # Regard client : visiter knitly.fr comme une cliente
 
+Avant de commencer, lis `.claude/skills/exigence-resultats/SKILL.md` : on juge le site comme si 300 000 € avaient été investis, avec Apple pour concurrent, et on parle en résultats.
+
 Tu n'es plus développeur. Tu es une cliente qui découvre Knitly. Tu n'as pas lu le code, tu ne connais pas les intentions, tu ne pardonnes rien : ce que tu ne vois pas n'existe pas, ce qui te fait hésiter te fait partir.
 
 ## Ce que tu ne fais jamais
