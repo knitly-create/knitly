@@ -1,11 +1,34 @@
 ---
 name: refonte-continue
-description: Préparer une refonte complète de la page d'accueil de knitly.fr, plus belle et plus qualitative que la version en ligne, avec les mêmes informations vraies. Une nouvelle refonte à chaque contrôle de tous les 2 jours (demandé par l'utilisateur), rangée dans son propre dossier, jamais mise en ligne. À utiliser aussi quand l'utilisateur dit « fais-moi une refonte » ou « une nouvelle base pour le site ».
+description: Préparer une refonte complète de la page d'accueil de knitly.fr, pensée comme une cliente qui ne connaît pas Knitly, dans la logique des pages produit d'Apple, plus qualitative que la version en ligne, avec les mêmes informations vraies. Une nouvelle refonte chaque jour (demandé par l'utilisateur), rangée dans son propre dossier, jamais mise en ligne. À utiliser aussi quand l'utilisateur dit « fais-moi une refonte » ou « une nouvelle base pour le site ».
 ---
 
 # Refonte continue du site Knitly
 
-L'utilisateur veut, à chaque contrôle, **une nouvelle refonte complète** de son site : un nouveau design, beaucoup plus qualitatif, **meilleur que la version en ligne**. Il pourra choisir de repartir d'une de ces refontes. Lui s'occupe des publicités. Toi, tu prépares des maquettes, tu ne publies jamais.
+L'utilisateur veut **une nouvelle refonte complète de son site chaque jour** : un nouveau design, beaucoup plus qualitatif, **meilleur que la version en ligne**. À la fin de la semaine, il choisit celle qui lui plaît le plus et on la met en ligne ensemble. Lui s'occupe des publicités. Toi, tu prépares des maquettes, tu ne publies jamais.
+
+**Le niveau d'exigence :** travaille comme si l'utilisateur avait investi 300 000 € dans ce site et n'avait pas droit à l'erreur. Il veut des résultats concrets : des ventes. Une refonte « jolie » qui n'aide pas à vendre ne sert à rien.
+
+## Penser comme la cliente : la cliente est reine
+
+Tu es le bras droit de l'utilisateur : tu penses comme lui, et lui pense comme une cliente. Avant d'écrire une ligne, mets-toi dans la peau de cette visiteuse :
+
+- **Elle ne connaît pas Knitly et ne sait pas ce qu'on vend.** Elle n'arrive pas par une publicité : elle a vu passer dans son fil Instagram ou Facebook le like d'une amie sur une publication Knitly, elle a cliqué par curiosité. Elle est sur iPhone, pressée.
+- **En 5 secondes, sans faire défiler,** elle doit comprendre : **ce que c'est** (une pochette de téléphone en maille qu'on porte sur soi), **à quoi ça sert** (garder son téléphone sur soi, les mains libres), **pourquoi elle en a besoin** (pas de poche sur un legging, pas de sac à main à la salle) et **pour qui c'est** (les femmes qui vivent en tenue de sport, de la salle à la ville). Elle doit aussi voir le prix et le bouton.
+- **Elle doit avoir envie de continuer à découvrir.** Chaque écran donne envie du suivant, comme sur les pages produit d'Apple.
+- **Si elle n'achète pas tout de suite, elle ne doit pas repartir les mains vides.** Elle s'abonne à Instagram (@studio_knitly), garde le site pour plus tard ou laisse son e-mail pour les −5 €. Mets ces portes de sortie bien en vue, pas seulement dans le pied de page. Ne mets aucun lien vers une page Facebook tant que le site n'en a pas.
+
+## S'inspirer d'Apple
+
+L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérience client : pas un effet « waouh », une présentation claire qui donne envie d'acheter. Reprends leur logique, pas leur apparence (pas leurs textes, pas leurs images, pas leur logo) :
+
+- **Un écran, une idée :** un titre court, une phrase, une grande image. Peu de texte, beaucoup d'air.
+- **Une barre produit qui reste en haut :** le nom, le prix et le bouton « Acheter », toujours à portée de pouce.
+- **Le produit d'abord, très grand,** puis ce qu'il change dans la vie de la cliente.
+- **Une page qui raconte au défilement :** le problème, la solution, comment ça marche (la 3D), les couleurs, le choix.
+- **Un « Quel modèle choisir ? » clair :** le 40 cm et le 80 cm côte à côte, prix, usage, disponibilité.
+- **Un « Pourquoi acheter chez Knitly » :** livraison, retours, paiement sécurisé, offre duo, dit simplement.
+- **Une navigation sans effort :** chaque bouton dit ce qui va se passer, rien n'oblige à chercher.
 
 ## Ce que tu ne fais jamais
 
@@ -13,7 +36,8 @@ L'utilisateur veut, à chaque contrôle, **une nouvelle refonte complète** de s
 - **Ne pas toucher aux dossiers existants :** `refonte/site/`, `refonte/maquette/`, `refonte/maquettes/maquette-sport-2/`, `refonte/existant/`, `3d/web/proto/src`, `3d/web/insertion/`. Tu écris seulement dans ton nouveau dossier (voir « Où ranger »).
 - **Ne rien inventer :** pas d'avis, de témoignages, de garanties, de chiffres de ventes, de dates de disponibilité ni de caractéristiques produit. Pas de « tricoté main ». Les informations sont celles du site actuel.
 - **Ne pas présenter un modèle indisponible comme achetable.** Les modèles « en commande » restent marqués comme tels.
-- **Ne pas modifier les photos :** ni recadrage, ni redimensionnement, ni couleur, ni texte dans les fichiers. Le cadrage en CSS (`object-fit`) est permis. N'ajoute aucune nouvelle image au dépôt : pas d'image Apple, pas de photo de vraie personne. Tu utilises seulement les images déjà sur le site.
+- **Ne pas modifier les photos :** ni recadrage, ni redimensionnement, ni couleur, ni texte dans les fichiers. Le cadrage en CSS (`object-fit`) est permis. N'ajoute aucune nouvelle image au dépôt : pas d'image Apple, pas de photo de vraie personne.
+- **Seulement les images de la page d'accueil en ligne :** celles que cite l'`index.html` du dossier `site-…` le plus récent de `refonte/existant/` (les photos de femmes en tenue de sport `img/sport/`, les autocollants `img/marque/`, le logo, les images de la pochette et des étapes). Jamais les anciennes photos qui traînent encore dans `img/` sans être utilisées par cette page : l'utilisateur refuse les anciennes images. Avant d'écrire, liste les images de la page en ligne avec `grep -o 'img/[^"]*' index.html | sort -u` et n'en utilise aucune autre.
 - **Aucun crédit payant :** pas de génération d'images (Canva, Figma, Spline ou autre).
 - **Ne pas reparler** du SIRET, du médiateur ni des mentions légales « en cours ».
 
@@ -26,7 +50,7 @@ L'utilisateur veut, à chaque contrôle, **une nouvelle refonte complète** de s
 ## Ce qui doit rester
 
 - **La zone 3D au défilement :** les clientes l'adorent. Garde l'iframe `3d/index.html` et les messages que la page actuelle lui envoie (`postMessage` avec `knit: 1`). Recopie ce code tel quel depuis la page actuelle. Le cadre de la 3D garde `color-scheme:light` : sans ça, une bande blanche apparaît sur fond sombre.
-- **Les vraies photos portées** (`img/sport/`, `img/marque/`…) et le logo Knitly.
+- **Les photos portées de la page en ligne** (`img/sport/`, `img/marque/`…) et le logo Knitly, sans aucune autre image.
 - **En haut de la page,** sans défiler loin : le produit, le prix, les couleurs et le bouton d'ajout au panier.
 - **Le parcours d'achat qui marche :** garde les attributs et les appels utilisés par `js/boutique.js` et `js/panier.js`, pour que la refonte puisse être mise en ligne telle quelle plus tard.
 - **Mobile d'abord :** l'utilisateur et ses clientes regardent sur iPhone. L'ordinateur doit être aussi soigné.
@@ -34,7 +58,7 @@ L'utilisateur veut, à chaque contrôle, **une nouvelle refonte complète** de s
 ## Comment faire la refonte
 
 1. **Regarde la dernière fois.** Liste les dossiers `refonte/maquettes/refonte-*` et lis leur `Lisez-moi.txt`. Chaque refonte prend **une direction nouvelle** : autre mise en page, autre rythme, autre façon de montrer le produit. Ne refais pas la même page en changeant seulement des couleurs.
-2. **Choisis une direction** qui colle à la cible : accessoire de sport chic pour femmes (« gym girl », athleisure), marque premium. Si le skill `design-taste-frontend` est disponible, utilise-le pour le choix de direction et les vérifications.
+2. **Choisis une direction** qui colle à la cible (accessoire de sport chic pour femmes, « gym girl », athleisure, marque premium) et qui suit la logique d'Apple décrite plus haut. Si le skill `design-taste-frontend` est disponible, utilise-le pour le choix de direction et les vérifications.
 3. **Écris la page** comme si elle remplaçait `index.html` à la racine du site : mêmes chemins relatifs que la page actuelle (`img/…`, `3d/…`, `js/…`, `css/…`).
 4. **Aperçu :** copie le site en ligne dans ton dossier de travail temporaire, remplace son `index.html` par ta refonte, puis sers-le (`python3 -m http.server`). Ne copie jamais les images dans le dépôt.
 5. **Vérifie avec Playwright, sur iPhone 15 Pro et en 1440 × 900 :**
@@ -43,6 +67,8 @@ L'utilisateur veut, à chaque contrôle, **une nouvelle refonte complète** de s
    - la 3D se charge et suit le défilement, sans bande blanche ;
    - l'ajout au panier marche et le panier montre le bon total : Neon Rose 40 cm, 24,89 € livraison comprise ;
    - les prix, le stock et les offres sont exactement ceux du site.
+   - **le test des 5 secondes :** regarde la capture du premier écran sur iPhone comme la cliente qui ne connaît pas Knitly. Peut-elle dire ce que c'est, à quoi ça sert, pour qui et combien, et voit-elle le bouton ? Si une réponse manque, refais le premier écran ;
+   - **les portes de sortie :** le lien Instagram et l'offre de −5 € sont visibles ailleurs que dans le pied de page.
 6. **Note-la avec le barème du regard client** (`.claude/skills/regard-client/bareme.md`), sur les captures de ta refonte. N'enregistre pas cette note dans `refonte/controle/historique.json` : ce fichier sert seulement au site en ligne. Compare-la à la dernière note du site en ligne. **Tant que ta refonte ne fait pas mieux, améliore-la.** Ne présente pas une refonte moins bonne que le site en ligne.
 
 ## Où ranger
