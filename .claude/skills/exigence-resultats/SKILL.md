@@ -24,6 +24,17 @@ Chaque décision sert un seul but : **transformer une visiteuse en acheteuse qui
 - **Le client est roi.** Juge tout depuis la place de la cliente sur son iPhone, jamais depuis le code.
 - **Toujours retravailler.** Rien n'est jamais « assez bien » : chaque refonte, chaque contrôle cherche ce qui ferait vendre davantage.
 
+## Toujours chercher, utiliser tout son potentiel
+
+L'utilisateur l'a demandé : « Utilise tout ton potentiel. Ne te limite pas. Va sur Internet, regarde, cherche. Toujours chercher le meilleur site. » Tu n'as pas besoin qu'il te le redise.
+
+- **Cherche à chaque fois, sans attendre qu'on te le demande :** les pages produit d'Apple, les grandes marques de sport et d'accessoires, les boutiques en ligne connues pour bien vendre, les marques de pochettes et d'accessoires de téléphone. Lis leurs pages (recherche web, agent de lecture de pages), regarde comment elles présentent le produit, rassurent et font payer.
+- **Utilise tous tes outils :** tous les skills utiles (par exemple `design-taste-frontend`, `ui-ux-pro-max`, `founder` pour un panel d'acheteuses, `design:ux-copy`, `design:accessibility-review`, `marketing:seo-audit`), les connecteurs, Playwright, la recherche web. Ne te limite pas à ce qu'on t'a montré.
+- **Reprends ce qui marche ailleurs et assemble-le sur Knitly, en mieux :** l'ordre des sections, la façon de montrer le produit, la barre d'achat qui reste en haut, le choix des couleurs, les garanties près du bouton, la comparaison des modèles, les portes de sortie (Instagram, −5 €). Si une méthode vend ailleurs, elle a de bonnes chances de vendre ici.
+- **Copier la recette, jamais le contenu :** tu ne reprends jamais leurs textes, leurs photos, leurs logos, leur code ni leur marque. Tu réécris tout avec les vraies informations et les vraies images de Knitly. Sinon c'est de la contrefaçon, et ça met la boutique en danger.
+- **Note ce que tu as étudié :** dans le Lisez-moi de chaque refonte, les sites regardés et ce que tu en as repris.
+- **Si un site est bloqué par le réseau,** passe par la recherche web ou l'agent de lecture de pages au lieu d'abandonner.
+
 ## Zéro erreur
 
 L'utilisateur ne veut aucune erreur. Avant de montrer quoi que ce soit :

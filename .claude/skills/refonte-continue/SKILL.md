@@ -59,6 +59,7 @@ L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérie
 
 ## Comment faire la refonte
 
+0. **Cherche d'abord** (section « Toujours chercher » d'`exigence-resultats`) : au moins Apple et deux ou trois boutiques qui vendent très bien. Garde ce qui marche et assemble-le sur Knitly, avec les vraies informations et les vraies images.
 1. **Regarde la dernière fois.** Liste les dossiers `refonte/maquettes/refonte-*` et lis leur `Lisez-moi.txt`. Chaque refonte prend **une direction nouvelle** : autre mise en page, autre rythme, autre façon de montrer le produit. Ne refais pas la même page en changeant seulement des couleurs.
 2. **Choisis une direction** qui colle à la cible (accessoire de sport chic pour femmes, « gym girl », athleisure, marque premium) et qui suit la logique d'Apple décrite plus haut. Si le skill `design-taste-frontend` est disponible, utilise-le pour le choix de direction et les vérifications.
 3. **Écris la page** comme si elle remplaçait `index.html` à la racine du site : mêmes chemins relatifs que la page actuelle (`img/…`, `3d/…`, `js/…`, `css/…`).
