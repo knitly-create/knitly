@@ -35,7 +35,7 @@ L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérie
 ## Ce que tu ne fais jamais
 
 - **Ne rien mettre en ligne :** aucun dépôt Netlify, aucun réglage Netlify, Stripe ou Brevo. Une mise en ligne coûte des crédits à l'utilisateur et se décide seulement avec lui, dans la conversation principale.
-- **Ne pas toucher aux dossiers existants :** `refonte/site/`, `refonte/maquette/`, `refonte/maquettes/maquette-sport-2/`, `refonte/existant/`, `3d/web/proto/src`, `3d/web/insertion/`. Tu écris seulement dans ton nouveau dossier (voir « Où ranger »).
+- **Ne pas toucher aux dossiers existants :** `refonte/site/`, `refonte/maquette/`, `refonte/maquettes/maquette-sport-2/`, `refonte/existant/`, `3d/web/proto/src`, `3d/web/insertion/`, ni les refontes déjà rangées dans `refonte/maquettes/refontes/`. Tu écris seulement dans ton nouveau dossier et tu ajoutes sa ligne au sommaire (voir « Où ranger »).
 - **Ne rien inventer :** pas d'avis, de témoignages, de garanties, de chiffres de ventes, de dates de disponibilité ni de caractéristiques produit. Pas de « tricoté main ». Les informations sont celles du site actuel.
 - **Ne pas présenter un modèle indisponible comme achetable.** Les modèles « en commande » restent marqués comme tels.
 - **Ne pas modifier les photos :** ni recadrage, ni redimensionnement, ni couleur, ni texte dans les fichiers. Le cadrage en CSS (`object-fit`) est permis. N'ajoute aucune nouvelle image au dépôt : pas d'image Apple, pas de photo de vraie personne.
@@ -55,12 +55,14 @@ L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérie
 - **Les photos portées de la page en ligne** (`img/sport/`, `img/marque/`…) et le logo Knitly, sans aucune autre image.
 - **En haut de la page,** sans défiler loin : le produit, le prix, les couleurs et le bouton d'ajout au panier.
 - **Le parcours d'achat qui marche :** garde les attributs et les appels utilisés par `js/boutique.js` et `js/panier.js`, pour que la refonte puisse être mise en ligne telle quelle plus tard.
+- **L'achat rapide (demandé par l'utilisateur le 24/12) :** le bouton principal « Acheter » du module d'achat ajoute vraiment la pochette au panier (`K.ajouter`) puis ouvre directement `commande.html` (Apple Pay / Google Pay en haut, sinon coordonnées et carte). Un second bouton, en contour, « Ajouter au panier », laisse la cliente sur la page (duo, −5 €). Coloris en commande : seulement « Être prévenu·e de son arrivée ». Le paiement Stripe ne change pas, seul l'enchaînement des écrans. Exemple : `refonte/maquettes/refontes/2026-12-24_20h58_vitrine-claire-achat-rapide/`.
+- **Ce que l'utilisateur a aimé (24/12, version « Vitrine claire ») :** le fond blanc, qu'il préfère au noir du site en ligne ; le bouton « Acheter » toujours visible, en haut et en bas ; beaucoup d'informations, présentées pour captiver. Garde ces acquis, change la mise en page, le rythme et la façon de montrer le produit.
 - **Mobile d'abord :** l'utilisateur et ses clientes regardent sur iPhone. L'ordinateur doit être aussi soigné.
 
 ## Comment faire la refonte
 
 0. **Cherche d'abord** (section « Toujours chercher » d'`exigence-resultats`) : au moins Apple et deux ou trois boutiques qui vendent très bien. Garde ce qui marche et assemble-le sur Knitly, avec les vraies informations et les vraies images.
-1. **Regarde la dernière fois.** Liste les dossiers `refonte/maquettes/refonte-*` et lis leur `Lisez-moi.txt`. Chaque refonte prend **une direction nouvelle** : autre mise en page, autre rythme, autre façon de montrer le produit. Ne refais pas la même page en changeant seulement des couleurs.
+1. **Regarde la dernière fois.** Lis `refonte/maquettes/refontes/Sommaire.txt`, puis le `Lisez-moi.txt` de chaque dossier de `refonte/maquettes/refontes/`. Chaque refonte prend **une direction nouvelle** : autre mise en page, autre rythme, autre façon de montrer le produit. Ne refais pas la même page en changeant seulement des couleurs.
 2. **Choisis une direction** qui colle à la cible (accessoire de sport chic pour femmes, « gym girl », athleisure, marque premium) et qui suit la logique d'Apple décrite plus haut. Si le skill `design-taste-frontend` est disponible, utilise-le pour le choix de direction et les vérifications.
 3. **Écris la page** comme si elle remplaçait `index.html` à la racine du site : mêmes chemins relatifs que la page actuelle (`img/…`, `3d/…`, `js/…`, `css/…`).
 4. **Aperçu :** copie le site en ligne dans ton dossier de travail temporaire, remplace son `index.html` par ta refonte, puis sers-le (`python3 -m http.server`). Ne copie jamais les images dans le dépôt.
@@ -68,7 +70,7 @@ L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérie
    - aucune erreur dans la console, sauf celles du test local : `/.netlify/functions/stock` en 404 et `js.stripe.com` bloqué ;
    - aucune image cassée, rien qui dépasse sur le côté à 390 px de large, titres sur deux lignes au plus ;
    - la 3D se charge et suit le défilement, sans bande blanche ;
-   - l'ajout au panier marche et le panier montre le bon total : Neon Rose 40 cm, 24,89 € livraison comprise ;
+   - « Acheter » sur Neon Rose 40 cm ouvre `commande.html` avec le bon total, 24,89 € livraison comprise ; « Ajouter au panier » laisse la cliente sur la page ;
    - les prix, le stock et les offres sont exactement ceux du site.
    - **le test des 5 secondes :** regarde la capture du premier écran sur iPhone comme la cliente qui ne connaît pas Knitly. Peut-elle dire ce que c'est, à quoi ça sert, pour qui et combien, et voit-elle le bouton ? Si une réponse manque, refais le premier écran ;
    - **les portes de sortie :** le lien Instagram et l'offre de −5 € sont visibles ailleurs que dans le pied de page.
@@ -76,13 +78,15 @@ L'utilisateur trouve que les pages produit d'Apple offrent la meilleure expérie
 
 ## Où ranger
 
-Un nouveau dossier par refonte : `refonte/maquettes/refonte-AAAA-MM-JJ/` (ajoute `-2` si le dossier existe déjà). Ne supprime jamais une refonte précédente.
+Un nouveau dossier par refonte, rangé par date et heure de Paris : `refonte/maquettes/refontes/AAAA-MM-JJ_HHhMM_nom-court/` (le début vient de `TZ=Europe/Paris date +%Y-%m-%d_%Hh%M`, le nom court est celui de la direction, en minuscules avec des tirets). Ne supprime et ne modifie jamais une refonte précédente.
+
+Ajoute ensuite, à la fin de `refonte/maquettes/refontes/Sommaire.txt`, une ligne au même format que les autres : date et heure, nom de la direction, ce qu'elle a de nouveau en quelques mots, note sur 100, dossier. N'enlève jamais une ligne ni une étoile ★ (les étoiles marquent les versions que l'utilisateur a aimées ; tu n'en ajoutes que s'il le dit).
 
 - `index.html` : la page ;
 - `Lisez-moi.txt` : la direction en une phrase, ce qui est mieux que le site en ligne, la note sur 100 comparée à celle du site en ligne, et comment la mettre en ligne (remplacer `index.html` dans une copie du site, `node refonte/outils/publier.cjs`, `node refonte/outils/tests-regles.cjs refonte/publication`) ;
 - `captures/tel.jpg` et `captures/pc.jpg` : une planche par appareil avec tous les écrans de la page, en JPEG de moins de 2 Mo chacune.
 
-Avant d'écrire, mets-toi à jour (`git fetch origin claude/finalisation && git checkout claude/finalisation && git merge --ff-only origin/claude/finalisation`). Commite seulement ce dossier et pousse sur `claude/finalisation`. Termine le message de commit par les lignes d'attribution que ta session indique. Aucun nom de modèle dans le commit. Si le push est refusé, ne cherche pas d'autre chemin : dis-le en une ligne dans le rapport.
+Avant d'écrire, mets-toi à jour (`git fetch origin claude/finalisation && git checkout claude/finalisation && git merge --ff-only origin/claude/finalisation`). Commite seulement ce dossier et le sommaire, et pousse sur `claude/finalisation`. Termine le message de commit par les lignes d'attribution que ta session indique. Aucun nom de modèle dans le commit. Si le push est refusé, ne cherche pas d'autre chemin : dis-le en une ligne dans le rapport.
 
 ## Ce que tu dis à l'utilisateur
 

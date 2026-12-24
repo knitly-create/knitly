@@ -1,0 +1,15 @@
+KNITLY — TOUTES LES REFONTES, DANS L'ORDRE
+La plus ancienne en haut. ★ = une version que tu as aimée.
+Chaque dossier porte sa date et son heure (heure de Paris) : 2026-12-24_20h20_…
+Dans chaque dossier : la page (index.html), le Lisez-moi et les captures (dossier captures).
+Rien de tout ça n'est en ligne. À la fin de la semaine, tu choisis, et on l'amène à 10/10.
+
+Pour comparer : le site en ligne depuis le 22/12 (fond noir), note 79/100.
+
+24/12/2026 20h20  ★ « Vitrine claire » — fond blanc, logique Apple, bouton Acheter
+                  toujours visible. Note 87/100.
+                  Dossier : 2026-12-24_20h20_vitrine-claire
+
+24/12/2026 20h58  « Vitrine claire, achat rapide » — la même, mais « Acheter » ouvre
+                  directement la page de commande (Apple Pay ou carte). Note 87/100.
+                  Dossier : 2026-12-24_20h58_vitrine-claire-achat-rapide

@@ -1,0 +1,63 @@
+KNITLY — 24/12/2026 20h58 : « VITRINE CLAIRE, ACHAT RAPIDE »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+
+C'EST QUOI
+La même page que la version préférée du 24/12 à 20h20 (dossier
+2026-12-24_20h20_vitrine-claire : lis son Lisez-moi pour tout le détail), avec un seul
+changement demandé par l'utilisateur : acheter en moins de touches.
+
+LE CHANGEMENT
+Avant : Acheter → Ajouter au panier → page Panier → Passer commande → Apple Pay.
+Maintenant : Acheter (en haut ou en bas) → choix de la couleur → « Acheter » → page de
+commande, où Apple Pay / Google Pay est en haut, puis Face ID.
+- « Acheter » ajoute vraiment la pochette au panier (limité au stock) et ouvre directement
+  la page de commande : récapitulatif, total, code promo, Apple Pay / Google Pay, ou
+  coordonnées et carte bancaire.
+- « Ajouter au panier », en second bouton, garde l'ancien chemin : la cliente reste sur la
+  page, pour prendre une deuxième pochette (duo) ou recevoir ses −5 €.
+- Coloris en commande : un seul bouton, « Être prévenu·e de son arrivée ».
+- Le paiement n'a pas changé : même Stripe, mêmes fonctions. Seul l'enchaînement des
+  écrans change.
+
+LES COORDONNÉES DE LA CLIENTE (pour Stripe)
+- Avec Apple Pay ou Google Pay : e-mail, téléphone et adresse de livraison sont demandés
+  dans la fenêtre Apple Pay / Google Pay (réglages déjà présents dans js/paiement.js).
+- Avec la carte : e-mail, téléphone, prénom, nom, adresse, code postal, ville et pays,
+  puis le numéro de carte dans le module Stripe.
+
+CE QUE DISENT LES AUTRES SITES
+- Shopify propose ce même bouton « Acheter maintenant » qui saute le panier et va droit au
+  paiement, à côté d'« Ajouter au panier ».
+- Stripe : pour un petit prix acheté sur un coup de cœur, un achat rapide et bien visible
+  aide ; un second bouton trop fort peut faire concurrence au premier.
+- Un test publié (Greg Ahern) : l'achat direct a gagné sur téléphone et perdu sur
+  ordinateur. Un autre (Modern Gents) : un bouton en double a fait baisser les ventes.
+  D'où : un seul bouton plein (« Acheter »), le second en contour.
+Ces tests viennent d'autres boutiques : seules les vraies ventes de Knitly diront ce qui
+marche le mieux ici.
+
+CONTRÔLES FAITS (aperçu local, iPhone 15 Pro et ordinateur 1440 px)
+- « Acheter » sur Neon Rose 40 cm : page de commande ouverte, total 24,89 €, juste.
+- « Ajouter au panier » : la cliente reste sur la page, « Ajoutée à votre panier. ».
+- Klein (en commande) : « Être prévenu·e de son arrivée », pas de bouton panier.
+- Rien ne déborde, aucune image cassée, 3D chargée. Seules erreurs : la fonction de
+  stock, la configuration et Stripe, qui ne tournent que sur Netlify.
+- Le bouton Apple Pay et les champs de carte ne s'affichent pas dans ce test (Stripe est
+  bloqué ici) : à vérifier sur un aperçu Netlify avant toute mise en ligne.
+
+NOTE
+Même note que la version de 20h20 sur le barème (87 / 100, site en ligne 79) : le barème
+ne compte pas les touches. Le gain attendu est sur les commandes faites sur iPhone.
+
+FICHIERS
+index.html             la page
+css/commun.css         styles clairs du panier, de la commande et des pages d'information
+captures/parcours.jpg  les 4 écrans du chemin d'achat
+captures/tel.jpg       la page entière sur iPhone, puis le chemin d'achat
+captures/pc.jpg        la page entière sur ordinateur
+
+POUR LA METTRE EN LIGNE (seulement si tu choisis cette version et dis « oui »)
+Comme la version de 20h20 : remplacer index.html et css/commun.css, passer le paiement
+en thème clair (js/commande.js : thème Stripe « night » → « stripe » ; js/paiement.js :
+boutons Apple Pay / Google Pay « white » → « black », pour qu'ils se voient sur le blanc),
+puis tester tout le chemin sur un aperçu avant de publier.
