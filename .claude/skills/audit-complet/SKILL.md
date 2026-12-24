@@ -63,6 +63,18 @@ Ces outils ont des règles générales. Les choix de l'utilisateur et les règle
   - les photos réelles ;
   - les couleurs de la marque ;
   - beaucoup d'informations utiles à l'achat (« beaucoup à lire mais rien de trop »). Une règle du type « 450 mots au plus » ne s'applique donc pas telle quelle : on enlève seulement ce qui ne sert pas l'achat.
+- **Les règles de longueur de Hallmark ne servent pas à vendre (vérifié le 24/12/2026).** Sa règle 58 (« 450 mots visibles au plus », phrase d'accueil de 12 mots au plus, 80 mots par écran) et sa règle 59 (« 6 à 9 sections ») sont des règles de style. Ne les suis pas et ne les compte pas comme des défauts. Garde Hallmark pour la finition : contrastes, champs, états grisés, couleurs rangées, apostrophes, débordements.
+  - Pourquoi : les marques qui vendent le plus ont des pages longues. Apple met 6 à 12 écrans pleins par produit, plus les caractéristiques. Lululemon met description, dimensions, matières, entretien et des milliers d'avis. Amazon annonce +3 à 10 % de ventes avec son contenu « A+ » sous la fiche.
+  - Baymard : une information qui manque fait partir les clients. Les tests publiés vont dans les deux sens (CXL) : ce qui compte, c'est de répondre vite aux questions de la cliente (prix, stock, livraison, retours, taille), pas le nombre de mots.
+  - Sources : https://webtrends.pages.dev/posts/apple-product-page-design-analysis · https://sellermetrics.app/amazon-a-content/ · https://baymard.com/research-articles/product-descriptions · https://cxl.com/long-form-or-short-form/
+  - Les comptes de mots exacts des pages Apple, Nike, Lululemon, Gymshark, Glossier et Amazon n'ont pas pu être faits : ces sites sont bloqués depuis la session.
+- **Autres alertes déjà jugées fausses sur Knitly (ne pas les « corriger ») :**
+  - Hallmark 63 sur les flèches ‹ › du rail : validées par l'utilisateur, elles ont un `aria-label`.
+  - Hallmark 34 sur `html.tiroir-ouvert{overflow:hidden}` : blocage voulu du défilement sous le panneau.
+  - Hallmark 7a sur le blanc pur et le noir pur : le fond blanc est le choix de l'utilisateur.
+  - Hallmark 20 (« Hallmark stamp ») : sans intérêt pour Knitly.
+  - Impeccable « buried-raster » : la photo « pochette seule » et les images de secours de la 3D, affichées au clic ou au défilement.
+  - Impeccable « cramped-padding » sur la section `fente` : la 3D est collée aux bords exprès.
 - **Rien ne va en ligne sans son « oui ».** Tu ne modifies pas le site en ligne et tu ne déploies rien. Tu travailles sur une copie : un nouveau dossier de refonte, ou une copie dans le dossier temporaire.
 - **Rien n'est cassé ni enlevé :** paiements Stripe, Apple Pay et Google Pay, panier, formulaires, inscription −5 €, stock, 3D. Ne supprime aucune fonctionnalité sans son accord.
 - **Les dossiers protégés ne bougent pas :** `refonte/maquette/`, `refonte/existant/*`, `refonte/site/`, `refonte/maquettes/maquette-sport-2/`, les refontes déjà rangées, `3d/web/proto/src`, `3d/web/insertion/`.

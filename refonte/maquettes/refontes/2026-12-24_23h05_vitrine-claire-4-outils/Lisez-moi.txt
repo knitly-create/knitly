@@ -1,0 +1,94 @@
+KNITLY — 24/12/2026 23h05 : « VITRINE CLAIRE, PASSÉE AUX 4 OUTILS »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+
+C'EST QUOI
+Le test des 4 outils installés le 24/12 (Hallmark, Impeccable, Agent Browser, Claude SEO).
+Pour que la comparaison soit juste, la base est ta version préférée « un bouton »
+(dossier 2026-12-24_21h25_vitrine-claire-un-bouton) : même page, mêmes photos, même
+bouton et même panneau. Seuls changent les défauts que les outils ont trouvés et qui
+étaient vrais.
+
+CE QUE LES OUTILS ONT CHANGÉ (voir captures/avant-apres.jpg)
+- Champs e-mail : leur bord était presque invisible sur fond blanc (contraste 1,4 pour 1).
+  Il est maintenant bien visible (3,3 pour 1), comme chez Apple.
+- Boutons grisés (flèche du carrousel au début, bouton d'achat indisponible) : ils se
+  voient mieux et restent clairement inactifs.
+- Bas de page : plus de points entre les liens. « © 2026 Knitly » sur une ligne, les
+  liens sur la suivante.
+- Ruban du haut sur téléphone : la petite flèche « › » devient le mot « Choisir », comme
+  sur ordinateur.
+- Apostrophes typographiques partout (d’un, l’autre, qu’il) : plus soigné, comme Apple.
+- Légendes de la 3D : elles restent lisibles même si le script ne se charge pas.
+- Panneau panier : un nom de couleur très long ne peut plus déborder.
+- Couleurs du code rangées en une seule liste. Aucun changement visible, mais le site est
+  plus facile à faire évoluer.
+
+CE QUE LES OUTILS ONT DIT ET QUE JE N'AI PAS SUIVI, ET POURQUOI
+- Hallmark : « 450 mots au plus par page », « phrase d'accueil de 12 mots au plus »,
+  « 6 à 9 sections », « 80 mots par écran ». Les sites qui vendent le plus ne suivent pas
+  ces limites (voir plus bas). Ta page reste complète.
+- Hallmark : les flèches ‹ › du carrousel. Tu les as validées, elles ont un nom lisible
+  par les lecteurs d'écran. Elles restent.
+- Hallmark : le blocage du défilement quand le panneau est ouvert. C'est voulu : la page
+  ne bouge pas derrière le panneau.
+- Hallmark : le blanc pur et le noir pur. C'est ton choix (fond blanc), comme Apple.
+- Impeccable : 5 alertes, toutes fausses. 4 images « invisibles » sont la photo qui
+  s'affiche quand on choisit « pochette seule » et les images de secours de la 3D ;
+  la section 3D est collée aux bords exprès.
+- Claude SEO : aucun problème. Titre, description, titre principal, images, liens et
+  données produit sont bons. La fiche produit annonce « en stock » pour le 40 cm, ce qui
+  est vrai (Neon Rose et Volt). Aucun faux avis ajouté.
+
+LA RÈGLE DES 450 MOTS : VRAIE OU FAUSSE ?
+Fausse pour vendre. On garde Hallmark pour la finition, pas pour la longueur.
+- Les grandes marques ont des pages longues. Apple : 6 à 12 écrans pleins par produit,
+  plus les caractéristiques et les notes. Lululemon (sac Everywhere) : description,
+  dimensions, matières, entretien et 29 908 avis sur la page. Amazon dit que le contenu
+  ajouté sous la fiche (texte et images « A+ ») fait gagner 3 à 10 % de ventes.
+- Baymard (institut qui teste les sites marchands) : quand une information manque, les
+  clients quittent la page, parfois le site.
+- Les tests publiés vont dans les deux sens : parfois la page courte gagne, parfois la
+  longue. Ce qui compte, c'est de répondre vite aux questions de la cliente (prix, stock,
+  livraison, retours, taille), pas le nombre de mots.
+- Limite : je n'ai pas pu compter les mots exacts des pages Apple, Nike, Lululemon,
+  Gymshark, Glossier ou Amazon. Ces sites sont bloqués depuis ma session. Les chiffres
+  viennent des études publiques et des résultats de recherche.
+Sources :
+  https://webtrends.pages.dev/posts/apple-product-page-design-analysis
+  https://shop.lululemon.com/p/everywhere-belt-bag/p2c308toaw
+  https://sellermetrics.app/amazon-a-content/
+  https://baymard.com/research-articles/product-descriptions
+  https://cxl.com/long-form-or-short-form/
+  https://revenueflows.ai/blog/shopify-product-description-length-study
+
+CONTRÔLES FAITS (aperçu local, iPhone 15 Pro et ordinateur 1440 px)
+- Agent Browser a cliqué tout le chemin :
+  - flèches, photos, 40 / 80 cm, couleurs ;
+  - coloris en commande → « Être prévenu·e » ;
+  - « Ajouter au panier » → panneau ;
+  - « Choisir une deuxième couleur » → Volt → duo appliqué, total 35,82 € ;
+  - « Continuer mes achats » → panier à 2 ;
+  - « Commander » → page de commande.
+  Les 16 liens de la page mènent tous quelque part.
+- Neon Rose seule : total 24,89 €. Duo Neon Rose + Volt : 35,82 €, comme la commande.
+- Rien ne déborde, aucune image cassée, 3D chargée. Seules erreurs : la fonction de stock,
+  la configuration et Stripe, qui ne tournent que sur Netlify.
+- Hallmark : de 53 défauts à 3 dans le code, de 58 à 5 dans le navigateur. Ceux qui
+  restent sont gardés exprès (voir plus haut).
+
+NOTE
+88 / 100. C'est 1 point de plus que la version « un bouton », pour la finition : champs
+lisibles, boutons grisés nets, bas de page propre. Le reste ne change pas.
+
+FICHIERS
+index.html              la page
+css/commun.css          styles clairs du panier, de la commande et des pages d'information
+captures/avant-apres.jpg  les 3 endroits qui changent à l'œil, avant et après
+captures/tel.jpg        haut de page, offre −5 € et bas de page sur iPhone
+captures/pc.jpg         haut de page et panneau panier sur ordinateur
+
+POUR LA METTRE EN LIGNE (seulement si tu choisis cette version et dis « oui »)
+Comme la version « un bouton » : remplacer index.html et css/commun.css, passer le
+paiement en thème clair (js/commande.js : thème Stripe « night » → « stripe » ;
+js/paiement.js : boutons Apple Pay / Google Pay « white » → « black »), puis tester tout
+le chemin sur un aperçu avant de publier.
