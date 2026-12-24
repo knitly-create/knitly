@@ -1,0 +1,61 @@
+KNITLY — 24/12/2026 21h25 : « VITRINE CLAIRE, UN BOUTON »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+
+C'EST QUOI
+La même page que la version préférée du 24/12 à 20h20 (dossier
+2026-12-24_20h20_vitrine-claire : lis son Lisez-moi pour tout le détail), avec le bouton
+d'achat que font les grandes marques : un seul bouton, puis un panneau panier.
+
+POURQUOI (vérifié le 24/12)
+- Apple : un seul bouton, « Ajouter au panier », puis le panier et « Paiement ».
+- Gymshark, Lululemon, Glossier : un seul bouton « Ajouter au panier » ; le panier
+  s'ouvre en panneau avec le bouton de paiement.
+- Les deux boutons « Acheter » + « Ajouter au panier » se voient surtout sur Amazon et
+  sur les petites boutiques Shopify (réglage par défaut). Les tests publiés sont
+  partagés : chez Modern Gents, retirer le second bouton a fait monter les ventes.
+- Pour Knitly, le panneau a un avantage de plus : il propose le duo au bon moment
+  (deuxième couleur −20 % et livraison offerte), donc des paniers plus gros.
+
+LE CHEMIN D'ACHAT
+Choisir la couleur → « Ajouter au panier » → le panneau s'ouvre sans quitter la page →
+« Commander » → page de commande : Apple Pay / Google Pay en haut, sinon coordonnées et
+carte bancaire.
+Le panneau montre :
+- la pochette choisie, sa longueur et son prix ;
+- le duo : « Prenez-en une deuxième, d'une autre couleur… » avec « Choisir une deuxième
+  couleur », puis « Duo appliqué » dès que la deuxième est ajoutée ;
+- le total exact (mêmes calculs que le panier et la commande : livraison, duo, code) ;
+- « Commander », « Continuer mes achats », et « Première commande : 5 € de réduction »
+  (inscription réelle, comme sur le site en ligne).
+Il se ferme avec la croix, en touchant le fond ou avec Échap. Coloris en commande : un
+seul bouton, « Être prévenu·e de son arrivée », pas de panneau.
+Le paiement Stripe ne change pas : seul l'enchaînement des écrans change.
+
+CONTRÔLES FAITS (aperçu local, iPhone 15 Pro et ordinateur 1440 px)
+- Neon Rose 40 cm : panneau ouvert, total 24,89 €, juste.
+- Puis Volt 40 cm : « Duo appliqué », 39,80 € − 3,98 € de réduction, livraison offerte,
+  total 35,82 € ; la page de commande affiche le même total.
+- Échap ferme le panneau et remet le curseur sur le bouton ; Klein (en commande) donne
+  « Être prévenu·e de son arrivée ».
+- Rien ne déborde, aucune image cassée, 3D chargée, aucune erreur de la page. Seules
+  erreurs : la fonction de stock, la configuration et Stripe, qui ne tournent que sur
+  Netlify.
+- Le bouton Apple Pay et les champs de carte ne s'affichent pas dans ce test (Stripe est
+  bloqué ici) : à vérifier sur un aperçu Netlify avant toute mise en ligne.
+
+NOTE
+87 / 100 comme la version de 20h20 (site en ligne : 79). Le barème ne compte pas le
+nombre de touches ni le duo proposé dans le panneau.
+
+FICHIERS
+index.html             la page
+css/commun.css         styles clairs du panier, de la commande et des pages d'information
+captures/parcours.jpg  les 4 écrans du chemin d'achat
+captures/tel.jpg       la page entière sur iPhone, puis le panneau et la commande
+captures/pc.jpg        la page entière sur ordinateur, puis le panneau
+
+POUR LA METTRE EN LIGNE (seulement si tu choisis cette version et dis « oui »)
+Comme la version de 20h20 : remplacer index.html et css/commun.css, passer le paiement
+en thème clair (js/commande.js : thème Stripe « night » → « stripe » ; js/paiement.js :
+boutons Apple Pay / Google Pay « white » → « black »), puis tester tout le chemin sur un
+aperçu avant de publier.
