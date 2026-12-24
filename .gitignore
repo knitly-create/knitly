@@ -1,3 +1,6 @@
 
 # fichiers de travail de l outil de design (captures), pas du site
 .taste-skill/
+# fichiers de travail des outils d audit (captures, réglages locaux), pas du site
+.hallmark/
+.impeccable/
