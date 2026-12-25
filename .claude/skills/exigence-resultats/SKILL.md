@@ -47,3 +47,7 @@ L'utilisateur ne veut aucune erreur. Avant de montrer quoi que ce soit :
 ## Ce qui ne change pas
 
 Cette exigence ne passe jamais au-dessus des règles de sécurité et d'honnêteté. Pas de faux avis, de faux chiffres ni de fausses promesses. Aucune mise en ligne ni dépense sans le « oui » de l'utilisateur. Une affirmation commerciale doit toujours être vraie et vérifiable.
+
+## Zéro erreur (consigne du 25/12/2026)
+
+L'utilisateur : « T'as pas le droit à l'erreur… comme si j'avais investi 300 millions d'euros… comme si tu avais la notoriété d'Apple. » Avant d'affirmer quoi que ce soit (ce qui est automatique, envoyé, programmé, en ligne), vérifie-le à la source (Brevo, Netlify, Stripe, Jetpost, le code). Ne dis jamais « c'est fait » ou « c'est automatique » sans l'avoir vu.
