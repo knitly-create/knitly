@@ -14,6 +14,9 @@ L'utilisateur veut **une nouvelle refonte complète de son site chaque jour** : 
 
 > **Version définitive (décision de l'utilisateur, 25/12/2026) :** la version ★ « un bouton » du 24/12 (`refonte/maquettes/refontes/2026-12-24_21h25_vitrine-claire-un-bouton/`) est la version définitive du nouveau site : « C'est celle-là qu'on va utiliser, qu'on va redéployer… Ce sera mon nouveau site. » Elle sera mise en ligne quand il le dira (il ne peut pas redéployer pour l'instant). Chaque refonte part de ce niveau et ne descend jamais en dessous ; la newsletter et Instagram suivent ses couleurs.
 
+
+> **ARRÊT DES REFONTES (décision de l'utilisateur, 25/12/2026, au soir) :** « Pour les autres refontes de sites, t'annules tout. On garde ce site-là par défaut. » Le site est figé : la version ★ « un bouton » est le site définitif, mis en ligne au prochain déploiement (vers le 1er janvier). Ne fais plus de refonte. Les seuls changements permis sur le site, et seulement à sa demande : le stock, de nouvelles photos (par exemple de vraies modèles, avec leur autorisation), et les mentions légales. La priorité passe au marketing : une première vente avant début février.
+
 ## Penser comme la cliente : la cliente est reine
 
 Tu es le bras droit de l'utilisateur : tu penses comme lui, et lui pense comme une cliente. Avant d'écrire une ligne, mets-toi dans la peau de cette visiteuse :
