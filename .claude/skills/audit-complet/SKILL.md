@@ -1,15 +1,15 @@
 ---
 name: audit-complet
-description: Audit et amélioration complète d'une page ou du site Knitly avec les 4 skills open source installés dans le projet (Hallmark, Impeccable, Agent Browser, Claude SEO) : rien qui fasse « site généré par IA », finition de directeur artistique, vrai test dans un navigateur comme une cliente, audit SEO. Demandé par l'utilisateur le 24/12/2026. À utiliser pour chaque refonte avant de la montrer, et quand l'utilisateur parle d'audit, de finition, de SEO, de Google, de boutons qui ne marchent pas ou d'un site qui « fait IA ».
+description: Audit et amélioration complète d'une page ou du site Knitly avec les 4 skills open source installés dans le projet (Hallmark, Impeccable, Agent Browser, Claude SEO) : rien qui fasse « site généré par IA », finition de directeur artistique, vrai test dans un navigateur comme une cliente, audit SEO. Demandé par l'utilisateur le 24/12/2026. À utiliser pour vérifier son site, jamais dans les refontes (décision du 25/12/2026), et quand l'utilisateur parle d'audit, de finition, de SEO, de Google, de boutons qui ne marchent pas ou d'un site qui « fait IA ».
 ---
 
 # Audit complet avec les 4 skills
 
-L'utilisateur l'a demandé le 24/12/2026 : ces quatre outils servent à chaque refonte et à chaque amélioration du site. Sa demande complète est recopiée en bas de ce fichier ; elle fait foi. Ce qui suit dit comment l'appliquer ici, avec ce qui a été vérifié.
+L'utilisateur l'a demandé le 24/12/2026 : ces quatre outils servent à vérifier son site. Le 25/12/2026, après un essai de refonte dessinée avec eux qu'il a refusé, il a précisé : « utilise pas les 4 plugs pour les autres refontes », ils servent juste à vérifier son site, et ses goûts passent avant leurs règles. Sa demande du 24/12 est recopiée en bas de ce fichier ; elle fait foi, sauf sur ce point. Ce qui suit dit comment l'appliquer ici, avec ce qui a été vérifié.
 
 ## Ce qui est installé (vérifié le 24/12/2026)
 
-Tout est dans le dépôt, donc présent dans chaque session, y compris la refonte de chaque matin.
+Tout est dans le dépôt, donc présent dans chaque session.
 
 | Outil | Dossier | Version | Licence |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Ces outils ont des règles générales. Les choix de l'utilisateur et les règle
   - Hallmark 20 (« Hallmark stamp ») : sans intérêt pour Knitly.
   - Impeccable « buried-raster » : la photo « pochette seule » et les images de secours de la 3D, affichées au clic ou au défilement.
   - Impeccable « cramped-padding » sur la section `fente` : la 3D est collée aux bords exprès.
-- **Rien ne va en ligne sans son « oui ».** Tu ne modifies pas le site en ligne et tu ne déploies rien. Tu travailles sur une copie : un nouveau dossier de refonte, ou une copie dans le dossier temporaire.
+- **Rien ne va en ligne sans son « oui ».** Tu ne modifies pas le site en ligne et tu ne déploies rien. Tu travailles sur une copie dans le dossier temporaire.
 - **Rien n'est cassé ni enlevé :** paiements Stripe, Apple Pay et Google Pay, panier, formulaires, inscription −5 €, stock, 3D. Ne supprime aucune fonctionnalité sans son accord.
 - **Les dossiers protégés ne bougent pas :** `refonte/maquette/`, `refonte/existant/*`, `refonte/site/`, `refonte/maquettes/maquette-sport-2/`, les refontes déjà rangées, `3d/web/proto/src`, `3d/web/insertion/`.
 - **Pour le SEO, rien d'inventé.** Pas d'avis ni de note moyenne (`Review`, `AggregateRating`) dans les données structurées tant qu'il n'y a pas de vrais avis. Pas de fausse adresse ni de faux horaires. Ne parle pas du SIRET, du médiateur ni des mentions légales « en cours ».
@@ -115,7 +115,6 @@ Court, en français simple, au tutoiement, sur téléphone :
 
 Une capture avant et après quand ça aide. Rien n'est en ligne tant qu'il n'a pas dit « oui ».
 
-Dans une refonte, note aussi dans son `Lisez-moi.txt` ce que chaque outil a trouvé, ce que tu as corrigé et ce que tu as laissé, avec la raison.
 
 ---
 
