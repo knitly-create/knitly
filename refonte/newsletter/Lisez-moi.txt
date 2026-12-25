@@ -1,0 +1,4 @@
+Images de la newsletter Knitly.
+logo-knitly-noir-rose.png : le logo du site (img/marque/logo-knitly-noir-rose.svg) en PNG,
+parce que Gmail n'affiche pas les SVG. Il est servi aux e-mails depuis ce dépôt public.
+Ne pas le déplacer ni le renommer : les newsletters envoyées pointent vers lui.
