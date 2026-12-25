@@ -11,6 +11,9 @@ L'utilisateur veut **une nouvelle refonte complète de son site chaque jour** : 
 
 **Lis d'abord `.claude/skills/exigence-resultats/SKILL.md`** et applique-le à chaque étape : Apple pour concurrent, résultats (trafic, achats, paiements, avis, fidélisation), zéro erreur.
 
+
+> **Version définitive (décision de l'utilisateur, 25/12/2026) :** la version ★ « un bouton » du 24/12 (`refonte/maquettes/refontes/2026-12-24_21h25_vitrine-claire-un-bouton/`) est la version définitive du nouveau site : « C'est celle-là qu'on va utiliser, qu'on va redéployer… Ce sera mon nouveau site. » Elle sera mise en ligne quand il le dira (il ne peut pas redéployer pour l'instant). Chaque refonte part de ce niveau et ne descend jamais en dessous ; la newsletter et Instagram suivent ses couleurs.
+
 ## Penser comme la cliente : la cliente est reine
 
 Tu es le bras droit de l'utilisateur : tu penses comme lui, et lui pense comme une cliente. Avant d'écrire une ligne, mets-toi dans la peau de cette visiteuse :

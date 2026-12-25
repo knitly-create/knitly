@@ -2,3 +2,10 @@ Images de la newsletter Knitly.
 logo-knitly-noir-rose.png : le logo du site (img/marque/logo-knitly-noir-rose.svg) en PNG,
 parce que Gmail n'affiche pas les SVG. Il est servi aux e-mails depuis ce dépôt public.
 Ne pas le déplacer ni le renommer : les newsletters envoyées pointent vers lui.
+
+modele-newsletter.html : le modèle de chaque newsletter, aux couleurs de la version définitive du site
+(la version ★ « un bouton » du 24/12, validée par le propriétaire le 25/12) : fond blanc, gris clair #f5f5f7,
+texte #1d1d1f et #6e6e73, bouton rose #c8155a arrondi, police du site, logo noir et rose.
+Photos : seulement les nouvelles photos du site, femmes en tenue de sport (https://knitly.fr/img/sport/).
+Chaque semaine : nouvel objet, nouveau texte, autres photos, même style.
+apercu-modele.png : l'aperçu sur téléphone (newsletter du 26/12/2026).
