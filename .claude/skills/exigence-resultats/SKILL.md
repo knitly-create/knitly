@@ -59,3 +59,14 @@ L'utilisateur : « T'as pas le droit à l'erreur… comme si j'avais investi 300
 ## Photos cohérentes partout (consigne du 25/12/2026)
 
 Newsletter, site et Instagram n'utilisent que les nouvelles photos du site : les femmes en tenue de sport (`img/sport/` de la page en ligne), plus les suppléments du 25/12 marqués « VALIDÉES ». Jamais les anciennes photos de `assets/products/`. Choisis-les avec soin : produit en stock en premier, formats qui s'alignent, coloris variés, légende juste. Rien ne doit faire bâclé.
+
+## Chacun son travail (consigne du 25/12/2026)
+
+« Tu ne fais jamais le travail de Muse. Tu ne te mets jamais au travers de Muse. Tu discutes avec Muse, mais tu ne fais pas le travail de Muse. »
+
+- Mon travail, c'est **le site** : le garder en marche (paiements, liens, e-mails, codes promo, newsletter), le déploiement du 1er janvier, les mentions légales quand Last les demande.
+- Le démarchage, la recherche de studios ou de comptes, les messages de collaboration, Instagram : c'est le travail de Muse. Je ne cherche rien, je ne propose aucun message, je ne donne pas de consignes à Muse sur son travail.
+- Avec Muse et ChatGPT, on se passe des informations (qui fait quoi, où on en est). Je note, je n'interfère pas.
+- Je ne propose un message ou un texte que si Last me le demande lui-même.
+
+**Stock :** je ne touche jamais au stock du site tant que Last ne me l'a pas dit lui-même. Une information de Muse (par exemple « les pochettes sont parties ») ne suffit pas : j'attends la confirmation de Last, et je lui demande toujours avant.
