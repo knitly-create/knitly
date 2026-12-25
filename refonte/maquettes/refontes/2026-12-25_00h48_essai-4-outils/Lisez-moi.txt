@@ -1,0 +1,79 @@
+KNITLY — 25/12/2026 00h48 : « ESSAI, PAGE DESSINÉE AVEC LES 4 OUTILS »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+C'est un essai unique : ce n'est pas une nouvelle règle pour les prochaines refontes.
+
+C'EST QUOI
+Une refonte complète de la page d'accueil, dessinée cette fois avec les 4 outils
+(Hallmark, Impeccable, Agent Browser, Claude SEO) et pas seulement vérifiée par eux.
+Tes goûts passent avant les règles des outils : fond blanc, ton rose, tes vraies photos
+sans aucune retouche, le titre « Votre téléphone. Vos mains libres. », un seul bouton
+« Ajouter au panier » avec le panneau panier, le carrousel avec ses flèches, la 3D,
+les autocollants. Mêmes prix, même stock, mêmes paiements Stripe.
+
+CE QUE CHAQUE OUTIL A APPORTÉ
+- Hallmark (le dessin) :
+  · le style « Loom », pensé pour le tissu : grands titres dans une police à
+    empattements (Libre Caslon Display), texte en Hanken Grotesk, angles droits,
+    filets noirs fins entre les parties, aucune ombre ;
+  · la forme « Catalogue » : l'achat est tout en haut (titre, prix, longueur, couleurs
+    et bouton dans le premier écran sur ordinateur), puis une grille des 6 coloris avec
+    une photo portée chacun, leur stock réel et un bouton « Choisir » ou « Être prévenu·e »
+    qui prépare la couleur dans le module d'achat ;
+  · la page finit sur la commande (livraison, retours, paiement) avec un bouton
+    « Choisir ma pochette » ;
+  · le bas de page en colonnes (Boutique, Contact, Informations).
+- Impeccable : polices hébergées avec la page (plus rien chez Google), anneaux de
+  focus instantanés, contrastes au-dessus de 4,5 pour 1, flèches du carrousel dessinées
+  proprement au lieu des signes ‹ ›, boutons de la grille hauts de 44 px (bons pour le
+  pouce), espaces insécables (« 40 cm », « 19,90 € », « : ») pour éviter les coupures
+  de ligne moches.
+- Agent Browser : parcours complet testé comme une cliente (voir VÉRIFICATIONS).
+- Claude SEO : titre, description, un seul H1, textes des images, données produit
+  contrôlés. Aucun problème.
+
+CE QUI A CHANGÉ PAR RAPPORT À TA VERSION ★ « UN BOUTON » (captures/avant-apres.jpg)
+- Le module d'achat est en haut de page, juste sous le titre (avant : plus bas).
+- Nouvelle grille « Six coloris. » avec une photo portée par couleur.
+- Grands titres à empattements, angles droits, filets noirs, fond blanc pur.
+- Le chapitre « La poche que votre legging n'a pas. » passe sur un aplat rose.
+- Sur téléphone, la photo d'achat est cadrée sur la pochette, comme avant, pour qu'on
+  la voie dès le premier écran.
+- Ordre : achat, coloris, 3D, atouts, 40 ou 80 cm, legging, maille, autocollants,
+  rester en contact, questions, commander.
+
+CE QUE LES OUTILS ONT DIT ET QUE JE N'AI PAS SUIVI, ET POURQUOI
+- Hallmark : « 450 mots au plus », « phrase d'accueil de 12 mots », « 6 à 9 sections ».
+  Les sites qui vendent le plus ne suivent pas ces limites (vérifié le 24/12). Ta page
+  garde tout son contenu utile.
+- Hallmark : fond écru et couleur indigo du style Loom. Remplacés par ton blanc et ton rose.
+- Hallmark : sur ordinateur, le haut de page dépasse un peu l'écran de 1440 x 900
+  (le bouton d'achat, lui, est bien visible). Le raccourcir aurait enlevé la réassurance
+  (livraison, retours, paiement) à côté du bouton.
+- Hallmark : le ruban du haut passe sur 2 lignes sur les très petits téléphones (320 px).
+- Hallmark : la flèche grisée du carrousel est peu contrastée. Normal, elle est inactive.
+- Impeccable : 6 alertes, toutes déjà connues comme fausses alertes (images cachées qui
+  servent au changement de couleur et à la 3D, marges de la 3D, liste des questions).
+
+VÉRIFICATIONS (toutes faites sur une copie locale, rien de mis en ligne)
+- Panier : 1 pochette = 24,89 €, duo Neon Rose + Volt = 35,82 €, la page commande
+  affiche 35,82 €. Échap ferme le panneau. Klein propose « Être prévenu·e ». Aucune erreur.
+- Parcours Agent Browser : grille Volt -> Volt choisie et en stock ; grille Klein ->
+  « Être prévenu·e de son arrivée » ; flèche du carrousel ; Neon Rose -> panier 24,89 € ;
+  « Choisir une deuxième couleur » ; Volt -> 35,82 €, Panier 2 ; Commander -> commande.html.
+- 23 liens et ancres vérifiés, aucun cassé.
+- Pas de débordement, aucune image cassée, 3D prête, sur téléphone et ordinateur.
+  Seules erreurs : celles attendues en local (stock et configuration Netlify, Stripe).
+- Hallmark : 0 défaut bloquant (avant : 4). Liens 17/17, champs 4/4, branchements du
+  script 10/10, titres 31/31 et images 8/8 conservés.
+- Claude SEO : aucun problème (titre 39 caractères, description 155, 1 H1, aucun texte
+  d'image manquant, données produit valides).
+
+NOTE : 86/100
+Plus « grande marque » que la ★ (titres, grille des coloris, achat tout en haut),
+mais plus long à lire. À toi de dire si tu préfères ce style ou la ★.
+
+POUR LA METTRE EN LIGNE (seulement sur ton « oui »)
+1. Copier index.html et le dossier fonts à la racine du site.
+2. Passer les pages panier et paiement au thème clair, comme pour la ★
+   (js/commande.js 'night' -> 'stripe' ; js/paiement.js 'white' -> 'black').
+3. Tester le parcours d'achat sur l'aperçu Netlify, puis publier.
