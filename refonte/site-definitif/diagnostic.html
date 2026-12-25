@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Diagnostic — Knitly (interne)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site-v2.css">
+<link rel="stylesheet" href="funnel-v4.css">
+<link rel="stylesheet" href="legal.css">
+<style>
+.ex-card{background:var(--bg-2);border:1px solid var(--line-2);border-radius:22px;padding:24px;margin:0 0 16px;}
+.ex-f{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;}
+.ex-f label{font-size:12px;font-weight:500;color:var(--ink-soft);}
+.ex-f input{font:inherit;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;}
+.ex-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.ex-row .btn{flex:1 1 200px;min-height:48px;}
+.ex-msg{font-size:14px;line-height:1.55;margin:12px 0 0;white-space:pre-line;}
+.ex-msg.err{color:#b3261e;}
+.ex-msg.ok{color:#2f6b3f;}
+.dg-h{font-size:17px;font-weight:600;margin:0 0 12px;}
+.dg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+.dg-list li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px;line-height:1.5;}
+.dg-list .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;}
+.dg-list .ok .ic{background:#2f6b3f;}
+.dg-list .warn .ic{background:#b7791f;}
+.dg-list .ko .ic{background:#b3261e;}
+.dg-list .lbl{font-weight:600;}
+.dg-list .det{color:var(--ink-soft);overflow-wrap:anywhere;}
+#dg-secret{background:#16140f;color:#f4f1ea;border-radius:12px;padding:14px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;margin:12px 0 0;}
+</style>
+<script src="payment-config.js"></script>
+</head>
+<body>
+<nav class="fn-nav"><div class="container fn-nav-inner"><a class="fn-logo" href="index.html"><span class="dot"></span>Knit<span class="ly">ly</span></a><div class="fn-nav-right"><span class="fn-secure"><span class="dot"></span>Outil interne</span></div></div></nav>
+<main class="lg-main">
+  <div class="container lg-wrap" style="max-width:640px;">
+    <div class="lg-head"><p class="eyebrow">Réservé au studio</p><h1>Diagnostic <em>de configuration.</em></h1></div>
+    <p class="lg-meta">Vérifie Netlify, Stripe et Brevo sans afficher aucune clé secrète. À lancer après chaque déploiement ou changement de variable.</p>
+    <div class="ex-card">
+      <h2 class="dg-h">Site public</h2>
+      <ul class="dg-list" id="dg-site"></ul>
+    </div>
+    <div class="ex-card">
+      <div class="ex-f"><label for="dg-key">Clé administrateur (ADMIN_KEY)</label><input type="password" id="dg-key" autocomplete="current-password"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-soft);margin:-4px 0 0;"><input type="checkbox" id="dg-remember"> Mémoriser sur cet appareil</label>
+      <div class="ex-row"><button class="btn btn-dark" id="dg-run" type="button">Lancer le diagnostic serveur</button></div>
+      <p class="ex-msg" id="dg-msg1"></p>
+    </div>
+    <div class="ex-card" id="dg-server-card" hidden>
+      <h2 class="dg-h">Serveur, Stripe et Brevo</h2>
+      <ul class="dg-list" id="dg-server"></ul>
+      <div class="ex-row">
+        <button class="btn btn-light" id="dg-mail" type="button">Envoyer un email de test</button>
+        <button class="btn btn-light" id="dg-domain" type="button">Enregistrer ce domaine (Apple Pay / Google Pay)</button>
+        <button class="btn btn-light" id="dg-hook" type="button">Créer le webhook Stripe</button>
+      </div>
+      <p class="ex-msg" id="dg-msg2"></p>
+      <pre id="dg-secret" hidden></pre>
+    </div>
+    <div class="ex-card" id="dg-orders-card" hidden>
+      <h2 class="dg-h">Dernières commandes</h2>
+      <ul class="dg-list" id="dg-orders"></ul>
+    </div>
+    <p><a href="expedier.html">← Expédier une commande</a></p>
+  </div>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var K = 'knitly-admin-key';
+  var pkMode = 'aucune';
+  try { var saved = localStorage.getItem(K); if (saved){ $('dg-key').value = saved; $('dg-remember').checked = true; } } catch(_){}
+  function row(list, state, label, detail){
+    var li = document.createElement('li'); li.className = state;
+    var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = state === 'ok' ? '✓' : (state === 'warn' ? '!' : '✕');
+    var tx = document.createElement('div');
+    var l = document.createElement('div'); l.className = 'lbl'; l.textContent = label;
+    var d = document.createElement('div'); d.className = 'det'; d.textContent = detail || '';
+    tx.append(l, d); li.append(ic, tx); $(list).append(li);
+  }
+  function msg(el, text, kind){ el.textContent = text; el.className = 'ex-msg ' + (kind || ''); }
+  function call(payload){
+    var key = $('dg-key').value.trim();
+    try { if ($('dg-remember').checked) localStorage.setItem(K, key); else localStorage.removeItem(K); } catch(_){}
+    return fetch('/.netlify/functions/diagnostic', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-knitly-admin': key }, body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, status: r.status, d: d }; }); });
+  }
+
+  // ---- Contrôles publics (sans clé) ----
+  async function siteChecks(){
+    row('dg-site', location.protocol === 'https:' ? 'ok' : 'ko', 'HTTPS', location.protocol === 'https:' ? 'Connexion sécurisée — ' + location.host : 'Le site n’est pas servi en HTTPS : Apple Pay / Google Pay et Stripe live ne fonctionneront pas.');
+    var fns = ['create-payment-intent', 'stripe-webhook', 'public-config', 'subscribe', 'contact', 'ship-notify', 'diagnostic'];
+    var missing = [];
+    await Promise.all(fns.map(function(f){
+      return fetch('/.netlify/functions/' + f, { method: 'GET', cache: 'no-store' }).then(function(r){ if (r.status === 404) missing.push(f); }).catch(function(){ missing.push(f); });
+    }));
+    row('dg-site', missing.length ? 'ko' : 'ok', 'Fonctions serveur', missing.length ? 'Absentes : ' + missing.join(', ') + ' — le dossier netlify/functions n’a pas été déployé.' : 'Les 7 fonctions répondent.');
+    var envPk = null;
+    try { var r = await fetch('/.netlify/functions/public-config', { cache: 'no-store' }); if (r.ok){ var d = await r.json(); envPk = d.publishableKey; } } catch(_){}
+    var filePk = ((window.KNITLY_PAYMENT_CONFIG || {}).publishableKey || '').trim();
+    var pk = envPk || filePk;
+    pkMode = /^pk_live_/.test(pk) ? 'live' : (/^pk_test_/.test(pk) ? 'test' : 'aucune');
+    row('dg-site', pkMode === 'aucune' ? 'ko' : (pkMode === 'test' ? 'warn' : 'ok'), 'Clé publique Stripe utilisée par le site', pkMode === 'aucune' ? 'Aucune clé : le paiement est désactivé.' : 'Mode ' + pkMode.toUpperCase() + (envPk ? ' (variable STRIPE_PUBLISHABLE_KEY)' : ' (payment-config.js)') + (pkMode === 'test' ? ' — aucun vrai paiement possible, bandeau « mode test » affiché.' : ''));
+  }
+
+  function render(d){
+    $('dg-server').innerHTML = ''; $('dg-orders').innerHTML = '';
+    var e = d.env || {};
+    var skState = (e.stripeSecret === 'live' || e.stripeSecret === 'test') ? (e.stripeSecret === pkMode ? 'ok' : 'ko') : 'ko';
+    row('dg-server', skState, 'Clé secrète Stripe (STRIPE_SECRET_KEY)', e.stripeSecret === 'missing' ? 'Absente.' : (e.stripeSecret === 'invalid' ? 'Format invalide.' : 'Mode ' + e.stripeSecret.toUpperCase() + (e.stripeSecret === pkMode ? ' — cohérent avec la clé publique.' : ' — INCOHÉRENT avec la clé publique (' + pkMode + ') : les paiements échoueront.')));
+    if (d.stripeAccount){
+      var a = d.stripeAccount;
+      row('dg-server', a.ok ? (a.charges_enabled ? 'ok' : 'warn') : 'ko', 'Compte Stripe', a.ok ? ((a.name || a.id) + ' · ' + a.country + ' · paiements ' + (a.charges_enabled ? 'activés' : 'NON activés (compléter le profil Stripe)') + ' · virements ' + (a.payouts_enabled ? 'activés' : 'non activés')) : a.error);
+    }
+    row('dg-server', e.webhookSecret === 'ok' ? 'ok' : 'ko', 'Secret du webhook (STRIPE_WEBHOOK_SECRET)', e.webhookSecret === 'ok' ? 'Présent.' : (e.webhookSecret === 'invalid' ? 'Format invalide (doit commencer par whsec_).' : 'Absent : les emails de confirmation ne partiront pas.'));
+    if (d.webhook){
+      var w = d.webhook;
+      row('dg-server', w.ok ? 'ok' : 'ko', 'Webhook Stripe de ce site', w.error ? w.error : (w.found ? ('Statut ' + w.status + ' · événements : ' + (w.events || []).join(', ')) : ('Aucun webhook vers ' + d.hookUrl + ' — bouton « Créer le webhook Stripe ».')));
+    }
+    if (d.domain){
+      var m = d.domain;
+      row('dg-server', m.ok ? 'ok' : 'ko', 'Domaine ' + d.host + ' (Apple Pay / Google Pay)', m.error ? m.error : (m.found ? ('Apple Pay : ' + m.apple_pay + ' · Google Pay : ' + m.google_pay + (m.enabled ? '' : ' · domaine désactivé')) : 'Non enregistré chez Stripe — bouton « Enregistrer ce domaine ».'));
+    }
+    row('dg-server', e.brevoKey === 'ok' ? 'ok' : 'ko', 'Clé Brevo (BREVO_API_KEY)', e.brevoKey === 'ok' ? 'Présente.' : 'Absente : aucun email ne partira.');
+    if (d.brevoAccount) row('dg-server', d.brevoAccount.ok ? 'ok' : 'ko', 'Compte Brevo', d.brevoAccount.ok ? (d.brevoAccount.email + (d.brevoAccount.plans.length ? ' · ' + d.brevoAccount.plans.join(' / ') : '')) : d.brevoAccount.error);
+    var sc = d.brevoSenderCheck;
+    row('dg-server', (e.brevoSender === 'ok' && sc && sc.ok) ? 'ok' : 'ko', 'Expéditeur Brevo (BREVO_SENDER)',
+      e.brevoSender === 'missing' ? 'Absent.' : (e.brevoSender === 'invalid' ? '« ' + e.brevoSenderValue + ' » n’est pas une adresse email : mettre l’adresse, pas le nom.' :
+      (!sc ? e.brevoSenderValue : (sc.error ? sc.error : (sc.found ? (e.brevoSenderValue + (sc.active ? ' — validé dans Brevo.' : ' — PAS ENCORE VALIDÉ : Brevo → Expéditeurs → cliquer le lien de validation reçu par email.')) : (e.brevoSenderValue + ' — absent de la liste des expéditeurs Brevo : l’ajouter dans Brevo → Expéditeurs.'))))));
+    row('dg-server', 'ok', 'Boîte qui reçoit les commandes', e.inbox);
+    $('dg-server-card').hidden = false;
+    if (d.orders && d.orders.ok){
+      $('dg-orders-card').hidden = false;
+      if (!d.orders.list.length) row('dg-orders', 'warn', 'Aucune commande du site pour l’instant', 'Après un paiement test, relancez le diagnostic.');
+      d.orders.list.forEach(function(o){
+        var st = o.status === 'succeeded' ? ((o.mailCustomer && o.mailOwner) ? 'ok' : 'ko') : 'warn';
+        row('dg-orders', st, (o.order || 'sans n° (webhook non reçu)') + ' · ' + (o.amount / 100).toFixed(2).replace('.', ',') + ' € · ' + o.status,
+          new Date(o.created * 1000).toLocaleString('fr-FR') + ' · adresse ' + (o.shipping ? 'OK' : 'MANQUANTE') + ' · email client ' + (o.mailCustomer ? 'envoyé' : 'non envoyé') + ' · email studio ' + (o.mailOwner ? 'envoyé' : 'non envoyé') + (o.tracking ? ' · suivi envoyé' : ''));
+      });
+    }
+  }
+
+  $('dg-run').onclick = function(){
+    var btn = this; btn.disabled = true; msg($('dg-msg1'), 'Vérification…');
+    call({ action: 'check' }).then(function(r){
+      btn.disabled = false;
+      if (!r.ok){ msg($('dg-msg1'), r.status === 404 ? 'La fonction diagnostic n’est pas déployée.' : (r.d.error || 'Erreur ' + r.status), 'err'); return; }
+      msg($('dg-msg1'), 'Diagnostic du ' + new Date().toLocaleString('fr-FR'), 'ok'); render(r.d);
+    }).catch(function(){ btn.disabled = false; msg($('dg-msg1'), 'Réseau indisponible', 'err'); });
+  };
+  function action(name, confirmText, done){
+    if (confirmText && !confirm(confirmText)) return;
+    msg($('dg-msg2'), 'En cours…'); $('dg-secret').hidden = true;
+    call({ action: name }).then(function(r){
+      if (!r.ok || !r.d.ok){ msg($('dg-msg2'), (r.d && r.d.error) || 'Erreur ' + r.status, 'err'); return; }
+      done(r.d);
+    }).catch(function(){ msg($('dg-msg2'), 'Réseau indisponible', 'err'); });
+  }
+  $('dg-mail').onclick = function(){ action('test-email', null, function(d){ msg($('dg-msg2'), 'Accepté par Brevo (identifiant ' + d.messageId + ').\nVérifiez la réception dans ' + d.to + ' (et les spams), puis confirmez-le.', 'ok'); }); };
+  $('dg-domain').onclick = function(){ action('register-domain', 'Enregistrer ' + location.host + ' chez Stripe pour Apple Pay / Google Pay ?', function(d){ msg($('dg-msg2'), (d.created ? 'Domaine enregistré' : (d.revalidated ? 'Validation relancée' : 'Déjà enregistré')) + ' (mode ' + d.mode + ') · Apple Pay : ' + d.apple_pay + ' · Google Pay : ' + d.google_pay, 'ok'); }); };
+  $('dg-hook').onclick = function(){ action('create-webhook', 'Créer le webhook Stripe vers ce site (événement payment_intent.succeeded) ?', function(d){
+    if (d.exists){ msg($('dg-msg2'), 'Le webhook existe déjà (' + d.id + ', ' + d.status + '). Sa clé de signature est visible dans Stripe → Développeurs → Webhooks → ce webhook → « Révéler ».', 'ok'); return; }
+    msg($('dg-msg2'), 'Webhook créé (mode ' + d.mode + '). Copiez la valeur ci-dessous dans Netlify → STRIPE_WEBHOOK_SECRET, puis redéployez. Elle ne sera plus affichée ici.', 'ok');
+    $('dg-secret').textContent = d.secret || ''; $('dg-secret').hidden = !d.secret;
+  }); };
+  siteChecks();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /diagnostic.html
+Disallow: /expedier.html
+Disallow: /account.html
+Sitemap: https://knitly.fr/sitemap.xml
