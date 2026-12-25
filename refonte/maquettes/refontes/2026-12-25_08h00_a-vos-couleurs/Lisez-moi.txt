@@ -1,0 +1,70 @@
+KNITLY — 25/12/2026 : « À VOS COULEURS »
+Maquette seulement. Rien n'est en ligne, knitly.fr n'a pas changé.
+
+LA DIRECTION EN UNE PHRASE
+Le coloris choisi mène la page : on touche une couleur dès le premier écran, et la photo,
+les fonds, la 3D et le module d'achat la suivent.
+Base : ta version ★ « un bouton » (fond blanc, même titre, un seul bouton « Ajouter au
+panier », même panneau panier). La mise en page, l'ordre et le rythme sont nouveaux.
+
+ORDRE DE LA PAGE
+1. Ouverture : la promesse, le prix, Acheter, une grande photo et les six couleurs.
+2. « La poche que votre legging n'a pas. », sur un grand fond de la couleur choisie.
+3. « Choisissez la vôtre. » : deux grandes photos, longueur, six coloris avec leur nom et
+   leur stock, Ajouter au panier, et « Pas tout de suite ? » (−5 €, Instagram).
+4. La 3D au défilement, identique au site en ligne.
+5. « 40 ou 80 cm ? » : deux photos et un tableau pour comparer.
+6. « Au quotidien, elle suit. » : cartes à faire glisser, avec les flèches.
+7. La maille, la pochette posée en très grand sur le blanc de la page.
+8. Le duo, avec le calcul écrit : 19,90 + 15,92 = 35,82 €, livraison offerte.
+9. « De votre commande à chez vous. » : ce qui se passe après le paiement.
+10. Autocollants (pas encore en vente), Instagram et −5 €, questions, pied de page.
+
+CE QUI EST MIEUX QUE LE SITE EN LIGNE
+1. Dès le premier écran, la cliente comprend ce que c'est et joue avec les six couleurs,
+   portées en vrai. On lit tout de suite ce qui est en stock ou en commande.
+2. Le duo se comprend en un coup d'œil : l'addition est écrite.
+3. La cliente sait ce qui se passe après avoir payé : e-mail, emballage à la main,
+   numéro de suivi, délai.
+
+NOTE (barème regard-client, page notée comme si elle était en ligne)
+Premier écran 10 · Photos 9 · Comprendre 10 · Choisir 10 · Confiance 7 · Panier 9 ·
+Envie de recevoir 8 · Confort mobile 9 · Textes 9 · Transformer 7 = 88 / 100.
+Site en ligne : 79 / 100 (repère du Sommaire). Version ★ « un bouton » : 87 / 100.
+C'est moi qui note : ce n'est pas un avis de cliente. Note non enregistrée.
+Ce qui manque : de vrais avis (0 pour l'instant), le 80 cm en stock, et le Neon Rose est
+plus foncé en 3D que sur les photos.
+
+À SAVOIR
+- Photo d'ouverture : les bandoulières sont des 80 cm, encore en commande. C'est écrit
+  sous la photo (« Photo en 80 cm », « en stock en 40 cm »).
+- L'exemple du duo est écrit en dur (Neon Rose + Volt, 40 cm). Si l'un des deux n'est plus
+  en stock, il faudra changer l'exemple.
+- Le lien « Tenues » des autres pages mène maintenant aux cartes « Au quotidien ».
+
+SITES ÉTUDIÉS (recherche web seulement ; la recette, jamais le texte ni les images)
+- Apple : grande image, une idée par écran, la couleur au centre de la présentation.
+- Baymard : montrer tous les coloris sur téléphone, pas seulement quelques-uns. 57 % des
+  sites testés ne montrent pas toutes leurs couleurs dans leurs listes de produits.
+  https://baymard.com/research-articles/mobile-interactive-color-swatches
+- Lululemon (Everywhere Belt Bag) : dire l'usage « mains libres » et la longueur portée.
+  https://shop.lululemon.com/p/everywhere-belt-bag/p2c308toaw
+
+CONTRÔLES FAITS (aperçu local, iPhone 15 Pro et ordinateur 1440 px)
+- Neon Rose 40 cm : total 24,89 €. Avec Volt : duo appliqué, 35,82 €, et la page de
+  commande affiche le même total.
+- Klein (en commande) : « Être prévenu·e de son arrivée », pas de panier.
+- Échap ferme le panneau. Aucune image cassée, rien ne déborde (aussi vérifié à 320 et
+  820 px), titres sur deux lignes au plus sur iPhone et ordinateur. La 3D se charge.
+- Seules erreurs : le stock en direct et Stripe, qui ne tournent pas en local.
+- Pas vérifié : Apple Pay, Google Pay et les champs de carte (Stripe est bloqué ici).
+  Aucun formulaire n'a été envoyé.
+- Les 4 outils d'audit n'ont pas été utilisés, selon ta décision du 25/12.
+
+POUR LA METTRE EN LIGNE (seulement si tu choisis cette version et dis « oui »)
+1. Dans une copie du site, remplacer index.html et css/commun.css par ceux d'ici.
+2. Passer le paiement en thème clair : js/commande.js, thème Stripe « night » →
+   « stripe » ; js/paiement.js, boutons Apple Pay / Google Pay « white » → « black ».
+3. node refonte/outils/publier.cjs, puis
+   node refonte/outils/tests-regles.cjs refonte/publication
+4. Tester tout le chemin d'achat sur un aperçu avant de publier.
