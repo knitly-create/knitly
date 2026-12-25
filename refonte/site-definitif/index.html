@@ -416,6 +416,10 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
   .js [data-r]{opacity:1;transform:none;transition:none}
   .legende,.vue3d img,.vue3d iframe,.vues img,.barre-bas{transition:none}
 }
+/* têtes jamais coupées (demande de Last, 25/12) : une photo de modèle se recadre par le bas, jamais par le haut */
+img[src*="img/sport/"]{object-position:50% 0% !important}
+@media(max-width:599px){.ouv-photos img{height:auto}}
+@media(min-width:600px) and (max-width:899px){.ouv-photos img{height:clamp(300px,62svh,640px)}}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>

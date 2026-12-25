@@ -6,7 +6,8 @@ Base : site en ligne (version noire du 22/12), puis :
 - mentions-legales.html façon Apple, « Knitly » à la place du nom ;
 - 7 pages (panier, commande, confirmation, CGV, livraison, confidentialité, 404) : menu aligné sur la ★,
   logo noir-rose, barre du navigateur blanche, police du site, plus aucun reste de couleur de la version noire ;
-- page confidentialité : tableau lisible en fiches sur téléphone (css/legal.css).
+- page confidentialité : tableau lisible en fiches sur téléphone (css/legal.css) ;
+- accueil : photos des modèles recadrées par le bas uniquement, aucune tête coupée (photo du haut entière sur téléphone).
 Vérifié le 25/12 : 0 lien cassé, tests de stock 44/44, parcours d'achat complet 107/107 (Stripe imité, aucun paiement réel).
 Non testable ici : vrais champs de carte Stripe et Apple Pay → à vérifier sur Netlify juste après la mise en ligne.
 Le stock (netlify/lib/stock.js) n'a pas été touché.
