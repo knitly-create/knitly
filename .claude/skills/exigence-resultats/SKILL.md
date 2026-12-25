@@ -51,3 +51,11 @@ Cette exigence ne passe jamais au-dessus des règles de sécurité et d'honnête
 ## Zéro erreur (consigne du 25/12/2026)
 
 L'utilisateur : « T'as pas le droit à l'erreur… comme si j'avais investi 300 millions d'euros… comme si tu avais la notoriété d'Apple. » Avant d'affirmer quoi que ce soit (ce qui est automatique, envoyé, programmé, en ligne), vérifie-le à la source (Brevo, Netlify, Stripe, Jetpost, le code). Ne dis jamais « c'est fait » ou « c'est automatique » sans l'avoir vu.
+
+## Toujours rattraper (consigne du 25/12/2026)
+
+« Ce que tu as raté, tu rattrapes. Toujours. » Une newsletter, une refonte ou un passage qui n'a pas été fait se refait dès qu'on le voit, sans attendre la semaine suivante.
+
+## Photos cohérentes partout (consigne du 25/12/2026)
+
+Newsletter, site et Instagram n'utilisent que les nouvelles photos du site : les femmes en tenue de sport (`img/sport/` de la page en ligne), plus les suppléments du 25/12 marqués « VALIDÉES ». Jamais les anciennes photos de `assets/products/`. Choisis-les avec soin : produit en stock en premier, formats qui s'alignent, coloris variés, légende juste. Rien ne doit faire bâclé.
