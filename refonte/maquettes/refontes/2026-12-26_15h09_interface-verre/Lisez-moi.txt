@@ -1,0 +1,14 @@
+INTERFACE GLASS — maquette rapide du 26/12/2026, 15 h 09 (heure de Paris)
+
+Demandée par Last : « Fais-moi une maquette pour voir », « interface glass », « fait un truc rapide ».
+C'est le site en ligne (version ★ « un bouton »), avec les mêmes textes, photos, prix et panier,
+habillé en verre façon iPhone : barre du haut en capsule de verre flottante, ouverture en photo
+plein écran avec le texte dans une plaque de verre, légendes des cartes en verre sur les photos,
+fond de l'achat qui prend les couleurs de la photo choisie, barre d'achat du bas et panneau panier
+en verre détachés des bords.
+
+Vérifié (Playwright, iPhone 15 Pro et 1440 px) : aucune erreur sauf la fonction de stock en local,
+rien ne déborde, « Ajouter au panier » sur Neon Rose 40 cm ouvre le panneau avec 24,89 €.
+Non notée : maquette rapide, pas le travail complet d'une refonte.
+
+Rien n'est en ligne. Le site figé reste la version ★.
