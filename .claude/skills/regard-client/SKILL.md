@@ -34,7 +34,8 @@ Ne suppose rien, lis ce que le site affiche. Si l'un de ces repères n'apparaît
 - Livraison 4,99 €.
 - Duo : 2 pochettes différentes, −20 % sur la moins chère et livraison offerte.
 - Bienvenue : −5 € sur la première commande, avec l'inscription par e-mail.
-- 8 coloris. Le stock se lit sur le site, ne le suppose pas.
+- 6 coloris montrés : Neon Rose, Volt, Ember, Klein, Cognac, Shadow. Le stock se lit sur le site, ne le suppose pas.
+- **Chaque coloris dans chaque longueur.** Clique les 6 coloris en 40 cm, puis en 80 cm. Pour chaque choix, la photo portée doit montrer ce coloris dans cette longueur : à la main ou au poignet pour le 40 cm, en bandoulière pour le 80 cm. Une photo d'une autre longueur est un défaut à signaler, même si la légende le dit. C'est l'utilisateur qui l'a trouvé le 27/12, alors que c'était à toi de le voir. Ce jour-là, il manquait les photos suivantes : en 40 cm, Volt, Ember, Klein et Cognac ; en 80 cm, Shadow.
 
 ## Méthode
 
