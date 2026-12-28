@@ -3,3 +3,4 @@ Elles servent à montrer la bonne longueur sur le site quand une cliente choisit
 - ember-court-rue.png : Ember (orange) 40 cm tenue à la main, tenue beige, rue de Paris.
 - klein-court-tour-eiffel.png : Klein (bleu) 40 cm tenue à la main, tenue blanche, tour Eiffel au fond.
 - shadow-long-rue.png : Shadow (noir) 80 cm en bandoulière, tenue beige, rue de Paris.
+- cognac-court-cafe.png : Cognac (marron) 40 cm tenue à la main, tenue bordeaux, terrasse de café à Paris.
