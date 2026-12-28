@@ -271,7 +271,7 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 /* 5. la fente : 3D au défilement (reprise telle quelle du site en ligne) */
 .fente{--gris:#4a4741;color:#16140f;position:relative;height:300svh;background:#bdbab5}
 .scene{position:sticky;top:var(--barre);height:calc(100svh - var(--barre));display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;background:var(--pierre)}
-.vue3d{position:relative;overflow:hidden}
+.vue3d{position:relative;overflow:hidden;background:#bdbab5 url(data:image/webp;base64,UklGRt4AAABXRUJQVlA4INIAAADwBQCdASoYABoAPrVKnUmnJCKhMAgA4BaJbACsMoR7NhNwMZ/WRbIdPKH7YcM7PgRMhhfAWed9YAD+i4aOBsQQ7SkrtsK38Z4UiEyTyZi5XWuqRAiRvONXn6Sdqop7KhlhPDi+XQTTUqZ7W0JH93r6FhxHVStsUE5awDxSxyOkwSMGwwKWYQN8G/Eu8Ky0mN+FFdocftZIhwAg6evg0tT5o1CZWBC80NeU2y+f/wHcAGDLMSW5fN/dONGr7PEf9ZWaY5i5BUR3uHNwHX+HBu/SAAA=) center/cover no-repeat} /* aperçu minuscule de la 1re étape : jamais d'écran gris pendant le chargement */
 .vue3d img,.vue3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vue3d img{object-fit:cover;opacity:0;transition:opacity .35s}
 .vue3d img.on{opacity:1}
@@ -536,10 +536,10 @@ img[src*="img/sport/"]{object-position:50% 0% !important}
 <section class="fente" id="fente" aria-label="Comment ça marche, démonstration en 3D">
   <div class="scene">
     <div class="vue3d" id="vue3d">
-      <img class="on" src="img/etape-1.webp" alt="" width="1000" height="1100">
-      <img src="img/etape-2.webp" alt="" width="1000" height="1100" loading="lazy">
-      <img src="img/etape-3.webp" alt="" width="1000" height="1100" loading="lazy">
-      <img src="img/etape-4.webp" alt="" width="1000" height="1100" loading="lazy">
+      <img class="on" src="img/etape-1-leger.webp" alt="" width="800" height="880">
+      <img data-src="img/etape-2-leger.webp" alt="" width="800" height="880">
+      <img data-src="img/etape-3-leger.webp" alt="" width="800" height="880">
+      <img data-src="img/etape-4-leger.webp" alt="" width="800" height="880">
     </div>
     <div class="outils">
       <span class="charge" id="charge" aria-live="polite">Images fixes</span>
@@ -1013,6 +1013,8 @@ function progression() {
   if (mode === 'defile') envoyer({ p });
   const i = p < 0.2 ? 0 : p < 0.5 ? 1 : p < 0.8 ? 2 : 3;
   posters.forEach((im, k) => im.classList.toggle('on', k === i));
+  // les images d'attente des étapes 2 à 4 ne se chargent que si on y arrive avant la 3D : la bande passante reste pour la 3D
+  const im = posters[i]; if (im.dataset.src && !vue3.classList.contains('prete')) { im.src = im.dataset.src; delete im.dataset.src; }
   let actif = 0; leg.forEach((l, k) => { if (p >= +l.dataset.de) actif = k; });
   leg.forEach((l, k) => l.classList.toggle('on', k === actif));
   const bornes = [0, 0.34, 0.72, 1];
@@ -1049,8 +1051,7 @@ else {
     for (const en of es) { iframe.visible = en.isIntersecting; if (en.isIntersecting) charger3D(); envoyer({ actif: en.isIntersecting }); }
   }, { rootMargin: '120% 0px 120% 0px' });
   io.observe(sec);
-  const tot = () => setTimeout(charger3D, 400);
-  if (document.readyState === 'complete') tot(); else addEventListener('load', tot, { once: true });
+  charger3D(); // la 3D démarre dès l'ouverture de la page, sans attendre le reste
 }
 
 // barre du haut : une ombre légère une fois la page défilée ; barre d'achat du bas sur téléphone
