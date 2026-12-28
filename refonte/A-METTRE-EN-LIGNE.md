@@ -11,3 +11,5 @@ Rien de cette liste n'est en ligne sur knitly.fr. On la met en ligne d'un seul c
 | 28/12 | Photo du marron en 40 cm : quand on choisit Cognac en 40 cm, le site montre `img/sport/cognac-court-cafe.webp` (à la main, envoyée par Last le 28/12). En 80 cm, la photo en bandoulière reste. | 1b3f0f1 | Oui, les 12 choix (6 coloris × 2 longueurs) recliqués : 12 sur 12 bonnes photos et légendes, prix et boutons OK, aucune erreur |
 
 Toutes les photos de longueur sont là : chaque coloris a sa photo en 40 cm et en 80 cm.
+
+**Mis en ligne le 28/12 à 1 h 11 (Paris), sur le go de Last** : toutes les lignes ci-dessus (photos 40/80 cm des 6 coloris + 3D plus rapide). Deploy Netlify 6b31a912faf89048833d1514, état « ready », 10 fichiers changés (index.html, les 5 nouvelles photos, les 4 images légères de la 3D), rien d'autre.
