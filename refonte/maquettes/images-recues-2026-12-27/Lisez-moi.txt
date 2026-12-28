@@ -2,3 +2,4 @@ Photos envoyées par le propriétaire le 27/12/2026 (images IA faites par ChatGP
 Elles servent à montrer la bonne longueur sur le site quand une cliente choisit le 40 cm.
 - ember-court-rue.png : Ember (orange) 40 cm tenue à la main, tenue beige, rue de Paris.
 - klein-court-tour-eiffel.png : Klein (bleu) 40 cm tenue à la main, tenue blanche, tour Eiffel au fond.
+- shadow-long-rue.png : Shadow (noir) 80 cm en bandoulière, tenue beige, rue de Paris.
