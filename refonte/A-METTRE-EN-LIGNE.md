@@ -13,3 +13,10 @@ Rien de cette liste n'est en ligne sur knitly.fr. On la met en ligne d'un seul c
 Toutes les photos de longueur sont là : chaque coloris a sa photo en 40 cm et en 80 cm.
 
 **Mis en ligne le 28/12 à 1 h 11 (Paris), sur le go de Last** : toutes les lignes ci-dessus (photos 40/80 cm des 6 coloris + 3D plus rapide). Deploy Netlify 6b31a912faf89048833d1514, état « ready », 10 fichiers changés (index.html, les 5 nouvelles photos, les 4 images légères de la 3D), rien d'autre.
+
+## En attente du prochain « go »
+
+| Date | Modification | Commit | Vérifié |
+|---|---|---|---|
+| 30/12 | Code −5 € en duo : le panier, la page de commande et la FAQ disaient que le code restait « valable pour une prochaine commande ». Faux, il ne marche que sur une première commande. Nouveaux textes : « non appliqué, il ne se cumule pas avec l'offre duo » et « Il n'est valable que sur une première commande ». FAQ : « si votre première commande est un duo, c'est l'offre duo qui s'applique ». Règles de prix et de paiement inchangées. | e88347d | Oui : 44 vérifications des règles réussies ; iPhone simulé, duo Neon Rose + Volt avec code = 35,82 €, nouveau message visible, aucun ancien texte ; 1 pochette avec code = 19,89 € ; aucune erreur hors Stripe bloqué en local |
+
