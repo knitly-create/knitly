@@ -60,22 +60,20 @@ async function findPi(order, sk){
   const r = await stripeApi('GET', 'payment_intents/search?query=' + q + '&expand[]=data.latest_charge', sk);
   return (r.data && r.data[0]) || null;
 }
-function shippedHtml(order, items, carrier, tracking, link){
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#f4f1ea;color:#16140f;border:1px solid #e7e0d6;">
-    <div style="padding:28px 32px;border-bottom:1px solid #e7e0d6;"><div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;">Knit<span style="font-style:italic;color:#c2552c;">ly</span></div></div>
-    <div style="padding:32px;">
-      <p style="font-size:11px;letter-spacing:2.5px;color:#c2552c;text-transform:uppercase;margin:0 0 12px;">Commande ${esc(order)}</p>
-      <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;margin:0 0 18px;font-weight:normal;">Votre commande est expédiée.</h1>
-      <p style="font-size:15px;line-height:1.65;color:#6a6457;margin:0 0 20px;">Votre colis a été remis à ${esc(carrier.name)} depuis notre stock en France.</p>
-      <p style="font-size:14px;margin:0 0 6px;color:#6a6457;">${items.map(esc).join('<br>')}</p>
-      <div style="background:#fff;border:1px solid #e7e0d6;padding:16px 18px;margin:18px 0;">
-        <p style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8a8175;margin:0 0 6px;">Numéro de suivi</p>
-        <p style="font-size:20px;font-family:'Courier New',monospace;letter-spacing:2px;margin:0;">${esc(tracking)}</p>
-      </div>
-      ${link ? `<div style="text-align:center;margin:24px 0 0;"><a href="${esc(link)}" style="display:inline-block;background:#16140f;color:#f4f1ea;text-decoration:none;padding:15px 30px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Suivre mon colis →</a></div>` : ''}
-    </div>
-    <div style="padding:20px 32px;border-top:1px solid #e7e0d6;text-align:center;"><p style="font-size:11px;color:#8a8175;margin:0;">Knitly · Expédié depuis la France · Une question ? Répondez simplement à cet email.</p></div>
-  </div>`;
+const M = require('../lib/courriel');   // allure du site
+function shippedHtml(order, ref, carrier, tracking, link){
+  const items = M.articles(ref);
+  return M.page({
+    surtitre: 'Commande ' + M.esc(order),
+    titre: 'Votre commande est expédiée.',
+    intro: 'Votre colis a été remis à ' + M.esc(carrier.name) + ' depuis la France.',
+    resume: 'Votre commande ' + order + ' est en route. Numéro de suivi : ' + tracking + '.',
+    corps: (items.length ? M.carte(M.listeArticles(items, false), 'margin-bottom:12px;') : '')
+      + M.carte('<p style="font-size:13px;line-height:1.3;color:' + M.C.gris + ';margin:0 0 8px;font-weight:600;text-align:center;">Numéro de suivi</p>'
+        + '<p style="font-size:19px;line-height:1.25;letter-spacing:0.6px;font-weight:700;color:' + M.C.encre + ';margin:0;text-align:center;word-break:break-all;-webkit-user-select:all;user-select:all;">' + M.esc(tracking) + '</p>')
+      + (link ? M.bouton(link, 'Suivre mon colis') : ''),
+    pied: M.piedClient,
+  });
 }
 
 exports.handler = async (event) => {
@@ -135,7 +133,7 @@ exports.handler = async (event) => {
         sender: { email: sender, name: (process.env.BREVO_SENDER_NAME || 'Knitly').trim() }, replyTo: { email: (process.env.REPLY_TO || process.env.CONTACT_INBOX || 'studio.knitly@gmail.com').trim() },
         to: [{ email }],
         subject: `Votre commande ${summary.order} est expédiée — Knitly`,
-        htmlContent: shippedHtml(summary.order, summary.items, carrier, tracking, carrier.url(tracking)),
+        htmlContent: shippedHtml(summary.order, md.ref, carrier, tracking, carrier.url(tracking)),
       }),
     });
     if (!res.ok){ console.error('[ship-notify] Brevo', res.status, (await res.text()).slice(0, 300)); return json(502, { error: 'Envoi refusé par Brevo — voir les logs Netlify.' }); }
@@ -151,3 +149,5 @@ exports.handler = async (event) => {
     return json(500, { error: 'Erreur serveur — voir les logs Netlify.' });
   }
 };
+
+exports._test = { shippedHtml };

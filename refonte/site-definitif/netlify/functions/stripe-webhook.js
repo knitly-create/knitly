@@ -89,46 +89,34 @@ async function sendMail(cfg, { to, subject, html, replyTo }){
   return true;
 }
 
-// ---------- gabarits email ----------
-function layout(eyebrow, title, inner){
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#f4f1ea;color:#16140f;border:1px solid #e7e0d6;">
-    <div style="padding:28px 32px;border-bottom:1px solid #e7e0d6;"><div style="font-family:Georgia,'Times New Roman',serif;font-size:26px;">Knit<span style="font-style:italic;color:#c2552c;">ly</span></div></div>
-    <div style="padding:32px;">
-      <p style="font-size:11px;letter-spacing:2.5px;color:#c2552c;text-transform:uppercase;margin:0 0 12px;">${eyebrow}</p>
-      <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;margin:0 0 18px;font-weight:normal;">${title}</h1>
-      ${inner}
-    </div>
-    <div style="padding:20px 32px;border-top:1px solid #e7e0d6;text-align:center;"><p style="font-size:11px;color:#8a8175;margin:0;line-height:1.6;">Knitly · Expédié depuis la France · Une question ? Répondez simplement à cet email.</p></div>
-  </div>`;
-}
-function itemsTable(items, md, amount){
-  const rows = items.map(it => `<tr><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;">Knitly ${esc(COLOR_NAMES[it.color])} — ${it.format === 'court' ? 'Court 40 cm' : 'Long 80 cm'}${it.qty > 1 ? ' ×' + it.qty : ''}</td><td style="padding:8px 0;border-bottom:1px solid #e7e0d6;text-align:right;">${eur(PRICES[it.format] * it.qty)}</td></tr>`).join('');
-  const disc = parseInt(md.discount || '0', 10), ship = parseInt(md.shipping || '0', 10);
-  return `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 18px;">${rows}
-    ${disc > 0 ? `<tr><td style="padding:6px 0;color:#c2552c;">Remise ${md.promo === 'DUO' ? 'Offre Duo' : esc(md.promo)}</td><td style="padding:6px 0;text-align:right;color:#c2552c;">−${eur(disc)}</td></tr>` : ''}
-    <tr><td style="padding:6px 0;color:#6a6457;">Livraison</td><td style="padding:6px 0;text-align:right;">${ship === 0 ? 'Offerte' : eur(ship)}</td></tr>
-    <tr><td style="padding:10px 0;font-weight:bold;">Total payé</td><td style="padding:10px 0;text-align:right;font-weight:bold;">${eur(amount)}</td></tr></table>`;
-}
-function addressBlock(sh){
-  if (!sh || !sh.address) return '<p style="color:#c2552c;">Adresse de livraison manquante — vérifier dans Stripe.</p>';
-  const a = sh.address;
-  return `<p style="font-size:14px;line-height:1.6;margin:0 0 18px;background:#fff;border:1px solid #e7e0d6;padding:14px 16px;">${esc(sh.name)}<br>${esc(a.line1)}${a.line2 ? '<br>' + esc(a.line2) : ''}<br>${esc(a.postal_code)} ${esc(a.city)}<br>${esc(COUNTRY[a.country] || a.country)}${sh.phone ? '<br>Tél. ' + esc(sh.phone) : ''}</p>`;
-}
+// ---------- gabarits email (allure du site : ../lib/courriel.js) ----------
+const M = require('../lib/courriel');
 function customerHtml(order, items, pi){
-  return layout('Commande ' + order, 'Merci, votre commande est confirmée.',
-    `<p style="font-size:15px;line-height:1.65;color:#6a6457;margin:0 0 22px;">Nous avons bien reçu votre paiement. Votre commande est préparée et expédiée depuis notre stock en France. <strong style="color:#16140f;">Vous recevrez un second email avec votre numéro de suivi dès l'expédition.</strong></p>
-     ${itemsTable(items, pi.metadata || {}, pi.amount)}
-     <p style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8a8175;margin:0 0 6px;">Livraison à</p>${addressBlock(pi.shipping)}
-     <p style="font-size:13px;line-height:1.6;color:#6a6457;margin:0;">Vous disposez de 14 jours après réception pour exercer votre droit de rétractation (voir nos conditions générales de vente).</p>`);
+  return M.page({
+    surtitre: 'Commande ' + M.esc(order),
+    titre: 'Merci, votre commande est confirmée.',
+    intro: 'Nous avons bien reçu votre paiement. Votre commande est préparée et expédiée depuis la France. <strong style="font-weight:600;">Vous recevrez un second e-mail avec votre numéro de suivi dès l’expédition.</strong>',
+    resume: 'Commande ' + order + ' confirmée : ' + eur(pi.amount) + '.',
+    corps: M.recapitulatif(items, pi.metadata || {}, pi.amount)
+      + M.intertitre('Livraison à') + M.adresse(pi.shipping)
+      + M.texte('Livraison suivie en 5 à 6 jours ouvrés. Vous disposez de 14 jours après réception pour exercer votre droit de rétractation (voir nos <a href="' + M.site() + '/cgv.html" style="color:' + M.C.gris + ';">conditions générales de vente</a>).'),
+    pied: M.piedClient,
+  });
 }
 function ownerHtml(order, items, pi, email, live){
   const dash = 'https://dashboard.stripe.com/' + (live ? '' : 'test/') + 'payments/' + pi.id;
-  return layout('Nouvelle commande ' + order, 'À expédier.',
-    `${itemsTable(items, pi.metadata || {}, pi.amount)}
-     <p style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8a8175;margin:0 0 6px;">Adresse</p>${addressBlock(pi.shipping)}
-     <p style="font-size:14px;margin:0 0 18px;">Client : ${esc(email || '—')}</p>
-     <p style="font-size:14px;margin:0;"><a href="${dash}" style="color:#c2552c;">Voir le paiement dans Stripe →</a></p>
-     <p style="font-size:13px;color:#6a6457;margin:14px 0 0;">Une fois le colis déposé : page « expedier.html » du site → n° de commande ${order} + n° de suivi → le client reçoit son email de suivi.</p>`);
+  return M.page({
+    surtitre: 'Nouvelle commande ' + M.esc(order),
+    titre: 'À expédier.',
+    intro: '',
+    resume: 'Nouvelle commande ' + order + ' : ' + eur(pi.amount) + '.',
+    corps: M.recapitulatif(items, pi.metadata || {}, pi.amount)
+      + M.intertitre('Adresse') + M.adresse(pi.shipping)
+      + M.intertitre('Cliente') + M.carte('<p style="font-size:15px;margin:0;color:' + M.C.encre + ';">' + M.esc(email || '—') + '</p>')
+      + M.bouton(dash, 'Voir le paiement dans Stripe')
+      + M.texte('Une fois le colis déposé : page « expedier.html » du site, n° de commande ' + M.esc(order) + ' et n° de suivi. La cliente reçoit alors son e-mail de suivi.'),
+    pied: 'Knitly · e-mail interne à la boutique',
+  });
 }
 
 // ---------- handler ----------
@@ -189,4 +177,4 @@ exports.handler = async (event) => {
   }
 };
 
-exports._test = { verifySignature, hmacHex, parseRef, orderNumber };
+exports._test = { verifySignature, hmacHex, parseRef, orderNumber, customerHtml, ownerHtml };

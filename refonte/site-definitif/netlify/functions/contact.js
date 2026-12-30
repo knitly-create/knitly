@@ -29,24 +29,20 @@ function sameOrigin(h){
 const json = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) });
 function esc(s){ return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 
+const M = require('../lib/courriel');   // allure du site
 function messageHtml({ email, subject, message }){
-  return `
-  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#faf7f2;color:#1c1814;border:1px solid #e7e0d6;">
-    <div style="padding:26px 30px;border-bottom:1px solid #e7e0d6;">
-      <div style="font-family:Georgia,serif;font-size:24px;letter-spacing:.5px;">Knitly</div>
-      <p style="font-size:11px;letter-spacing:2px;color:#c2552c;text-transform:uppercase;margin:6px 0 0;">Nouveau message — formulaire contact</p>
-    </div>
-    <div style="padding:28px 30px;">
-      <table style="width:100%;border-collapse:collapse;font-size:15px;">
-        <tr><td style="padding:6px 0;color:#8a8175;width:90px;">De</td><td style="padding:6px 0;"><strong>${esc(email)}</strong></td></tr>
-        <tr><td style="padding:6px 0;color:#8a8175;">Objet</td><td style="padding:6px 0;">${esc(subject) || '<em>(sans objet)</em>'}</td></tr>
-      </table>
-      <div style="margin:20px 0 0;padding:18px 20px;background:#fff;border:1px solid #e7e0d6;font-size:15px;line-height:1.6;white-space:pre-wrap;">${esc(message)}</div>
-    </div>
-    <div style="padding:18px 30px;border-top:1px solid #e7e0d6;text-align:center;">
-      <p style="font-size:11px;color:#8a8175;letter-spacing:1px;margin:0;">Répondez à cet email pour répondre directement au client.</p>
-    </div>
-  </div>`;
+  const ligne = (g, d) => '<tr><td width="70" style="padding:4px 0;font-size:15px;color:' + M.C.gris + ';vertical-align:top;">' + g + '</td><td style="padding:4px 0;font-size:15px;color:' + M.C.encre + ';">' + d + '</td></tr>';
+  return M.page({
+    surtitre: 'Formulaire de contact',
+    titre: 'Nouveau message.',
+    intro: '',
+    resume: 'Message de ' + email + (subject ? ' : ' + subject : ''),
+    corps: M.carte('<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+        + ligne('De', '<strong style="font-weight:600;">' + esc(email) + '</strong>')
+        + ligne('Objet', esc(subject) || '<span style="color:' + M.C.gris + ';">(sans objet)</span>') + '</table>', 'margin-bottom:12px;')
+      + M.carte('<div style="font-size:15px;line-height:1.6;color:' + M.C.encre + ';white-space:pre-wrap;">' + esc(message) + '</div>'),
+    pied: 'Répondez à cet e-mail pour répondre directement à la personne.',
+  });
 }
 
 exports.handler = async (event) => {
@@ -103,3 +99,5 @@ exports.handler = async (event) => {
     return json(200, { sent: false });
   }
 };
+
+exports._test = { messageHtml };
