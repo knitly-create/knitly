@@ -2,6 +2,8 @@
 
 Rien de cette liste n'est en ligne sur knitly.fr. On la met en ligne d'un seul coup, seulement quand Last dit « go ».
 
+**Règle de Last (30/12) : une seule mise en ligne pour tout.** Chaque mise en ligne lui coûte du crédit. On regroupe tout ce qui est prêt et on met tout en ligne d'un coup, jamais en plusieurs fois.
+
 | Date | Modification | Commit | Vérifié |
 |---|---|---|---|
 | 27/12 | Photo du jaune en 40 cm : quand on choisit Volt en 40 cm, le site montre `img/sport/volt-court-studio.webp` (elle marche devant le studio Reformer, photo du 25/12 validée par Muse). En 80 cm, la photo en bandoulière reste. | c6e5310 | Oui, clic 40 cm puis Volt sur iPhone : bonne photo, légende « Volt, 40 cm », tête entière |
@@ -34,3 +36,5 @@ Toutes les photos de longueur sont là : chaque coloris a sa photo en 40 cm et e
 **Mis en ligne le 30/12 à 17 h 54 (Paris), sur le go de Last** : code partenaire du studio (ligne ci-dessus). Deploy Netlify 6b353742ceebbea1f043f3da, état « ready », 10 fichiers changés (index.html, cgv.html, livraison-retours.html, pricing.js, js/boutique.js, js/panier.js, js/commande.js, js/paiement.js, fonction create-payment-intent).
 
 **Prêt, en attente du « go » (30/12)** : e-mails de commande, d'expédition, « à expédier » (boutique) et formulaire de contact aux couleurs du site, comme l'e-mail de bienvenue : fond gris clair, carte blanche arrondie, police Apple, récapitulatif comme la page panier (photo de chaque pochette, remise et livraison offerte en vert), bouton rose « Suivre mon colis ». Fichiers : netlify/lib/courriel.js (nouveau gabarit commun), netlify/functions/stripe-webhook.js, ship-notify.js, contact.js, img/email/ (8 vignettes JPG de 192 px, pour les messageries qui n'affichent pas le WebP). Tests : rendu des 6 e-mails sur écran d'iPhone, toutes images chargées ; fonctions d'expédition et de contact lancées de bout en bout avec de faux services ; banc de paiement 27/27, parcours cliente 37/37, tests-regles 63/63.
+
+**Mis en ligne le 30/12 à 18 h 05 (Paris), sur le go de Last** : e-mails de commande, d'expédition, « à expédier » et contact aux couleurs du site (ligne ci-dessus). Avant : Stripe vérifié (webhook knitly.fr/.netlify/functions/stripe-webhook actif sur payment_intent.succeeded ; la dernière vraie commande, KN-00II3WC6, a bien envoyé ses deux e-mails), journaux Netlify des dernières 24 h sans erreur réelle. Deploy Netlify 6b3539e4767014da5ae246d5, état « ready » (fonctions stripe-webhook, ship-notify, contact + 8 vignettes img/email/).
