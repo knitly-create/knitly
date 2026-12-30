@@ -54,25 +54,49 @@ function mask(e){ const [u, d] = String(e).split('@'); return (u || '').slice(0,
 const json = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, body: JSON.stringify(obj) });
 
 function welcomeHtml(siteUrl, code){
-  return `
-  <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;background:#f4f1ea;color:#16140f;border:1px solid #e7e0d6;">
-    <div style="padding:34px 36px 26px;text-align:center;border-bottom:1px solid #e7e0d6;">
-      <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;letter-spacing:.5px;color:#16140f;">Knit<span style="font-style:italic;color:#c2552c;">ly</span></div>
-    </div>
-    <div style="padding:38px 36px;">
-      <p style="font-size:11px;letter-spacing:2.5px;color:#c2552c;text-transform:uppercase;margin:0 0 14px;">Bienvenue</p>
-      <h1 style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.18;margin:0 0 16px;color:#16140f;font-weight:normal;">Voici votre code de bienvenue.</h1>
-      <p style="font-size:15px;line-height:1.65;color:#6a6457;margin:0 0 26px;">Merci de nous rejoindre. Profitez de <strong style="color:#16140f;">−5 € sur votre première commande</strong>, à saisir au moment du paiement.</p>
-      <div style="background:#c2552c;color:#f4f1ea;text-align:center;padding:20px 10px;font-size:20px;font-weight:bold;letter-spacing:2px;word-break:break-all;font-family:'Courier New',monospace;">${code}</div>
-      <p style="font-size:12px;color:#8a8175;margin:14px 0 0;text-align:center;letter-spacing:1px;">Code personnel, valable une seule fois, sur votre première commande. Non cumulable avec l'offre Duo.</p>
-      <div style="text-align:center;margin:34px 0 0;">
-        <a href="${siteUrl}" style="display:inline-block;background:#16140f;color:#f4f1ea;text-decoration:none;padding:15px 30px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Découvrir la collection →</a>
-      </div>
-    </div>
-    <div style="padding:22px 36px;border-top:1px solid #e7e0d6;text-align:center;">
-      <p style="font-size:11px;color:#8a8175;letter-spacing:.5px;margin:0;line-height:1.6;">Knitly · Expédié depuis la France<br>Vous recevez cet email suite à votre inscription sur notre site. Pour ne plus recevoir nos emails, répondez simplement « STOP ».</p>
-    </div>
-  </div>`;
+  // Même allure que le site et la newsletter : fond gris clair, carte blanche arrondie,
+  // police système Apple, encre #1d1d1f, gris #6e6e73, rose action #c8155a.
+  const F = "-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',Arial,sans-serif";
+  const logo = 'https://raw.githubusercontent.com/knitly-create/knitly/59dae7c0485b59ade188d51202cb47cde1209f18/refonte/newsletter/logo-knitly-noir-rose.png';
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Knitly</title><style>@media (max-width:340px){.code{font-size:16px!important;letter-spacing:0!important}}</style></head>
+<body style="margin:0;padding:0;background:#f5f5f7;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:22px;overflow:hidden;font-family:${F};color:#1d1d1f;">
+  <tr><td align="center" style="padding:28px 24px 6px;">
+    <a href="${siteUrl}" style="text-decoration:none;color:#1d1d1f;font-size:22px;font-weight:700;"><img src="${logo}" width="96" height="42" alt="Knitly" style="display:block;width:96px;height:auto;border:0;"></a>
+  </td></tr>
+  <tr><td align="center" style="padding:26px 32px 0;">
+    <p style="font-size:15px;line-height:1.4;color:#6e6e73;margin:0 0 10px;font-weight:600;">Bienvenue chez Knitly</p>
+    <h1 style="font-size:32px;line-height:1.1;letter-spacing:-0.8px;margin:0 0 14px;font-weight:700;color:#1d1d1f;">Voici votre code de bienvenue.</h1>
+    <p style="font-size:17px;line-height:1.5;letter-spacing:-0.2px;color:#1d1d1f;margin:0 0 26px;">Merci de nous rejoindre. Profitez de <strong>−5&nbsp;€ sur votre première commande</strong>, à saisir au moment du paiement.</p>
+  </td></tr>
+  <tr><td style="padding:0 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;border-radius:18px;"><tr>
+      <td align="center" style="padding:22px 8px 20px;">
+        <p style="font-size:13px;line-height:1.3;color:#6e6e73;margin:0 0 8px;font-weight:600;">Votre code</p>
+        <p class="code" style="font-size:19px;line-height:1.25;letter-spacing:0.6px;font-weight:700;color:#1d1d1f;margin:0;word-break:break-all;-webkit-user-select:all;user-select:all;">${code}</p>
+      </td></tr></table>
+    <p style="font-size:13px;line-height:1.5;color:#6e6e73;margin:12px 14px 0;text-align:center;">Code personnel, valable une seule fois, sur votre première commande. Non cumulable avec l'offre duo.</p>
+  </td></tr>
+  <tr><td align="center" style="padding:30px 32px 38px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td style="background:#c8155a;border-radius:999px;">
+      <a href="${siteUrl}" style="display:inline-block;padding:15px 30px;color:#ffffff;text-decoration:none;font-size:17px;font-weight:600;letter-spacing:-0.2px;border-radius:999px;">Choisir la mienne</a>
+    </td></tr></table>
+  </td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:${F};"><tr>
+  <td align="center" style="padding:20px 24px 8px;font-size:12px;line-height:1.6;color:#6e6e73;">
+    Knitly · Paris · <a href="https://www.instagram.com/studio_knitly/" style="color:#6e6e73;">Instagram @studio_knitly</a><br>
+    Vous recevez cet e-mail suite à votre inscription sur knitly.fr.<br>Pour ne plus recevoir nos e-mails, répondez simplement « STOP ».
+  </td></tr></table>
+</td></tr></table>
+</body></html>`;
+}
+function welcomeText(siteUrl, code){
+  return 'Bienvenue chez Knitly.\n\nVoici votre code de bienvenue : ' + code + '\n\n'
+    + '−5 € sur votre première commande, à saisir au moment du paiement. Code personnel, valable une seule fois. Non cumulable avec l\'offre duo.\n\n'
+    + siteUrl + '\n\nPour ne plus recevoir nos e-mails, répondez simplement « STOP ».';
 }
 
 exports.handler = async (event) => {
@@ -144,6 +168,7 @@ exports.handler = async (event) => {
         to: [{ email }],
         subject: 'Votre code de bienvenue Knitly : -5 € sur votre première commande',
         htmlContent: welcomeHtml(siteUrl, code),
+        textContent: welcomeText(siteUrl, code),
       }),
     });
     if (!s.ok){
@@ -161,4 +186,4 @@ exports.handler = async (event) => {
   }
 };
 
-exports._test = { makeWelcomeCode, k5Sig };
+exports._test = { makeWelcomeCode, k5Sig, welcomeHtml, welcomeText };
