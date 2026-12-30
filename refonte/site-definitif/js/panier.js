@@ -48,6 +48,8 @@
   }
 
   function suggestion(l, t) {
+    const p = K.codePartenaire();
+    if (t.partenaire && p) return '<div class="suggestion"><span class="duo-ronds" aria-hidden="true">' + l.map((x) => `<i style="--c:${K.lireArticle(x.id).coloris.hex}"></i>`).join('') + '</span><p><strong>Code ' + e(K.code()) + ' appliqué :</strong> −' + K.montantRond(p.remise) + ' sur chaque pochette et livraison offerte, jusqu\'au ' + K.finPartenaire(p) + '.</p></div>';
     if (t.duo) return '<div class="suggestion"><span class="duo-ronds" aria-hidden="true">' + l.map((x) => `<i style="--c:${K.lireArticle(x.id).coloris.hex}"></i>`).join('') + '</span><p><strong>Offre duo appliquée :</strong> −20 % sur la moins chère et livraison offerte.</p></div>';
     if (l.length === 1 && l[0].qty === 1) {
       const a = K.lireArticle(l[0].id);
@@ -63,7 +65,7 @@
     const lignesRecap = [
       ['Sous-total, ' + t.unites + ' pochette' + (t.unites > 1 ? 's' : ''), K.euros(t.subtotal), ''],
       t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
-      !t.duo && t.discount ? ['Code promo', '−' + K.euros(t.discount), 'remise'] : null,
+      !t.duo && t.discount ? [t.partenaire ? 'Code ' + e(code) : 'Code promo', '−' + K.euros(t.discount), 'remise'] : null,
       ['Livraison suivie, 5 à 6 jours ouvrés', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
     ].filter(Boolean);
     const inscription = !code && !K.inscrit() ? `
@@ -85,12 +87,12 @@
         <div class="code" id="bloc-code">
           <p class="code-titre" aria-hidden="true">Code promo</p>
           <div class="applique" id="code-applique" ${code ? '' : 'hidden'}>
-            <span>${code ? '<strong>' + e(code) + '</strong>' + (t.duo ? ' · non appliqué, il ne se cumule pas avec l\'offre duo' : ' · −5 €, vérifié au paiement') : ''}</span>
+            <span>${code ? '<strong>' + e(code) + '</strong> · ' + K.effetCode(t) + (t.duo ? '' : ', vérifié au paiement') : ''}</span>
             <button type="button" class="lien" id="retirer-code">Retirer</button>
           </div>
           <form id="form-code" novalidate ${code ? 'hidden' : ''}>
             <label class="vh" for="champ-code">Code promo</label>
-            <input id="champ-code" placeholder="KNITLY5-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
+            <input id="champ-code" placeholder="Votre code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
             <button class="bouton" type="submit">Appliquer</button>
           </form>
           <p class="message" id="msg-code" aria-live="polite"></p>
@@ -186,8 +188,16 @@
       const v = champ.value.trim().toUpperCase().replace(/\s+/g, '');
       msg.className = 'message err';
       if (!v) { msg.textContent = 'Saisissez votre code.'; champ.focus(); return; }
+      const p = K.partenaire(v);
+      if (p && p.expire) { msg.textContent = 'Ce code n\'est plus valable : l\'offre s\'est terminée le ' + K.finPartenaire(p) + '.'; champ.focus(); return; }
+      if (p) {
+        K.poserCode(v); annonce = 'Code ajouté.'; rendre();
+        const m = $('#msg-code'); m.className = 'message ok';
+        m.textContent = 'Code ajouté : −' + K.montantRond(p.remise) + ' sur chaque pochette et livraison offerte, jusqu\'au ' + K.finPartenaire(p) + '. Une seule utilisation par personne, vérifiée au paiement.';
+        return;
+      }
       if (v === 'KNITLY5') { msg.textContent = 'Saisissez le code personnel reçu par e-mail : il commence par KNITLY5- et compte 12 caractères de plus.'; champ.focus(); return; }
-      if (!K.CODE_RE.test(v)) { msg.textContent = 'Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).'; champ.focus(); return; }
+      if (!K.CODE_RE.test(v)) { msg.textContent = /^KNITLY5/.test(v) ? 'Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).' : 'Ce code n\'est pas reconnu. Vérifiez qu\'il est bien écrit.'; champ.focus(); return; }
       K.poserCode(v); annonce = 'Code ajouté.'; rendre();
       const m = $('#msg-code');
       if (K.estDuo()) { m.className = 'message info'; m.textContent = 'Code non appliqué : il ne se cumule pas avec l\'offre duo, déjà plus avantageuse ici. Il n\'est valable que sur une première commande.'; }

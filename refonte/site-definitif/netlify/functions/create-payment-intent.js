@@ -18,6 +18,12 @@
 //  confirmée existe déjà avec le même email, téléphone ou adresse de livraison
 //  (netlify/lib/client.js). Le code générique « KNITLY5 » seul est refusé.
 //
+//  Codes partenaires (CODES_STUDIO) : un code commun à la communauté d'un
+//  partenaire. Seule son empreinte SHA-256 est écrite ici (dépôt public).
+//  Remise par pochette, livraison offerte, jusqu'à la date de fin, une seule
+//  fois par personne (même email, téléphone ou adresse : netlify/lib/client.js).
+//  Il passe avant l'offre duo (plus avantageux) et ne se cumule avec rien.
+//
 //  Stock : recalculé à chaque paiement depuis les paiements Stripe confirmés
 //  (netlify/lib/stock.js). Si Stripe ne répond pas, le paiement est refusé
 //  plutôt que de vendre une pochette peut-être épuisée.
@@ -32,7 +38,17 @@ const SHIPPING_FLAT = 499;
 const crypto = require('crypto');
 const { stripeApi } = require('../lib/stripe.js');
 const { stockActuel } = require('../lib/stock.js');
-const { empreintes, verifierBienvenue } = require('../lib/client.js');
+const { empreintes, verifierBienvenue, verifierPartenaire } = require('../lib/client.js');
+// sha256 : empreinte de « knitly-studio:CODE » ; remise par pochette (centimes) ; fin (UTC).
+// Même liste, dans le même ordre, que pricing.js (vérifié par outils/tests-regles.cjs).
+const CODES_STUDIO = [
+  { sha256: '1dbc3a669c49e75767f83e5b756190a7a092f2748c1ae71ffe872ac3b8db853d', remise: 800, fin: '2027-02-15T23:00:00Z' },   // studio partenaire, jusqu'au 15/02/2027 inclus (heure de Paris)
+];
+function codeStudio(code){
+  if (!/^[A-Z0-9]{4,20}$/.test(code)) return null;
+  const h = Buffer.from(crypto.createHash('sha256').update('knitly-studio:' + code).digest('hex'));
+  return CODES_STUDIO.find((c) => { const r = Buffer.from(c.sha256); return r.length === h.length && crypto.timingSafeEqual(r, h); }) || null;
+}
 const K5_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const K5_RE = /^KNITLY5-([2-9A-HJKMNP-Z]{6})([2-9A-HJKMNP-Z]{6})$/;
 function k5Sig(nonce, secret){
@@ -125,10 +141,30 @@ exports.handler = async (event) => {
     }
   }
 
+  // Code partenaire : passe avant le duo, jamais cumulé.
+  const studio = codeStudio(promo);
   // Duo : exactement deux pochettes DIFFÉRENTES, une de chaque (CGV, article 4).
-  const isDuo = duoFlag && perId.size === 2 && unitCount === 2;
+  const isDuo = !studio && duoFlag && perId.size === 2 && unitCount === 2;
   let discount = 0, discountLabel = '';
-  if (isDuo){ discount = Math.round(cheapestUnit * 0.20); discountLabel = 'Offre Duo (−20%)'; }
+  if (studio){
+    if (Date.now() >= Date.parse(studio.fin)){
+      return json(409, { error: 'Ce code n’est plus valable : l’offre est terminée. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
+    }
+    if (!email){
+      return json(409, { error: 'Indiquez votre adresse email pour utiliser ce code. Aucun débit effectué.', promoRejected: true });
+    }
+    let v;
+    try { v = await verifierPartenaire(secret, promo, empr, String(body.piId || '')); }
+    catch(err){
+      console.error('[payment-intent] vérification du code partenaire impossible', err && err.message);
+      return json(409, { error: 'Vérification du code impossible pour le moment. Réessayez ou retirez le code. Aucun débit effectué.', promoRejected: true });
+    }
+    if (v !== 'ok'){
+      return json(409, { error: 'Vous avez déjà utilisé ce code : il est valable une seule fois par personne. Retirez-le pour continuer. Aucun débit effectué.', promoRejected: true });
+    }
+    discount = studio.remise * unitCount; discountLabel = promo;
+  }
+  else if (isDuo){ discount = Math.round(cheapestUnit * 0.20); discountLabel = 'Offre Duo (−20%)'; }
   else if (K5_RE.test(promo) && subtotal >= 1990){
     const promoSecret = String(process.env.PROMO_SECRET || process.env.ADMIN_KEY || '').trim();
     if (!k5Valid(promo, promoSecret)){
@@ -151,7 +187,7 @@ exports.handler = async (event) => {
     }
     discount = 500; discountLabel = 'KNITLY5';
   }
-  const shipping = isDuo ? 0 : SHIPPING_FLAT;
+  const shipping = (isDuo || studio) ? 0 : SHIPPING_FLAT;
   const amount = Math.max(50, subtotal - discount + shipping);
 
   const fields = {
@@ -196,4 +232,4 @@ exports.handler = async (event) => {
 };
 
 // Pour les tests (outils/tests-regles.cjs).
-exports._test = { stock: require('../lib/stock.js'), client: require('../lib/client.js') };
+exports._test = { stock: require('../lib/stock.js'), client: require('../lib/client.js'), CODES_STUDIO };

@@ -17,6 +17,11 @@
 //  directement (email du reçu, téléphone et adresse de livraison).
 //  Les paiements des 15 dernières minutes sont lus en direct (l'index de
 //  recherche Stripe a environ une minute de retard).
+//
+//  Code partenaire (un studio, par exemple) : le même code sert à toute sa
+//  communauté, une seule fois par personne. Il est refusé si un paiement
+//  confirmé porte déjà ce code avec le même email, le même téléphone ou la même
+//  adresse de livraison. Il n'est pas réservé à une première commande.
 // ============================================================
 
 const crypto = require('crypto');
@@ -98,4 +103,21 @@ async function verifierBienvenue(secret, code, e, sauf){
   return verdict(fusionner(listes[5], ...listes.slice(0, 5)), code, e, sauf);
 }
 
-module.exports = { normEmail, normTel, normAdresse, empreintes, verdict, verifierBienvenue, EMPREINTES_DEPUIS };
+// Code partenaire : décision pure (testable).
+function verdictPartenaire(paiements, code, e, sauf){
+  for (const pi of paiements){
+    if (!compte(pi) || pi.id === sauf) continue;
+    if (pi.metadata.promo === code && memeClient(pi, e)) return 'deja-utilise';
+  }
+  return 'ok';
+}
+async function verifierPartenaire(secret, code, e, sauf){
+  if (!/^[A-Z0-9]{4,20}$/.test(code)) throw new Error('code partenaire mal formé');
+  const listes = await Promise.all([
+    chercherPaiements(secret, `metadata['promo']:'${code}' AND status:'succeeded'`, { max: 1000 }),
+    paiementsRecents(secret, 900),
+  ]);
+  return verdictPartenaire(fusionner(listes[1], listes[0]), code, e, sauf);
+}
+
+module.exports = { normEmail, normTel, normAdresse, empreintes, verdict, verifierBienvenue, verdictPartenaire, verifierPartenaire, EMPREINTES_DEPUIS };

@@ -91,15 +91,29 @@
   // ---- offre duo : exactement deux pochettes différentes, une de chaque (CGV, article 4)
   const estDuo = (l = lignes()) => l.length === 2 && l.every((x) => x.qty === 1);
   // ---- code de bienvenue : personnel, reçu par e-mail ; vérifié par le serveur au paiement
-  const code = () => { const c = lire(CLE.code, ''); return CODE_RE.test(c) ? c : ''; };
+  // ---- code partenaire (pricing.js) : commun à une communauté, une fois par personne, jusqu'à sa date de fin
+  const partenaire = (c) => (g.knitlyCodeStudio ? g.knitlyCodeStudio(c) : null);   // { remise, fin, expire } ou null
+  const codePartenaire = (c = lire(CLE.code, '')) => { const p = partenaire(c); return p && !p.expire ? p : null; };
+  const code = () => { const c = lire(CLE.code, ''); return CODE_RE.test(c) || codePartenaire(c) ? c : ''; };
   const poserCode = (c) => ecrire(CLE.code, c || null);
+  // « 8 € » plutôt que « 8,00 € » ; date de fin en heure de Paris (« 15 février »)
+  const montantRond = (c) => (c % 100 ? euros(c) : c / 100 + '\u00a0€');
+  const finPartenaire = (p) => new Date(Date.parse(p.fin) - 1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  // Ce que le code donne, en quelques mots (panier, commande, panneau)
+  function effetCode(t) {
+    const p = codePartenaire();
+    if (p) return '−' + montantRond(p.remise) + ' par pochette et livraison offerte';
+    if (t && t.duo) return 'non appliqué, il ne se cumule pas avec l\'offre duo';
+    return '−5 €';
+  }
 
   function totaux(l = lignes()) {
-    const duo = estDuo(l);
+    const p = codePartenaire();
+    const duo = !p && estDuo(l);   // un code partenaire passe avant le duo, plus avantageux
     ecrire(CLE.duo, duo ? '1' : null);
     const t = g.knitlyTotals(l.map((x) => ({ id: x.id, qty: x.qty })), duo ? '' : code(), duo);
     const unites = l.reduce((s, x) => s + x.qty, 0);
-    return Object.assign({ unites, duo, code: duo ? '' : code(), codeEcarte: duo && !!code() }, t);
+    return Object.assign({ unites, duo, code: duo ? '' : code(), codeEcarte: duo && !!code(), partenaire: !!p }, t);
   }
 
   // ---- inscription (fonction serveur existante « subscribe », inchangée)
@@ -197,7 +211,7 @@
   }
   const echapper = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, inscrire, inscrit, prevenir, majCompteur, echapper, lire, ecrire, chargerStock };
+  g.KNITLY = { COLORIS, FORMATS, CLE, CODE_RE, EMAIL_RE, euros, trouver, fichier, dispo, libre, idArticle, lireArticle, lignes, nettoyer, quantite, ajouter, changerQuantite, retirer, remplacer, vider, estDuo, code, poserCode, totaux, partenaire, codePartenaire, montantRond, finPartenaire, effetCode, inscrire, inscrit, prevenir, majCompteur, echapper, lire, ecrire, chargerStock };
   if (typeof document !== 'undefined') {
     const go = () => { majCompteur(); notes(); chargerStock(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();

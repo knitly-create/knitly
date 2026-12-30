@@ -226,7 +226,8 @@ function mountExpressCheckout(){
       allowedShippingCountries: SHIP_COUNTRIES,
       shippingRates: [{
         id: t.shipping === 0 ? 'offerte' : 'suivie',
-        displayName: t.shipping === 0 ? 'Livraison suivie offerte (offre Duo)' : 'Livraison suivie depuis la France',
+        // REFONTE : avec un code partenaire, la livraison est offerte sans offre duo
+        displayName: t.shipping === 0 ? (t.isDuo ? 'Livraison suivie offerte (offre Duo)' : 'Livraison suivie offerte') : 'Livraison suivie depuis la France',
         amount: t.shipping,
       }],
     });

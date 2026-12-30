@@ -134,7 +134,7 @@ function recapHTML(t) {
   const r = [
     ['Sous-total', K.euros(t.subtotal), ''],
     t.duo ? ['Offre duo, −20 % sur la moins chère', '−' + K.euros(t.discount), 'remise'] : null,
-    !t.duo && t.discount ? ['Code promo, vérifié au paiement', '−' + K.euros(t.discount), 'remise'] : null,
+    !t.duo && t.discount ? [(t.partenaire ? 'Code ' + e(t.code) : 'Code promo') + ', vérifié au paiement', '−' + K.euros(t.discount), 'remise'] : null,
     ['Livraison suivie', t.shipping ? K.euros(t.shipping) : 'Offerte', t.shipping ? '' : 'remise'],
   ].filter(Boolean).map(([a, b, cl]) => `<dt>${a}</dt><dd class="${cl}">${b}</dd>`).join('');
   return `<div class="recap"><h2>Récapitulatif</h2><ul class="lignes">${lignes}</ul><dl>${r}</dl>
@@ -154,7 +154,7 @@ function rendreRecap() {
   const env = $('#prix-envoi');
   if (env) { env.textContent = t.shipping ? K.euros(t.shipping) : 'Offerte'; env.classList.toggle('offerte', !t.shipping); }
   const det = $('#detail-envoi');
-  if (det) det.textContent = '5 à 6 jours ouvrés, numéro de suivi par e-mail' + (t.duo ? ' · offerte avec l\'offre duo' : '');
+  if (det) det.textContent = '5 à 6 jours ouvrés, numéro de suivi par e-mail' + (t.duo ? ' · offerte avec l\'offre duo' : t.partenaire ? ' · offerte avec votre code' : '');
   if (!(typeof paying !== 'undefined' && paying)) setPayLoading(false);
   return t;
 }
@@ -252,14 +252,14 @@ function rendreFormulaire(retires) {
 // ---- code promo (le même que dans le panier, vérifié par le serveur au paiement)
 function rendreCode(msg, classe) {
   const b = $('#bloc-code'); if (!b) return;
-  const code = K.code();
+  const code = K.code(), t = K.totaux();
   const message = `<p class="message ${classe || ''}" id="msg-code" aria-live="polite">${msg ? e(msg) : ''}</p>`;
   b.innerHTML = code
     ? `<p class="code-titre">Code promo</p>
-       <div class="applique"><span><strong>${e(code)}</strong> · ${K.estDuo() ? 'non appliqué, il ne se cumule pas avec l\'offre duo' : '−5 €, vérifié au paiement'}</span>
+       <div class="applique"><span><strong>${e(code)}</strong> · ${K.effetCode(t)}${t.duo ? '' : ', vérifié au paiement'}</span>
        <button type="button" class="lien" id="retirer-code">Retirer</button></div>${message}`
     : `<label class="code-titre" for="champ-code">Code promo</label>
-       <div class="code-ligne"><input id="champ-code" placeholder="KNITLY5-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" enterkeyhint="done">
+       <div class="code-ligne"><input id="champ-code" placeholder="Votre code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" enterkeyhint="done">
        <button class="bouton" type="button" id="appliquer-code">Appliquer</button></div>${message}`;
 }
 function appliquerCode() {
@@ -267,8 +267,16 @@ function appliquerCode() {
   const v = champ.value.trim().toUpperCase().replace(/\s+/g, '');
   const refus = (m) => { rendreCode(m, 'err'); const c = $('#champ-code'); if (c) { c.value = v; c.focus(); } };
   if (!v) return refus('Saisissez votre code.');
+  const p = K.partenaire(v);
+  if (p && p.expire) return refus('Ce code n\'est plus valable : l\'offre s\'est terminée le ' + K.finPartenaire(p) + '.');
+  if (p) {
+    K.poserCode(v); rendreRecap(); initPayment();
+    rendreCode('Code ajouté : −' + K.montantRond(p.remise) + ' sur chaque pochette et livraison offerte, jusqu\'au ' + K.finPartenaire(p) + '. Une seule utilisation par personne, vérifiée au paiement.', 'ok');
+    const r = $('#retirer-code'); if (r) r.focus({ preventScroll: true });
+    return;
+  }
   if (v === 'KNITLY5') return refus('Saisissez le code personnel reçu par e-mail : il commence par KNITLY5- et compte 12 caractères de plus.');
-  if (!K.CODE_RE.test(v)) return refus('Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).');
+  if (!K.CODE_RE.test(v)) return refus(/^KNITLY5/.test(v) ? 'Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).' : 'Ce code n\'est pas reconnu. Vérifiez qu\'il est bien écrit.');
   K.poserCode(v);
   rendreRecap();
   initPayment();

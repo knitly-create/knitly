@@ -906,7 +906,9 @@ function remplirTiroir(r) {
   $('#tiroir-prix').textContent = euros(f.prix);
   const l = K.lignes(), t = K.totaux(l), duo = $('#tiroir-duo');
   duo.className = 'tiroir-duo' + (t.duo ? ' ok' : '');
+  const pc = K.codePartenaire();
   if (t.duo) { duo.textContent = 'Duo appliqué : −20 % sur la moins chère et livraison offerte.'; duo.hidden = false; }
+  else if (t.partenaire && pc) { duo.className = 'tiroir-duo ok'; duo.textContent = 'Code ' + K.code() + ' appliqué : −' + K.montantRond(pc.remise) + ' sur chaque pochette et livraison offerte.'; duo.hidden = false; }
   else if (l.length === 1 && t.unites === 1) {
     duo.textContent = 'Prenez-en une deuxième, d’une autre couleur : −20 % sur la moins chère et la livraison offerte.';
     const b = document.createElement('button'); b.type = 'button'; b.id = 'tiroir-deuxieme'; b.textContent = 'Choisir une deuxième couleur';
@@ -915,7 +917,7 @@ function remplirTiroir(r) {
   } else duo.hidden = true;
   const ligne = (a, b, cl) => '<dt' + (cl ? ' class="' + cl + '"' : '') + '>' + a + '</dt><dd' + (cl ? ' class="' + cl + '"' : '') + '>' + b + '</dd>';
   $('#tiroir-total').innerHTML = ligne('Panier, ' + t.unites + (t.unites > 1 ? ' pochettes' : ' pochette'), euros(t.subtotal))
-    + (t.discount ? ligne(t.duo ? 'Réduction duo' : 'Réduction', '−' + euros(t.discount)) : '')
+    + (t.discount ? ligne(t.duo ? 'Réduction duo' : t.partenaire ? 'Code ' + K.echapper(K.code()) : 'Réduction', '−' + euros(t.discount)) : '')
     + ligne('Livraison', t.shipping ? euros(t.shipping) : 'Offerte')
     + ligne('Total', euros(t.amount), 'fin');
   $('#tiroir-offre').hidden = !(r.ok && !K.inscrit() && !K.code() && !t.duo);
