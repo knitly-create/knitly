@@ -256,7 +256,7 @@ function rendreCode(msg, classe) {
   const message = `<p class="message ${classe || ''}" id="msg-code" aria-live="polite">${msg ? e(msg) : ''}</p>`;
   b.innerHTML = code
     ? `<p class="code-titre">Code promo</p>
-       <div class="applique"><span><strong>${e(code)}</strong> · ${K.estDuo() ? 'non cumulable avec l\'offre duo, gardé pour une prochaine commande' : '−5 €, vérifié au paiement'}</span>
+       <div class="applique"><span><strong>${e(code)}</strong> · ${K.estDuo() ? 'non appliqué, il ne se cumule pas avec l\'offre duo' : '−5 €, vérifié au paiement'}</span>
        <button type="button" class="lien" id="retirer-code">Retirer</button></div>${message}`
     : `<label class="code-titre" for="champ-code">Code promo</label>
        <div class="code-ligne"><input id="champ-code" placeholder="KNITLY5-…" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" enterkeyhint="done">
@@ -272,7 +272,7 @@ function appliquerCode() {
   K.poserCode(v);
   rendreRecap();
   initPayment();
-  if (K.estDuo()) rendreCode('Code gardé, mais non cumulable avec l\'offre duo, déjà plus avantageuse ici.', 'info');
+  if (K.estDuo()) rendreCode('Code non appliqué : il ne se cumule pas avec l\'offre duo, déjà plus avantageuse ici. Il n\'est valable que sur une première commande.', 'info');
   else rendreCode('Code ajouté : −5 €. Il est vérifié au moment du paiement.', 'ok');
   const r = $('#retirer-code'); if (r) r.focus({ preventScroll: true });
 }

@@ -85,7 +85,7 @@
         <div class="code" id="bloc-code">
           <p class="code-titre" aria-hidden="true">Code promo</p>
           <div class="applique" id="code-applique" ${code ? '' : 'hidden'}>
-            <span>${code ? '<strong>' + e(code) + '</strong>' + (t.duo ? ' · non cumulable avec l\'offre duo, gardé pour une prochaine commande' : ' · −5 €, vérifié au paiement') : ''}</span>
+            <span>${code ? '<strong>' + e(code) + '</strong>' + (t.duo ? ' · non appliqué, il ne se cumule pas avec l\'offre duo' : ' · −5 €, vérifié au paiement') : ''}</span>
             <button type="button" class="lien" id="retirer-code">Retirer</button>
           </div>
           <form id="form-code" novalidate ${code ? 'hidden' : ''}>
@@ -190,7 +190,7 @@
       if (!K.CODE_RE.test(v)) { msg.textContent = 'Ce code n\'a pas le bon format. Vérifiez-le dans l\'e-mail de bienvenue (KNITLY5- suivi de 12 caractères).'; champ.focus(); return; }
       K.poserCode(v); annonce = 'Code ajouté.'; rendre();
       const m = $('#msg-code');
-      if (K.estDuo()) { m.className = 'message info'; m.textContent = 'Code gardé, mais non cumulable avec l\'offre duo, déjà plus avantageuse ici.'; }
+      if (K.estDuo()) { m.className = 'message info'; m.textContent = 'Code non appliqué : il ne se cumule pas avec l\'offre duo, déjà plus avantageuse ici. Il n\'est valable que sur une première commande.'; }
       else { m.className = 'message ok'; m.textContent = 'Code ajouté : −5 €. Il est vérifié au moment du paiement.'; }
     }
     if (ev.target.id === 'form-inscription') {
