@@ -37,7 +37,13 @@ def plastique(nom, encre):
     b1 = nd(nt, 'ShaderNodeBump', (-300, 0)); b1.inputs['Strength'].default_value = 0.035; b1.inputs['Distance'].default_value = 0.0002
     b2 = nd(nt, 'ShaderNodeBump', (-100, -100)); b2.inputs['Strength'].default_value = 0.08; b2.inputs['Distance'].default_value = 0.0006
     L.new(n1.outputs['Fac'], b1.inputs['Height']); L.new(n2.outputs['Fac'], b2.inputs['Height']); L.new(b1.outputs['Normal'], b2.inputs['Normal'])
-    L.new(b2.outputs['Normal'], pb.inputs['Normal'])
+    nrm = b2.outputs['Normal']
+    if encre and E('BUMPTEX'):   # relief imprimé sur la face visible (rabat, étiquette)
+        ib = nd(nt, 'ShaderNodeTexImage', (-500, -200)); ib.image = bpy.data.images.load(E('BUMPTEX')); ib.image.colorspace_settings.name = 'Non-Color'; ib.interpolation = 'Cubic'
+        L.new(tc.outputs['UV'], ib.inputs['Vector'])
+        b3 = nd(nt, 'ShaderNodeBump', (50, -200)); b3.inputs['Strength'].default_value = float(E('BUMPS','1')); b3.inputs['Distance'].default_value = float(E('BUMPD','0.0002'))
+        L.new(ib.outputs['Color'], b3.inputs['Height']); L.new(b2.outputs['Normal'], b3.inputs['Normal']); nrm = b3.outputs['Normal']
+    L.new(nrm, pb.inputs['Normal'])
     if not encre:
         L.new(pb.outputs[0], out.inputs[0]); return mat
     # impression : logo officiel (crème #F3F0E9, rose #ED3574), encre un peu plus mate
@@ -45,7 +51,7 @@ def plastique(nom, encre):
     L.new(tc.outputs['UV'], im.inputs['Vector'])
     pi = nd(nt, 'ShaderNodeBsdfPrincipled', (200, -400))
     L.new(im.outputs['Color'], pi.inputs['Base Color']); pi.inputs['Roughness'].default_value = float(E('RUGE','0.5'))
-    L.new(b2.outputs['Normal'], pi.inputs['Normal'])
+    L.new(nrm, pi.inputs['Normal'])
     mx = nd(nt, 'ShaderNodeMixShader', (600, 0))
     L.new(im.outputs['Alpha'], mx.inputs[0]); L.new(pb.outputs[0], mx.inputs[1]); L.new(pi.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], out.inputs[0]); return mat

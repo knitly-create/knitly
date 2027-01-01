@@ -10,7 +10,8 @@ Le sac
   - en bas à gauche, en petit : logo Instagram + @studio_knitly, logo site + knitly.fr,
     en crème, Instrument Sans (texte de 4,9 mm) ;
   - en bas à droite : le logo knitly officiel, crème avec le cœur rose, 74 mm de large.
-- Face arrière : unie, pour le bordereau, avec le rabat adhésif (comme décidé le 20/12).
+- Face arrière : bordeaux uni, sans impression, pour coller le bordereau (décision de Last le 01/01/2027).
+  Le rabat adhésif se replie en haut du dos (environ 5 cm).
 - Couleurs : fond bordeaux #641A2E, rose #ED3574, crème #F3F0E9.
   Donc 2 encres (rose et crème) sur un film bordeaux.
   Demander une épreuve au fournisseur avant l'impression pour caler les teintes.
@@ -19,7 +20,9 @@ Les fichiers
 - sac-envoi-face.svg : la face avant en vectoriel, taille réelle 250 x 340 mm, avec le fond bordeaux.
 - sac-envoi-face-encres.svg : la même sans le fond, c'est-à-dire ce qui est imprimé sur le film.
 - sac-envoi-face.jpg : aperçu à plat.
-- sac-envoi-3d.jpg et sac-envoi-3d-detail.jpg : visuel 3D du sac.
+- sac-envoi-3d.jpg et sac-envoi-3d-detail.jpg : visuel 3D de la face avant.
+- sac-envoi-dos-3d.jpg : visuel 3D du dos uni.
+- sac-envoi-dos-3d-bordereau.jpg : le dos avec un bordereau 10 x 15 cm collé (bordereau factice, pour voir la place).
 - Les lettres sont vectorisées : le fournisseur n'a pas besoin des polices.
 - ancienne-version-noire/ : l'ancien sac noir avec le logo au centre (remplacé).
 
