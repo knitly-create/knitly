@@ -55,8 +55,10 @@ def plastique(nom, encre):
     mx = nd(nt, 'ShaderNodeMixShader', (600, 0))
     L.new(im.outputs['Alpha'], mx.inputs[0]); L.new(pb.outputs[0], mx.inputs[1]); L.new(pi.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], out.inputs[0]); return mat
-sac.data.materials.clear()
+_idx = [0]*len(sac.data.polygons); sac.data.polygons.foreach_get('material_index', _idx)
+sac.data.materials.clear()   # remet les indices à 0 : on les restaure juste après
 sac.data.materials.append(plastique('face_logo', True)); sac.data.materials.append(plastique('face_dos', False))
+sac.data.polygons.foreach_set('material_index', _idx); sac.data.update()
 # ---------- studio ----------
 bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, 0)); sol = bpy.context.object
 ms = bpy.data.materials.new('fond'); ms.use_nodes = True

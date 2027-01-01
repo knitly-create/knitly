@@ -23,6 +23,7 @@ Les fichiers
 - sac-envoi-3d.jpg et sac-envoi-3d-detail.jpg : visuel 3D de la face avant.
 - sac-envoi-dos-3d.jpg : visuel 3D du dos uni.
 - sac-envoi-dos-3d-bordereau.jpg : le dos avec un bordereau 10 x 15 cm collé (bordereau factice, pour voir la place).
+- vues-3d/ : le sac sous tous les angles (face, trois quarts, profil, trois quarts dos, dos, à plat, gros plan).
 - Les lettres sont vectorisées : le fournisseur n'a pas besoin des polices.
 - ancienne-version-noire/ : l'ancien sac noir avec le logo au centre (remplacé).
 
@@ -31,4 +32,5 @@ Comment c'est fait
 - sources/sim.py : simulation du film plastique (les deux faces soudées sur les bords,
   une pochette pliée à l'intérieur) pour des plis naturels.
 - sources/render.py : matière, impression, lumière de studio, appareil photo, rendu (Blender 5.3, Cycles).
+- sources/tour.py : le sac debout, vu sous tous les angles, et le tour complet en vidéo.
 - Aucune image générée par IA : modèle 3D, simulation physique, logo et polices officiels.
