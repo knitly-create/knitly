@@ -23,7 +23,8 @@ Les fichiers
 - sac-envoi-3d.jpg et sac-envoi-3d-detail.jpg : visuel 3D de la face avant.
 - sac-envoi-dos-3d.jpg : visuel 3D du dos uni.
 - sac-envoi-dos-3d-bordereau.jpg : le dos avec un bordereau 10 x 15 cm collé (bordereau factice, pour voir la place).
-- vues-3d/ : le sac sous tous les angles (face, trois quarts, profil, trois quarts dos, dos, à plat, gros plan).
+- vues-3d/ : le sac sous tous les angles (face, trois quarts, profil, trois quarts dos, dos, à plat, gros plan)
+  et sac-envoi-tour-360.mp4, la vidéo du sac qui tourne sur lui-même (3 tours, 12 s).
 - Les lettres sont vectorisées : le fournisseur n'a pas besoin des polices.
 - ancienne-version-noire/ : l'ancien sac noir avec le logo au centre (remplacé).
 
