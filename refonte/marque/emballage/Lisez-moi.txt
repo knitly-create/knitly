@@ -26,6 +26,16 @@ Les fichiers
 - vues-3d/ : le sac sous tous les angles (face, trois quarts, profil, trois quarts dos, dos, à plat, gros plan)
   et sac-envoi-tour-360.mp4, la vidéo du sac qui tourne sur lui-même (3 tours, 12 s).
 - Les lettres sont vectorisées : le fournisseur n'a pas besoin des polices.
+- fournisseur/ : le dossier à envoyer au fournisseur (tout est aussi dans Knitly_sac-envoi_fournisseur.zip) :
+  - Knitly_sac-envoi_impression_v1.pdf : fichier d'impression vectoriel, taille réelle, fond perdu 3 mm,
+    couleurs en tons directs (Knitly Bordeaux, Knitly Rose, Knitly Creme), 4 pages : recto, verso,
+    encre rose seule, encre crème seule ;
+  - Knitly_sac-envoi_fiche-technique_v1.pdf : fiche technique en français et en anglais (plan, format,
+    rabat, matière, couleurs, emplacements, demandes avant production) ;
+  - les SVG vectoriels, l'aperçu à plat et le rendu 3D.
+  Pantone les plus proches, calculés à l'écran (à confirmer sur nuancier) : bordeaux 7421 C, rose 205 C
+  (ou 191 C) ; le crème n'a pas de Pantone proche, c'est un blanc cassé sur mesure.
+  Restent à confirmer par Last : l'épaisseur (60 microns proposé), l'intérieur noir ou gris, la quantité.
 - ancienne-version-noire/ : l'ancien sac noir avec le logo au centre (remplacé).
 
 Comment c'est fait
@@ -34,4 +44,6 @@ Comment c'est fait
   une pochette pliée à l'intérieur) pour des plis naturels.
 - sources/render.py : matière, impression, lumière de studio, appareil photo, rendu (Blender 5.3, Cycles).
 - sources/tour.py : le sac debout, vu sous tous les angles, et le tour complet en vidéo.
+- sources/impression.py et sources/fiche.py : fabriquent les deux PDF du fournisseur à partir de
+  sac-envoi-face.svg (reportlab + svglib, polices Instrument Sans).
 - Aucune image générée par IA : modèle 3D, simulation physique, logo et polices officiels.
