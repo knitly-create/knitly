@@ -1,0 +1,17 @@
+SAC D'ENVOI KNITLY - VISUEL 3D (1er janvier 2027)
+
+sac-envoi-3d.jpg : rendu 3D (Blender 5.3, Cycles) du sac d'envoi, face logo.
+sac-envoi-3d-detail.jpg : gros plan sur l'impression.
+
+Le sac
+- Sac d'envoi en plastique noir opaque, 25 x 34 cm, satiné.
+- Face avant : logo-knitly-instagram-creme-rose (dossier logo-2026), 13,5 cm de large,
+  centré, placé sur le haut du sac (de 9 à 17 cm sous le bord du haut).
+- Face arrière : toute noire, pour le bordereau, avec le rabat adhésif.
+- Couleurs : noir #16140F, crème #F3F0E9, rose #ED3574 (vérifiées sur le rendu).
+
+Comment c'est fait
+- sources/sim.py : simulation du film plastique (les deux faces soudées sur les bords,
+  une pochette pliée à l'intérieur) pour des plis naturels.
+- sources/render.py : matière, impression, lumière de studio, appareil photo, rendu.
+- Aucune image générée par IA : modèle 3D, simulation physique et logo officiel.
