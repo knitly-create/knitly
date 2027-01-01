@@ -41,7 +41,7 @@ def plastique(nom, encre):
     if not encre:
         L.new(pb.outputs[0], out.inputs[0]); return mat
     # impression : logo officiel (crème #F3F0E9, rose #ED3574), encre un peu plus mate
-    im = nd(nt, 'ShaderNodeTexImage', (-500, -400)); im.image = bpy.data.images.load(D+'face_avant.png'); im.interpolation = 'Cubic'
+    im = nd(nt, 'ShaderNodeTexImage', (-500, -400)); im.image = bpy.data.images.load(E('TEX', D+'face_avant.png')); im.interpolation = 'Cubic'
     L.new(tc.outputs['UV'], im.inputs['Vector'])
     pi = nd(nt, 'ShaderNodeBsdfPrincipled', (200, -400))
     L.new(im.outputs['Color'], pi.inputs['Base Color']); pi.inputs['Roughness'].default_value = float(E('RUGE','0.5'))

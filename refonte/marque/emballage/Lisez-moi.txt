@@ -1,17 +1,31 @@
-SAC D'ENVOI KNITLY - VISUEL 3D (1er janvier 2027)
+SAC D'ENVOI KNITLY PAR DÉFAUT
 
-sac-envoi-3d.jpg : rendu 3D (Blender 5.3, Cycles) du sac d'envoi, face logo.
-sac-envoi-3d-detail.jpg : gros plan sur l'impression.
+Choisi par Last le 1er janvier 2027 (maquette n° 2 sur 4) : « C'est ça maintenant notre sac d'emballage par défaut pour la marque. »
 
 Le sac
-- Sac d'envoi en plastique noir opaque, 25 x 34 cm, satiné.
-- Face avant : logo-knitly-instagram-creme-rose (dossier logo-2026), 13,5 cm de large,
-  centré, placé sur le haut du sac (de 9 à 17 cm sous le bord du haut).
-- Face arrière : toute noire, pour le bordereau, avec le rabat adhésif.
-- Couleurs : noir #16140F, crème #F3F0E9, rose #ED3574 (vérifiées sur le rendu).
+- Sac d'envoi en plastique opaque bordeaux, satiné, 25 x 34 cm.
+- Face avant, de haut en bas :
+  - en haut à gauche, en gros : « Quelque chose / de doux / t'attend. » en rose,
+    Fraunces italique (la police du logo), 33 mm, marge de 15 mm ;
+  - en bas à gauche, en petit : logo Instagram + @studio_knitly, logo site + knitly.fr,
+    en crème, Instrument Sans (texte de 4,9 mm) ;
+  - en bas à droite : le logo knitly officiel, crème avec le cœur rose, 74 mm de large.
+- Face arrière : unie, pour le bordereau, avec le rabat adhésif (comme décidé le 20/12).
+- Couleurs : fond bordeaux #641A2E, rose #ED3574, crème #F3F0E9.
+  Donc 2 encres (rose et crème) sur un film bordeaux.
+  Demander une épreuve au fournisseur avant l'impression pour caler les teintes.
+
+Les fichiers
+- sac-envoi-face.svg : la face avant en vectoriel, taille réelle 250 x 340 mm, avec le fond bordeaux.
+- sac-envoi-face-encres.svg : la même sans le fond, c'est-à-dire ce qui est imprimé sur le film.
+- sac-envoi-face.jpg : aperçu à plat.
+- sac-envoi-3d.jpg et sac-envoi-3d-detail.jpg : visuel 3D du sac.
+- Les lettres sont vectorisées : le fournisseur n'a pas besoin des polices.
+- ancienne-version-noire/ : l'ancien sac noir avec le logo au centre (remplacé).
 
 Comment c'est fait
+- sources/face.py : dessine la face avant à partir du logo officiel (dossier logo-2026/sources).
 - sources/sim.py : simulation du film plastique (les deux faces soudées sur les bords,
   une pochette pliée à l'intérieur) pour des plis naturels.
-- sources/render.py : matière, impression, lumière de studio, appareil photo, rendu.
-- Aucune image générée par IA : modèle 3D, simulation physique et logo officiel.
+- sources/render.py : matière, impression, lumière de studio, appareil photo, rendu (Blender 5.3, Cycles).
+- Aucune image générée par IA : modèle 3D, simulation physique, logo et polices officiels.
