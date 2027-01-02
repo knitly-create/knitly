@@ -1,0 +1,22 @@
+SAC À MAIN KNITLY (maquette 3D, 02/01/2027)
+
+Demandé par Last pour déposer les 2 pochettes au studio partenaire le jeudi 7 janvier 2027 :
+un petit sac boutique en papier, façon parfumerie, avec des cordons, et « knitly » avec le cœur imprimé dessus.
+
+Les 3 versions (à faire choisir par Last)
+- sac-main-noir.jpg : papier noir Knitly #16140F, logo crème avec le cœur rose, cordons roses #ED3574.
+- sac-main-rose.jpg : papier rose #ED3574, logo noir (version noire officielle, le cœur est noir), cordons noirs.
+- sac-main-blanc.jpg : papier crème #F3F0E9, logo noir avec le cœur rose, cordons roses.
+- sac-main-3-couleurs.jpg : les trois côte à côte.
+
+Format de la maquette : 20 x 9 x 25 cm (largeur x soufflet x hauteur), logo de 12 cm de large,
+centré un peu au-dessus du milieu. Les pochettes font 40 x 8,5 cm ou 80 x 8,5 cm à plat : elles tiennent pliées.
+
+Fichiers du logo à donner à l'imprimeur : ../logo-2026/logo-knitly-creme-rose.svg (sac noir),
+../logo-2026/logo-knitly-noir-rose.svg (sac blanc ou crème), ../logo-2026/logo-knitly-noir.svg (sac rose).
+
+Sources
+- sources/tex.js : fabrique la texture de la face avant (logo officiel centré) avec Playwright.
+- sources/sac_main.py : le sac, les cordons torsadés (3 brins), le studio et le rendu (bpy 5.3, Cycles).
+  COUL=noir|rose|blanc ; réglages utilisés : KW=70 RW=30 FW=18 FOND=#B3ACA1 PCT=60 SPP=128,
+  EXPO=-0.55 (noir, rose) ou -0.85 (blanc).
