@@ -70,3 +70,5 @@ Newsletter, site et Instagram n'utilisent que les nouvelles photos du site : les
 - Je ne propose un message ou un texte que si Last me le demande lui-même.
 
 **Stock :** je ne touche jamais au stock du site tant que Last ne me l'a pas dit lui-même. Une information de Muse (par exemple « les pochettes sont parties ») ne suffit pas : j'attends la confirmation de Last, et je lui demande toujours avant.
+
+**Identité visuelle (02/01/2027) :** tout ce que je fais pour Knitly suit une seule identité visuelle (couleurs, typographie, packaging, forme, motif, uniforme), reconnaissable même sans le logo. Voir `.claude/skills/identite-visuelle/SKILL.md` avant toute création.
